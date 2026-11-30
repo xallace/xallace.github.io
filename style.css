@@ -237,7 +237,7 @@ body {
   .hero-row {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     column-gap: 2.2rem;
-    align-items: center;
+    align-items: start;
   }
   .hero-row > .embedded-showcase {
     grid-column: 1;
