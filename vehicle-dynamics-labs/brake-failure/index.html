@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="vermilion">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="/fonts/xallace-type.css">
+  <link rel="stylesheet" href="/design/xallace-ui.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brake Failure &amp; Distribution Lab · Vehicle Dynamics Labs</title>
+  <meta name="description" content="Fixed, kinked and load-sensing brake force distribution against the ideal curve, and what a two-axle car can still do when one brake circuit fails. After Mitschke/Wallentowitz sections 9.4 to 9.12." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%23111722%22/><circle cx=%2250%22 cy=%2250%22 r=%2230%22 fill=%22none%22 stroke=%22%23ff7d61%22 stroke-width=%228%22/><path d=%22M62 22 Q86 34 86 50 Q86 66 62 78%22 fill=%22none%22 stroke=%22%23ff7d61%22 stroke-width=%2210%22/></svg>" />
+  <link rel="stylesheet" href="../shared/vdl.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="header-left">
+        <a href="../" class="pill-btn back-chip" title="Back to Vehicle Dynamics Labs">← Labs</a>
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="12" r="7"/><path d="M15 5.5q4 2 4 6.5t-4 6.5"/><circle cx="11" cy="12" r="1.6"/></svg>
+        </div>
+        <div class="brand-text">
+          <h1>Brake Failure &amp; Distribution <span class="sub-tag">LAB 10</span></h1>
+          <p class="source-ref">Mitschke/Wallentowitz §9.4–9.7, 9.10, 9.12 · ideal distribution, load, circuit failure</p>
+        </div>
+      </div>
+      <nav class="main-tabs" role="tablist" aria-label="Views">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-view="dist">1 · Distribution</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="load">2 · Load &amp; ALB</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="fail">3 · Circuit failure</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="model">4 · Model &amp; checks</button>
+      </nav>
+    </header>
+
+    <main class="workspace">
+      <!-- 1 · Distribution -->
+      <section class="view active" id="view-dist">
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="verdict-strip four">
+              <div class="verdict-cell info" id="v-dz"><span class="v-kicker">DECELERATION AT THE PEDAL</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell" id="v-dfirst"><span class="v-kicker">LOCKS FIRST ON μh</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell" id="v-deff"><span class="v-kicker">EFFICIENCY zmax/μh</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell" id="v-dlegal"><span class="v-kicker">LEGAL CORRIDOR 9.59 / 9.60</span><div class="v-value"></div><span class="v-sub"></span></div>
+            </div>
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 1 · REAR AGAINST FRONT BRAKE FORCE</span>
+                <span class="plate-fig-note">cf. Figs. 9.13, 9.14, 9.23 · grey lines: constant deceleration z</span>
+              </div>
+              <canvas class="plate-canvas tall" id="fig-dist"></canvas>
+            </div>
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 2 · ADHESION USED AND EFFICIENCY</span>
+                <span class="plate-fig-note">eq. 9.46 · cf. Figs. 9.10, 9.11</span>
+              </div>
+              <canvas class="plate-canvas xtall" id="fig-dmu"></canvas>
+            </div>
+          </div>
+          <aside class="control-col">
+            <div class="panel-card">
+              <div class="control-section">
+                <div class="section-label">Starting points</div>
+                <div class="preset-grid" id="d-presets"></div>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Car</div>
+                <label class="field"><select id="sel-dcar" aria-label="Car"></select></label>
+                <div class="table-scroll" style="margin-top:8px"><table class="spec-table" id="tbl-dcar"></table></div>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Installed distribution</div>
+                <div class="preset-grid">
+                  <button class="mini-btn active" id="btn-fixed">fixed · eq. 9.86</button>
+                  <button class="mini-btn" id="btn-kinked">kinked · Fig. 9.24</button>
+                </div>
+                <div id="grp-fixed">
+                  <div class="slider-item"><div class="slider-head"><span>Rear share i = BH / (BV + BH)</span><strong id="o-di"></strong></div><input type="range" id="in-di" min="0.1" max="0.45" step="0.005" aria-label="Rear share"></div>
+                </div>
+                <div id="grp-kinked" hidden>
+                  <div class="slider-item"><div class="slider-head"><span>Rear share before the knee i1</span><strong id="o-di1"></strong></div><input type="range" id="in-di1" min="0.15" max="0.45" step="0.005" aria-label="Rear share before the knee"></div>
+                  <div class="slider-item"><div class="slider-head"><span>Knee at deceleration (empty car)</span><strong id="o-dzk"></strong></div><input type="range" id="in-dzk" min="0.15" max="0.8" step="0.01" aria-label="Knee"></div>
+                  <div class="slider-item"><div class="slider-head"><span>Rear pressure rise after the knee</span><strong id="o-dr"></strong></div><input type="range" id="in-dr" min="0" max="1" step="0.01" aria-label="Rear pressure rise after the knee"></div>
+                  <p class="slider-note">A pressure reducer in the rear line. After the knee the rear pressure rises only by the given fraction of the master-cylinder pressure. The defaults are chosen by the lab; Figs. 9.24 and 9.25 give no numbers.</p>
+                </div>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Pedal and road</div>
+                <div class="slider-item"><div class="slider-head"><span>Pedal force FP</span><strong id="o-dfp"></strong></div><input type="range" id="in-dfp" min="0" max="600" step="1" aria-label="Pedal force"></div>
+                <div class="slider-item"><div class="slider-head"><span>Peak adhesion μh</span><strong id="o-dmuh"></strong></div><input type="range" id="in-dmuh" min="0.1" max="1.3" step="0.01" aria-label="Peak adhesion"></div>
+                <div class="slider-item"><div class="slider-head"><span>Sliding friction μg of a locked wheel</span><strong id="o-dmug"></strong></div><input type="range" id="in-dmug" min="0.05" max="1.3" step="0.01" aria-label="Sliding friction"></div>
+                <p class="slider-note">The pedal is pressed slowly. A wheel locks once it needs more than μh times its load; from then on it transmits μg times its load and has no side grip left.</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 2 · Load & ALB -->
+      <section class="view" id="view-load">
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="verdict-strip four">
+              <div class="verdict-cell info" id="v-lmu"><span class="v-kicker">EQUAL ADHESION AT</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-leff"><span class="v-kicker">EFFICIENCY ON μh</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-lfp"><span class="v-kicker">PEDAL FORCE FOR z = 1</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell" id="v-llegal"><span class="v-kicker">LEGAL CORRIDOR 9.59 / 9.60</span><div class="v-value"></div><span class="v-sub"></span></div>
+            </div>
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 3 · IDEAL CURVES EMPTY AND LOADED</span>
+                <span class="plate-fig-note">cf. Figs. 9.28 and 9.30 · dots: equal adhesion front and rear</span>
+              </div>
+              <canvas class="plate-canvas tall" id="fig-lload"></canvas>
+            </div>
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 4 · EFFICIENCY AND PEDAL FORCE</span>
+                <span class="plate-fig-note">p. 256 · pedal gain read off Fig. 9.9a</span>
+              </div>
+              <canvas class="plate-canvas xtall" id="fig-lfp"></canvas>
+            </div>
+          </div>
+          <aside class="control-col">
+            <div class="panel-card">
+              <div class="control-section">
+                <div class="section-label">Load cases</div>
+                <div class="preset-grid" id="l-presets"></div>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Payload on the empty car of Fig. 9.9</div>
+                <div class="slider-item"><div class="slider-head"><span>Payload Δm</span><strong id="o-ldm"></strong></div><input type="range" id="in-ldm" min="0" max="550" step="5" aria-label="Payload"></div>
+                <div class="slider-item"><div class="slider-head"><span>Share of the payload on the rear axle</span><strong id="o-ls"></strong></div><input type="range" id="in-ls" min="0.2" max="1" step="0.005" aria-label="Rear share of the payload"></div>
+                <p class="slider-note">The centre-of-gravity height stays at h/l = 0.225, as in Fig. 9.28. The rear share 0.656 follows from the axle loads given there.</p>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Load-sensing valve (ALB)</div>
+                <div class="preset-grid">
+                  <button class="mini-btn" id="btn-albon">ALB on</button>
+                  <button class="mini-btn active" id="btn-alboff">ALB off</button>
+                </div>
+                <p class="slider-note">Radial ALB as on p. 256: front and rear brake forces grow with the static axle loads, so the distribution follows the ideal curve of the loaded car. Pedal gain and rear share i = 0.24 are those of the empty car.</p>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Road</div>
+                <div class="slider-item"><div class="slider-head"><span>Peak adhesion μh</span><strong id="o-lmuh"></strong></div><input type="range" id="in-lmuh" min="0.1" max="1.3" step="0.01" aria-label="Peak adhesion"></div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 3 · Circuit failure -->
+      <section class="view" id="view-fail">
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="verdict-strip four">
+              <div class="verdict-cell info" id="v-cz"><span class="v-kicker">DECELERATION AT THE PEDAL</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell" id="v-cfp"><span class="v-kicker">PEDAL FORCE FOR z = 0.29</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell" id="v-cmu"><span class="v-kicker">ADHESION NEEDED AT z = 0.29</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell" id="v-cst"><span class="v-kicker">DIRECTIONAL STABILITY</span><div class="v-value"></div><span class="v-sub"></span></div>
+            </div>
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 5 · WHEEL BRAKES AT THE PEDAL FORCE</span>
+                <span class="plate-fig-note">top view, front to the right · bars: brake force of each wheel</span>
+              </div>
+              <canvas class="plate-canvas short" id="fig-cwheels"></canvas>
+              <p class="legend-note">Green: circuit 1 · blue-grey: circuit 2 · dashed outline: the failed circuit · MC: master cylinder · red outline: locked wheel.</p>
+            </div>
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 6 · DECELERATION, ADHESION AND EFFICIENCY</span>
+                <span class="plate-fig-note">cf. Figs. 9.36–9.40 · empty car of Fig. 9.9</span>
+              </div>
+              <canvas class="plate-canvas xtall" id="fig-cz"></canvas>
+            </div>
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">TABLE · ONE CIRCUIT FAILED, z = 0.29</span>
+                <span class="plate-fig-note">Tab. 9.4 · half of 5.8 m/s², auxiliary braking</span>
+              </div>
+              <div class="table-scroll"><table class="spec-table check-table" id="tbl-94"></table></div>
+              <p class="legend-note">Unstable: both rear wheels need more adhesion than the front wheels, so the rear axle locks first. Click a row to load the case.</p>
+            </div>
+          </div>
+          <aside class="control-col">
+            <div class="panel-card">
+              <div class="control-section">
+                <div class="section-label">Circuit layout · §9.12</div>
+                <div class="preset-grid" id="c-layouts"></div>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Failed circuit</div>
+                <div class="preset-grid">
+                  <button class="mini-btn" id="btn-f0">none</button>
+                  <button class="mini-btn active" id="btn-f1">circuit 1</button>
+                  <button class="mini-btn" id="btn-f2">circuit 2</button>
+                </div>
+                <p class="slider-note" id="o-clayout"></p>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Pedal and road</div>
+                <div class="slider-item"><div class="slider-head"><span>Pedal force FP</span><strong id="o-cfp"></strong></div><input type="range" id="in-cfp" min="0" max="600" step="1" aria-label="Pedal force"></div>
+                <div class="slider-item"><div class="slider-head"><span>Peak adhesion μh</span><strong id="o-cmuh"></strong></div><input type="range" id="in-cmuh" min="0.1" max="1.3" step="0.01" aria-label="Peak adhesion"></div>
+                <div class="slider-item"><div class="slider-head"><span>Sliding friction μg</span><strong id="o-cmug"></strong></div><input type="range" id="in-cmug" min="0.05" max="1.3" step="0.01" aria-label="Sliding friction"></div>
+                <p class="slider-note">Fixed distribution i = 0.24 of the empty car. Requirement for the auxiliary brake in the book: z = 0.29 on μh = 0.8 with at most 500 N at the pedal.</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 4 · Model & checks -->
+      <section class="view" id="view-model">
+        <article class="panel-card about-sheet">
+          <h2 class="plate-heading large">Model</h2>
+          <p class="plate-prose">Two-axle car braking straight ahead on an even road. Rolling resistance, air drag and rotating masses are neglected, as in eq. 9.42. Only the longitudinal load transfer through the centre-of-gravity height counts; each wheel carries half of its axle load. Data of the empty car of Fig. 9.9: m = 880 kg, l = 2.4 m, static axle loads 5007 N front and 3626 N rear, h/l = 0.225. Loaded car of Fig. 9.28: 1250 kg, 6254 N and 6008 N.</p>
+          <div class="formula">axle loads      FzV = G (lH/l + h/l · z),   FzH = G (lV/l − h/l · z)          (9.44, 9.45)
+adhesion used   μV = BV / FzV,   μH = BH / FzH,   BV + BH = G z              (9.43, 9.46)
+ideal curve     BVid/G = z (lH/l + h/l · z),   BHid/G = z (lV/l − h/l · z)   (9.56)
+fixed share     BH = i/(1 − i) · BV,   equal adhesion at μ*h = (lV/l − i) / (h/l)  (9.86, 9.87)
+minimum braking z ≥ 0.1 + 0.85 (μh − 0.2)  for 0.2 ≤ μh ≤ 0.8                (9.59a)
+stability       μV ≥ μH  for 0.15 ≤ z ≤ 0.8                                   (9.60)
+pedal           BV + BH = kP FP,   kP = 23 N/N  (read off Fig. 9.9a)
+one axle slides z = (μg lH/l + μh lV/l) / (1 − h/l (μg − μh))   front locked
+                z = (μh lH/l + μg lV/l) / (1 − h/l (μh − μg))   rear locked</div>
+          <p class="plate-prose">The highest deceleration zmax on a road with adhesion μh is found by raising the pedal force until the first wheel reaches μh. Each wheel gets its share of the brake force: (1 − i)/2 at the front and i/2 at the rear, times the fraction of its brake that the remaining circuits still operate. With a failed circuit the pedal force for a given deceleration rises by the same factor; the master cylinder is assumed to deliver the same pressure.</p>
+          <p class="plate-prose">The radial ALB scales the front brake by 6254/5007 = 1.25 and the rear brake by 6008/3626 = 1.66, the ratios of the static axle loads (p. 256). The kinked distribution of tab 1 uses values chosen by the lab. The legal values are those of directive 71/320/EWG as quoted in the book. <span class="chip not-verified">not verified</span> The current UN regulation R13-H was not checked.</p>
+        </article>
+        <article class="panel-card about-sheet">
+          <h2 class="plate-heading large">Checks against the book</h2>
+          <p class="plate-prose">The same checks run in <code>tests/verify.mjs</code>. Values read off figures carry a reading error of a few per cent.</p>
+          <div class="table-scroll"><table class="spec-table check-table" id="tbl-checks"></table></div>
+          <h3 class="plate-subhead">Known deviations</h3>
+          <div class="issue-stack">
+            <div class="issue-item warn"><strong>Eq. 9.48 as printed.</strong> It reads z = (μV lV/l + μH lH/l) / (1 + h/l (μH − μV)). From eqs. 9.44 and 9.45 the front adhesion pairs with lH/l and the rear with lV/l: z = (μV lH/l + μH lV/l) / (1 + h/l (μH − μV)). The example on p. 228 (μh = 0.46, μg = 0.44 → z = 0.45) fits both forms. The second one (μg = 0.30 → 0.38) fits only the printed form; the corrected form gives 0.35. On p. 229 the pair μg = 1.1 → 1.22 and μg = 1.2 → 1.19 falls as the sliding friction rises, which no form can give. The corrected form gives 1.21 and 1.23.</div>
+            <div class="issue-item warn"><strong>Tab. 9.4, intact system.</strong> The table gives 100 N and 35 N/(m/s²) for z = 0.29. With the pedal gain of Fig. 9.9a the model needs 109 N and 38 N/(m/s²). All six failure rows agree with the model within 2 %, and they scale from 109 N, not from 100 N.</div>
+            <div class="issue-item warn"><strong>Payload share on the rear axle.</strong> The text on p. 254 says 80 % of the added load goes to the rear axle. The axle loads in Fig. 9.28 give 66 % (front +1247 N, rear +2382 N). The lab starts from the figure data; 80 % is a preset in tab 2.</div>
+            <div class="issue-item warn"><strong>Auxiliary braking with the front circuit lost.</strong> On μh = 0.8 the rear brakes alone reach z = 0.285, just under the 0.29 asked for. The book calls the requirement just met; the check uses a tolerance of 0.01.</div>
+          </div>
+        </article>
+        <article class="panel-card about-sheet">
+          <h2 class="plate-heading large">Sources</h2>
+          <ul class="plate-list">
+            <li>M. Mitschke, H. Wallentowitz: Dynamik der Kraftfahrzeuge, 5th ed., Springer Vieweg 2014.</li>
+            <li>Braking forces and adhesion §9.4: eqs. 9.41–9.45 p. 226, eq. 9.46 and examples p. 227, Fig. 9.9 and eq. 9.48 p. 228, eqs. 9.49–9.50 p. 229.</li>
+            <li>Ideal distribution and legal limits §9.6–9.7: Fig. 9.12 and eq. 9.54 p. 233, eqs. 9.55–9.57 p. 234, eqs. 9.58–9.60 p. 235, Tab. 9.3 and Fig. 9.14 p. 236.</li>
+            <li>Installed distribution and load §9.10: eqs. 9.85–9.87 p. 250–251, Figs. 9.24–9.25 p. 252–253, text p. 254, Fig. 9.28 p. 255, ALB p. 256, Fig. 9.30 p. 257.</li>
+            <li>Dual-circuit layouts §9.12: p. 263–266, Figs. 9.36–9.40 p. 264–267, Tab. 9.4 p. 268.</li>
+          </ul>
+          <div class="sources-footer-box" style="margin-top:14px">Formulas are implemented from the book; text and figures are not reproduced. Page numbers are the printed ones.</div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Model checks: <code>node tests/verify.mjs</code></span>
+      <span>Vehicle Dynamics Labs · <a href="https://xallace.github.io" target="_blank" rel="noopener noreferrer">xallace.github.io</a></span>
+    </footer>
+  </div>
+
+  <script src="model.js"></script>
+  <script src="../shared/vdl.js"></script>
+  <script src="checks.js"></script>
+  <script src="app.js"></script>
+  <script src="/fonts/xallace-type.js" defer></script>
+</body>
+</html>

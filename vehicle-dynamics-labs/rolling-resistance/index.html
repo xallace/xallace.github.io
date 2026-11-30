@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="emerald">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="/fonts/xallace-type.css">
+  <link rel="stylesheet" href="/design/xallace-ui.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rolling Resistance Lab · Vehicle Dynamics Labs</title>
+  <meta name="description" content="Deflect a tyre on the road: contact patch, shifted pressure centre and rolling resistance over load, pressure and speed, plus splash, toe-in and residual brake drag. After Mitschke/Wallentowitz sections 2.1 and 2.2." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%23111722%22/><path d=%22M30 74 A30 30 0 1 1 70 74 Z%22 fill=%22none%22 stroke=%22%2358b691%22 stroke-width=%228%22/><path d=%22M14 80h72%22 stroke=%22%2358b691%22 stroke-width=%226%22/></svg>" />
+  <link rel="stylesheet" href="../shared/vdl.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="header-left">
+        <a href="../" class="pill-btn back-chip" title="Back to Vehicle Dynamics Labs">← Labs</a>
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 18A7 7 0 1 1 17 18Z"/><path d="M3 20h18"/></svg>
+        </div>
+        <div class="brand-text">
+          <h1>Rolling Resistance <span class="sub-tag">LAB 1</span></h1>
+          <p class="source-ref">Mitschke/Wallentowitz §2.1–2.2 · deflected tyre, eq. 2.4, wheel resistance</p>
+        </div>
+      </div>
+      <nav class="main-tabs" role="tablist" aria-label="Views">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-view="patch">1 · Contact patch</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="speed">2 · Speed &amp; pressure</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="wheel">3 · Wheel resistance</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="model">4 · Model &amp; checks</button>
+      </nav>
+    </header>
+
+    <main class="workspace">
+      <!-- 1 · Contact patch -->
+      <section class="view active" id="view-patch">
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="verdict-strip four">
+              <div class="verdict-cell info" id="v-z"><span class="v-kicker">DEFLECTION z = Fz / c</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-patch"><span class="v-kicker">PATCH LENGTH 2lL</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-e"><span class="v-kicker">PRESSURE CENTRE AHEAD e</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell" id="v-fr"><span class="v-kicker">ROLLING RESISTANCE FR</span><div class="v-value"></div><span class="v-sub"></span></div>
+            </div>
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 1 · THE DEFLECTED TYRE</span>
+                <span class="plate-fig-note">cf. Figs. 2.1b, 2.2 · tyre to scale · travel to the right</span>
+              </div>
+              <canvas class="plate-canvas tall" id="fig-tyre"></canvas>
+              <p class="legend-note" id="n-tyre"></p>
+            </div>
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 2 · PRESSURE ALONG THE PATCH</span>
+                <span class="plate-fig-note">cf. Fig. 2.2 · model of Fig. 2.3: elementary springs and dampers</span>
+              </div>
+              <canvas class="plate-canvas mid" id="fig-q"></canvas>
+              <p class="legend-note">Dashed: springs only, the pressure is symmetric and the wheel rolls without loss. Dotted, five times enlarged: what the hysteresis adds, positive in front and negative behind. Solid: with the hysteresis of the rubber the elements push harder while they are compressed (front half) than while they spring back (rear half). The pressure centre moves forward by e, and the load Fz acting ahead of the axle needs the force FR = (e/r) Fz to keep the wheel rolling (eq. 2.3b).</p>
+            </div>
+          </div>
+          <aside class="control-col">
+            <div class="panel-card">
+              <div class="control-section">
+                <div class="section-label">Starting points</div>
+                <div class="preset-grid" id="p-presets"></div>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Load, pressure, speed</div>
+                <div class="slider-item"><div class="slider-head"><span>Wheel load Fz</span><strong id="o-fz1"></strong></div><input type="range" id="in-fz1" min="2000" max="6000" step="50" aria-label="Wheel load"></div>
+                <div class="slider-item"><div class="slider-head"><span>Inflation pressure p</span><strong id="o-p1"></strong></div><input type="range" id="in-p1" min="1" max="4" step="0.05" aria-label="Inflation pressure"></div>
+                <div class="slider-item"><div class="slider-head"><span>Speed v</span><strong id="o-v1"></strong></div><input type="range" id="in-v1" min="0" max="210" step="1" aria-label="Speed"></div>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Tyre</div>
+                <label class="field"><select id="sel-tyre1" class="sel-tyre" aria-label="Tyre"></select></label>
+                <div class="table-scroll" style="margin-top:8px"><table class="spec-table" id="tbl-tyre"></table></div>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Drawing</div>
+                <div class="preset-grid">
+                  <button class="mini-btn active" id="btn-true">deflection to scale</button>
+                  <button class="mini-btn" id="btn-x3">deflection ×3</button>
+                </div>
+                <p class="slider-note">The shift e is only a few millimetres; in Fig. 1 it is drawn 20 times larger.</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 2 · Speed & pressure -->
+      <section class="view" id="view-speed">
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="verdict-strip four">
+              <div class="verdict-cell" id="v-frv"><span class="v-kicker">ROLLING RESISTANCE COEFF. fR</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-pow"><span class="v-kicker">POWER LOST IN ROLLING</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-c"><span class="v-kicker">TYRE STIFFNESS c</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell" id="v-nom"><span class="v-kicker">AGAINST NOMINAL PRESSURE</span><div class="v-value"></div><span class="v-sub"></span></div>
+            </div>
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 3 · ROLLING RESISTANCE OVER SPEED</span>
+                <span class="plate-fig-note">cf. Fig. 2.5 · eq. 2.4</span>
+              </div>
+              <canvas class="plate-canvas tall" id="fig-fv"></canvas>
+              <p class="legend-note" id="n-fv"></p>
+            </div>
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 4 · RESISTANCE AND RIDE OVER PRESSURE</span>
+                <span class="plate-fig-note">relative to nominal pressure = 100 %</span>
+              </div>
+              <canvas class="plate-canvas mid" id="fig-sweep"></canvas>
+              <p class="legend-note">Less pressure: the tyre gets softer (lower c, lower wheel hop frequency, smaller dynamic wheel loads over bumps), and it deflects more, so the patch gets longer and the rolling resistance rises. The wheel hop frequency uses a wheel mass of 40 kg and a body spring of 25 kN/m (lab assumptions).</p>
+            </div>
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 5 · COEFFICIENTS OF EQ. 2.4 OVER PRESSURE</span>
+                <span class="plate-fig-note">cf. Fig. 2.6 · relative to the value at nominal pressure</span>
+              </div>
+              <canvas class="plate-canvas mid" id="fig-coef"></canvas>
+              <p class="legend-note" id="n-coef"></p>
+            </div>
+          </div>
+          <aside class="control-col">
+            <div class="panel-card">
+              <div class="control-section">
+                <div class="section-label">Starting points</div>
+                <div class="preset-grid" id="s-presets"></div>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Load, pressure, speed</div>
+                <div class="slider-item"><div class="slider-head"><span>Wheel load Fz</span><strong id="o-fz2"></strong></div><input type="range" id="in-fz2" min="2000" max="6000" step="50" aria-label="Wheel load"></div>
+                <div class="slider-item"><div class="slider-head"><span>Inflation pressure p</span><strong id="o-p2"></strong></div><input type="range" id="in-p2" min="1" max="4" step="0.05" aria-label="Inflation pressure"></div>
+                <div class="slider-item"><div class="slider-head"><span>Speed v</span><strong id="o-v2"></strong></div><input type="range" id="in-v2" min="0" max="210" step="1" aria-label="Speed"></div>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Tyre</div>
+                <label class="field"><select id="sel-tyre2" class="sel-tyre" aria-label="Tyre"></select></label>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Measured on</div>
+                <div class="preset-grid">
+                  <button class="mini-btn active" id="btn-road">flat road</button>
+                  <button class="mini-btn" id="btn-drum">2 m drum (as Fig. 2.5)</button>
+                </div>
+                <p class="slider-note">The book's values were measured on a steel drum of 2 m diameter. On the curved drum the tyre deflects more; p. 15 gives fR(drum)/fR(road) = √(1 + 2r/D) = 1.14.</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 3 · Wheel resistance -->
+      <section class="view" id="view-wheel">
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="verdict-strip four">
+              <div class="verdict-cell" id="v-tot"><span class="v-kicker">WHEEL RESISTANCE · ONE WHEEL</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-roll"><span class="v-kicker">ROLLING fR Fz</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-spl"><span class="v-kicker">SPLASH · EQ. 2.5</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-toe"><span class="v-kicker">TOE-IN · EQ. 2.9</span><div class="v-value"></div><span class="v-sub"></span></div>
+            </div>
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 6 · WHEEL RESISTANCE OVER SPEED</span>
+                <span class="plate-fig-note">§2.1.1.5 · eqs. 2.7, 2.10 · stacked</span>
+              </div>
+              <canvas class="plate-canvas tall" id="fig-stack"></canvas>
+              <p class="legend-note" id="n-stack"></p>
+            </div>
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 7 · SPLASH RESISTANCE PER TYRE WIDTH</span>
+                <span class="plate-fig-note">cf. Fig. 2.9 · log scales</span>
+              </div>
+              <canvas class="plate-canvas mid" id="fig-splash"></canvas>
+              <p class="legend-note">Lines: eq. 2.5 with n = 1.6 for 0.5, 1, 1.5 and 2 mm of water, the line of your depth in the accent colour. Dots: points read off Fig. 2.9 (radial tyres). Flat top: the tyre no longer pushes through the water and floats (aquaplaning, p. 16); the book shows this only for 2 mm, the lab caps every depth there.</p>
+            </div>
+          </div>
+          <aside class="control-col">
+            <div class="panel-card">
+              <div class="control-section">
+                <div class="section-label">Starting points</div>
+                <div class="preset-grid" id="w-presets"></div>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Road</div>
+                <div class="preset-grid" id="w-water" style="margin-bottom:12px"></div>
+                <div class="slider-item"><div class="slider-head"><span>Tyre width b</span><strong id="o-b"></strong></div><input type="range" id="in-b" min="0.13" max="0.3" step="0.005" aria-label="Tyre width"></div>
+                <div class="slider-item"><div class="slider-head"><span>Speed v</span><strong id="o-v3"></strong></div><input type="range" id="in-v3" min="0" max="210" step="1" aria-label="Speed"></div>
+                <div class="slider-item"><div class="slider-head"><span>Wheel load Fz</span><strong id="o-fz3"></strong></div><input type="range" id="in-fz3" min="2000" max="6000" step="50" aria-label="Wheel load"></div>
+                <div class="slider-item"><div class="slider-head"><span>Inflation pressure p</span><strong id="o-p3"></strong></div><input type="range" id="in-p3" min="1" max="4" step="0.05" aria-label="Inflation pressure"></div>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Wheel settings</div>
+                <div class="slider-item"><div class="slider-head"><span>Toe angle δV0 per wheel</span><strong id="o-toe"></strong></div><input type="range" id="in-toe" min="0" max="1" step="0.01" aria-label="Toe angle"></div>
+                <div class="slider-item"><div class="slider-head"><span>Side force coefficient cα/Fz</span><strong id="o-cafz"></strong></div><input type="range" id="in-cafz" min="10" max="40" step="0.5" aria-label="Side force coefficient"></div>
+                <div class="slider-item"><div class="slider-head"><span>Residual brake moment</span><strong id="o-mb"></strong></div><input type="range" id="in-mb" min="0" max="15" step="0.5" aria-label="Residual brake moment"></div>
+                <p class="slider-note">Toe-in: both front wheels point slightly inwards and run at the slip angle δV0, so each carries a side force cα δV0 whose component against the travel direction is cα δV0² (eq. 2.8, per wheel). Residual brake moment: pads that keep rubbing on the disc after the pedal is released (eq. 2.7).</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 4 · Model & checks -->
+      <section class="view" id="view-model">
+        <article class="panel-card about-sheet">
+          <h2 class="plate-heading large">Model</h2>
+          <p class="plate-prose">One free-rolling wheel (no drive or brake moment) at constant speed on a flat road. The low-speed part of the rolling resistance comes from a contact-patch model after Fig. 2.3; the speed terms come from the measurements summarised in Fig. 2.6. Splash, toe-in and residual brake moment add to it as in §2.1.1.5. Bearing friction (eq. 2.6) is left out, as the book recommends for rolling-element bearings.</p>
+          <div class="formula">rolling resistance   FR = fR Fz = (e/r) Fz                               (2.3a, 2.3b)
+speed                fR = fR0 + fR1 (v/100 km/h) + fR4 (v/100 km/h)⁴       (2.4)
+stiffness            c = cN [0.1 + 0.9 p/pN],   z = Fz / c                 (2.25, lab: membrane)
+half patch           lL = √(2 r z)                                       (as in Tab. 2.3)
+compression          w(x) = z − x²/(2r),   x forward
+pressure             q(x) = k [w(x) + fR x],   k = 3 r Fz / (2 lL³),   q ≥ 0
+hysteresis           fR0 = e/r = 2 dH lL / (π r)   (loss factor dH, half wave ω = π v / 2lL)
+pressure terms       fR1 = fR1N + s1 Δp,   fR4 = fR4N e^(−k4 Δp),   Δp = p − pN   (fit to Fig. 2.6)
+drum                 fR(drum) / fR(road) = √(1 + 2r/D) = 1.14 for 2r = 0.6 m, D = 2 m   (p. 15)
+splash               FSch = b · 0.1 N/cm · (v / v0(h))^1.6,   ≤ 11.6 N/cm · b       (2.5, Fig. 2.9)
+toe-in               FVS = 2 cα δV0²  (axle),   fVS = (cα/Fz) δV0²                  (2.8, 2.9)
+residual brake       −Fx = fR Fz + MRBrems / r                                     (2.7)</div>
+          <p class="plate-prose">Why the hysteresis term does not depend on speed: the rubber's loss factor is about constant over frequency (eq. 2.23), and the time the material needs to pass the patch shrinks with speed exactly as the deformation speed grows. So the patch model explains fR0 and how it changes with pressure and load. The rise with speed comes from waves running round the tyre (p. 13) and is taken from the measurements.</p>
+          <div class="table-scroll"><table class="spec-table" id="tbl-tyres"></table></div>
+          <p class="plate-prose"><span class="chip not-verified">not verified</span> The nominal pressure pN = 2.5 bar (Fig. 2.5 only says “nominal pressure for 160 km/h”), the radius r = 0.30 m, the width b = 195 mm, the carcass share of 10 % in the stiffness and the wheel mass and body spring for the wheel hop frequency are lab assumptions. The SR coefficients are rough centres of the wide SR bands of Fig. 2.6; only the HR values are checked against Fig. 2.5.</p>
+          <h3 class="plate-subhead">Tab. 2.1 · unpaved ground</h3>
+          <p class="plate-prose">For construction and tractor tyres off the road the book gives speed-independent values. The lab does not model the ground; the table shows how far they lie from the road values above.</p>
+          <div class="table-scroll"><table class="spec-table" id="tbl-ground"></table></div>
+        </article>
+        <article class="panel-card about-sheet">
+          <h2 class="plate-heading large">Checks against the book</h2>
+          <p class="plate-prose">The same checks run in <code>tests/verify.mjs</code>. Values read off figures carry a reading error of a few per cent.</p>
+          <div class="table-scroll"><table class="spec-table check-table" id="tbl-checks"></table></div>
+          <h3 class="plate-subhead">Known deviations</h3>
+          <div class="issue-stack">
+            <div class="issue-item warn"><strong>Load dependence.</strong> In the patch model fR0 grows with √Fz at constant pressure, because a heavier wheel deflects more and the patch gets longer; from 4 to 6 kN that is +22 %. The book treats FR as nearly proportional to Fz (eq. 2.3a), i.e. fR about independent of load. Use the load slider for trends only.</div>
+            <div class="issue-item warn"><strong>Lower load with adapted pressure.</strong> For truck tyres Fig. 2.7b shows fR rising when the load falls even though the pressure is adapted. If the pressure follows the load, the model keeps the deflection and so fR0 nearly constant. Effects such as a stiffer carcass at low load are not in the model.</div>
+            <div class="issue-item warn"><strong>HR at 200 km/h.</strong> With the centres of the three Fig. 2.6 bands the model gives 1.71 % at 200 km/h, at the lower edge of the HR band of Fig. 2.5 (about 1.7–2.3 %). The bands were read independently; tyres with a low fR4 do not always have a low fR1.</div>
+            <div class="issue-item warn"><strong>Patch length.</strong> The chord formula lL = √(2 r z) gives a 208 mm long patch at 4 kN. With a mean contact pressure equal to the inflation pressure (caption Fig. 2.2) the patch would then be only 77 mm wide, far less than the tyre. Real patches are shorter and wider: belt and tread flatten over a length shorter than the chord. The lab keeps the chord formula of Tab. 2.3; its dH absorbs the difference.</div>
+          </div>
+        </article>
+        <article class="panel-card about-sheet">
+          <h2 class="plate-heading large">Sources</h2>
+          <ul class="plate-list">
+            <li>M. Mitschke, H. Wallentowitz: Dynamik der Kraftfahrzeuge, 5th ed., Springer Vieweg 2014.</li>
+            <li>Rolling resistance §2.1.1.1: eqs. 2.1–2.3b p. 11, Figs. 2.2–2.4 p. 12, Fig. 2.5 and Tab. 2.1 p. 13, Fig. 2.6 and eq. 2.4 p. 14, drum correction and Figs. 2.7, 2.8 p. 15.</li>
+            <li>Splash eq. 2.5 and Fig. 2.9 p. 16, bearing friction eq. 2.6 p. 16–17, residual brake moment eq. 2.7 p. 17, toe-in eqs. 2.8, 2.9 p. 18, total wheel resistance eq. 2.10 p. 19.</li>
+            <li>Vertical tyre properties §2.2.2: loss factor eqs. 2.22, 2.23 and subtangent eqs. 2.24, 2.25 p. 31, eq. 2.26 p. 32, Fig. 2.27 p. 33, Fig. 2.28 p. 34.</li>
+          </ul>
+          <div class="sources-footer-box" style="margin-top:14px">Formulas are implemented from the book; text and figures are not reproduced. Points marked “read off” were taken from the figures by the lab. Page numbers are the printed ones.</div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Model checks: <code>node tests/verify.mjs</code></span>
+      <span>Vehicle Dynamics Labs · <a href="https://xallace.github.io" target="_blank" rel="noopener noreferrer">xallace.github.io</a></span>
+    </footer>
+  </div>
+
+  <script src="model.js"></script>
+  <script src="../shared/vdl.js"></script>
+  <script src="checks.js"></script>
+  <script src="app.js"></script>
+  <script src="/fonts/xallace-type.js" defer></script>
+</body>
+</html>

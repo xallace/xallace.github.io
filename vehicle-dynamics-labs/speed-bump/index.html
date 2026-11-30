@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="ochre">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="/fonts/xallace-type.css">
+  <link rel="stylesheet" href="/design/xallace-ui.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Speed Bump &amp; Pothole Lab · Vehicle Dynamics Labs</title>
+  <meta name="description" content="Drive a three-mass quarter car over a single bump or pothole: wheel load, body and seat acceleration, wheel lift-off and occupant lift-off, after Mitschke/Wallentowitz section 13.4." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%23111722%22/><path d=%22M10 66 H32 Q50 26 68 66 H90%22 fill=%22none%22 stroke=%22%23ed864b%22 stroke-width=%228%22/></svg>" />
+  <link rel="stylesheet" href="../shared/vdl.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="header-left">
+        <a href="../" class="pill-btn back-chip" title="Back to Vehicle Dynamics Labs">← Labs</a>
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 17h5q5-10 10 0h5"/><circle cx="12" cy="7" r="2.4"/></svg>
+        </div>
+        <div class="brand-text">
+          <h1>Speed Bump &amp; Pothole <span class="sub-tag">LAB 12</span></h1>
+          <p class="source-ref">Mitschke/Wallentowitz §13.4 · three-mass quarter car over a single obstacle</p>
+        </div>
+      </div>
+      <nav class="main-tabs" role="tablist" aria-label="Views">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-view="drive">1 · Drive over</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="sweep">2 · Frequency sweep</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="model">3 · Model &amp; checks</button>
+      </nav>
+    </header>
+
+    <main class="workspace">
+      <!-- 1 · Drive over -->
+      <section class="view active" id="view-drive">
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="verdict-strip four">
+              <div class="verdict-cell" id="v-wheel"><span class="v-kicker">WHEEL CONTACT</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell" id="v-seat"><span class="v-kicker">OCCUPANT SEATED</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-freq"><span class="v-kicker">EXCITATION ω/2π</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-peak"><span class="v-kicker">PEAK SEAT ACCEL.</span><div class="v-value"></div><span class="v-sub"></span></div>
+            </div>
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 1 · QUARTER CAR, SIDE VIEW</span>
+                <div class="plate-head-controls">
+                  <button class="mini-btn" id="btn-play">▶ Play</button>
+                  <span class="plate-fig-note" id="o-scale"></span>
+                </div>
+              </div>
+              <canvas class="plate-canvas short" id="fig-side"></canvas>
+              <div class="legend-note">
+                <div class="slider-item"><div class="slider-head"><span>Time t</span><strong id="o-time"></strong></div><input type="range" id="in-time" min="0" max="1000" step="1" value="0" aria-label="Time"></div>
+              </div>
+            </div>
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 2 · TIME HISTORIES</span>
+                <span class="plate-fig-note">z up · Fdyn = c1(h − z1)</span>
+              </div>
+              <canvas class="plate-canvas tall" id="fig-time"></canvas>
+            </div>
+          </div>
+
+          <aside class="control-col">
+            <div class="panel-card">
+              <div class="control-section">
+                <div class="section-label">Obstacles of Tab. 13.2 (v = 30 m/s, Veh. 1)</div>
+                <div class="preset-grid" id="presets"></div>
+                <p class="slider-note">Each obstacle is tuned so that ω = 2πv/L hits one natural frequency of Veh. 1.</p>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Obstacle</div>
+                <div class="preset-grid">
+                  <button class="mini-btn active" id="btn-bump">Bump</button>
+                  <button class="mini-btn" id="btn-hole">Pothole</button>
+                </div>
+                <div class="slider-item" style="margin-top:10px"><div class="slider-head"><span>Height 2ĥ</span><strong id="o-hh"></strong></div><input type="range" id="in-hh" min="0.002" max="0.08" step="0.001"></div>
+                <div class="slider-item"><div class="slider-head"><span>Length L</span><strong id="o-L"></strong></div><input type="range" id="in-L" min="0.5" max="30" step="0.02"></div>
+                <div class="slider-item"><div class="slider-head"><span>Speed v</span><strong id="o-v"></strong></div><input type="range" id="in-v" min="2" max="50" step="0.5"></div>
+                <p class="slider-note">Profile h = ĥ(1 − cos 2πvt/L) over 0 ≤ t ≤ L/v (eq. 11.99). The book asks for L of at least four contact-patch lengths.</p>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Height from road roughness · eq. 13.24</div>
+                <div class="field-row">
+                  <label class="field">Road Φh(Ω0)
+                    <select id="sel-road"></select>
+                  </label>
+                  <label class="field">ĥ for this L
+                    <input id="o-h1324" readonly>
+                  </label>
+                </div>
+                <button class="mini-btn" id="btn-1324">Use this ĥ</button>
+                <p class="slider-note">An obstacle "as rough as the road": ĥ = √(0.23 Ω0² Φh(Ω0)/π) · √L, w = 2, Ω0 = 1 m⁻¹.</p>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Vehicle · Tab. 13.1</div>
+                <label class="field"><select id="sel-veh"></select></label>
+                <div class="table-scroll" style="margin-top:8px"><table class="spec-table" id="tbl-veh"></table></div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 2 · Frequency sweep -->
+      <section class="view" id="view-sweep">
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="verdict-strip">
+              <div class="verdict-cell info" id="v-swF"><span class="v-kicker">MAX |Fdyn| AT</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-sw3"><span class="v-kicker">MAX |z̈3| AT</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell" id="v-swOK"><span class="v-kicker">VALID RANGE</span><div class="v-value"></div><span class="v-sub"></span></div>
+            </div>
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 3 · PEAK RESPONSE OVER EXCITATION FREQUENCY</span>
+                <span class="plate-fig-note">one simulated run per point · L = v / f</span>
+              </div>
+              <canvas class="plate-canvas tall" id="fig-sweep"></canvas>
+            </div>
+          </div>
+          <aside class="control-col">
+            <div class="panel-card">
+              <div class="control-section">
+                <div class="section-label">Obstacle height rule</div>
+                <div class="preset-grid">
+                  <button class="mini-btn" id="rule-const">Same ĥ for every L</button>
+                  <button class="mini-btn active" id="rule-road">As rough as the road (13.24)</button>
+                </div>
+                <p class="slider-note">With a fixed height, short obstacles hit hard. Eq. 13.24 makes short obstacles lower (ĥ ∝ √L), as a real road does.</p>
+              </div>
+              <div class="control-section">
+                <div class="slider-item"><div class="slider-head"><span>Height 2ĥ (fixed rule)</span><strong id="o-swhh"></strong></div><input type="range" id="in-swhh" min="0.002" max="0.08" step="0.001"></div>
+                <label class="field">Road Φh(Ω0) (road rule)<select id="sel-swroad"></select></label>
+                <div class="slider-item" style="margin-top:10px"><div class="slider-head"><span>Speed v</span><strong id="o-swv"></strong></div><input type="range" id="in-swv" min="5" max="50" step="0.5"></div>
+                <label class="field">Vehicle<select id="sel-swveh"></select></label>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Reading the plot</div>
+                <ul class="plate-list">
+                  <li>Dashed lines: natural frequencies ν1 (wheel), ν2 (body), ν3 (seat).</li>
+                  <li>Red points: wheel lifts off or occupant leaves the seat. The linear model no longer holds there.</li>
+                </ul>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 3 · Model & checks -->
+      <section class="view" id="view-model">
+        <article class="panel-card about-sheet">
+          <h2 class="plate-heading large">Model</h2>
+          <p class="plate-prose">One wheel of the car as three masses in a column: wheel m1 on the tyre spring c1, body share m2 on the suspension spring c2 and damper k2, seat with occupant m3 on c3 and k3. The road input h(t) acts at the bottom of the tyre spring. All parts are linear, so the results hold only while the tyre stays on the road and the occupant stays on the seat (book p. 382).</p>
+          <div class="formula">m1 z̈1 = c1(h − z1) + c2(z2 − z1) + k2(ż2 − ż1)
+m2 z̈2 = −c2(z2 − z1) − k2(ż2 − ż1) + c3(z3 − z2) + k3(ż3 − ż2)
+m3 z̈3 = −c3(z3 − z2) − k3(ż3 − ż2)
+Fdyn  = c1(h − z1)          wheel load F = Fzstat + Fdyn ≥ 0
+h(t)  = ĥ(1 − cos ωt),  ω = 2πv/L,  0 ≤ t ≤ L/v</div>
+          <p class="plate-prose">Integration: fourth-order Runge–Kutta with at most 0.5 ms per step and at least 40 steps per period of the fastest frequency involved. Natural frequencies as the book uses them: ν1 = √((c1 + c2)/m1), ν2 = √(c2/m2), ν3 = √(c3/m3).</p>
+          <p class="plate-prose">Sign: z points up. The book writes the seat limit as z̈ ≤ +1.0 g; with z up the occupant lifts off when the seat accelerates downward faster than g, so the check here is z̈3 ≥ −g. <span class="chip not-verified">not verified</span> The book's own sign convention for this line was not checked in its figures.</p>
+        </article>
+        <article class="panel-card about-sheet">
+          <h2 class="plate-heading large">Checks against the book</h2>
+          <p class="plate-prose">The same checks run in <code>tests/verify.mjs</code>. Figure readings carry about ±10 % reading error.</p>
+          <div class="table-scroll"><table class="spec-table check-table" id="tbl-checks"></table></div>
+          <h3 class="plate-subhead" style="margin-top:14px">Known deviations</h3>
+          <div class="issue-stack">
+            <div class="issue-item warn"><strong>Tab. 13.2 heights vs. eq. 13.24.</strong> With Φh(Ω0) = 512 cm³ and the listed L, eq. 13.24 gives ĥ = 27.4 / 19.4 / 10.1 / 6.7 mm. Tab. 13.2 lists 62 / 43 / 18 / 13 mm, 1.8 to 2.3 times more. Fig. 13.5a shows the 124 mm peak, so the presets use the table values. Cause not found.</div>
+            <div class="issue-item warn"><strong>11 Hz and 25 Hz wheel load.</strong> For the 11 Hz obstacle this model gives a lowest Fdyn of about −3490 N, so the wheel lifts off. Fig. 13.5h shows about −2700 N, and the text says the wheel stays on the road. At 25 Hz the model is about 15 % above the figure. At 1.5 and 3 Hz the model and the figure agree within reading accuracy. Possible causes such as tyre damping or contact-patch filtering in the book's run are not documented there. <span class="chip not-verified">not verified</span></div>
+            <div class="issue-item warn"><strong>Seat acceleration at 1.5 and 3 Hz.</strong> The text says seat and floor accelerations stay below g for all four obstacles. The model reaches z̈3 ≈ −10.3 m/s² at 1.5 Hz and ≈ −12.9 m/s² at 3 Hz, so the occupant verdict shows "lifts off" for these two book presets. In Fig. 13.5c the 1.5 Hz seat curve also touches the −10 m/s² edge, and in Fig. 13.5f the 3 Hz curve runs past it, so the figures cannot settle it.</div>
+          </div>
+        </article>
+        <article class="panel-card about-sheet">
+          <h2 class="plate-heading large">Sources</h2>
+          <ul class="plate-list">
+            <li>M. Mitschke, H. Wallentowitz: Dynamik der Kraftfahrzeuge, 5th ed., Springer Vieweg 2014.</li>
+            <li>Three-mass equations 13.1–13.3, pp. 370–371 · vehicle data Tab. 13.1, pp. 373–374.</li>
+            <li>Single obstacle eq. 11.99 and band roughness eq. 11.97, pp. 345–346.</li>
+            <li>Section 13.4, eq. 13.24, Tab. 13.2 and Fig. 13.5, pp. 381–383 · road classes Tab. 11.5, p. 343.</li>
+          </ul>
+          <div class="sources-footer-box" style="margin-top:14px">Formulas are implemented from the book; text and figures are not reproduced. Page numbers are the printed ones.</div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Model checks: <code>node tests/verify.mjs</code></span>
+      <span>Vehicle Dynamics Labs · <a href="https://xallace.github.io" target="_blank" rel="noopener noreferrer">xallace.github.io</a></span>
+    </footer>
+  </div>
+
+  <script src="model.js"></script>
+  <script src="../shared/vdl.js"></script>
+  <script src="checks.js"></script>
+  <script src="app.js"></script>
+  <script src="/fonts/xallace-type.js" defer></script>
+</body>
+</html>

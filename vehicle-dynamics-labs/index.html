@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="slate">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="/fonts/xallace-type.css">
+  <link rel="stylesheet" href="/design/xallace-ui.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vehicle Dynamics Labs</title>
+  <meta name="description" content="Interactive simulation labs on tyres, braking, ride and path following, built from the equations of Mitschke/Wallentowitz, Dynamik der Kraftfahrzeuge." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%23111722%22/><circle cx=%2250%22 cy=%2250%22 r=%2228%22 fill=%22none%22 stroke=%22%237aa3c8%22 stroke-width=%228%22/><circle cx=%2250%22 cy=%2250%22 r=%228%22 fill=%22%237aa3c8%22/></svg>" />
+  <link rel="stylesheet" href="shared/vdl.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="header-left">
+        <a href="https://xallace.github.io/#simulations" class="pill-btn back-chip" title="Back to xallace.github.io">← Portfolio</a>
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.4"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/></svg>
+        </div>
+        <div class="brand-text">
+          <h1>Vehicle Dynamics Labs <span class="sub-tag">STAGE 1</span></h1>
+          <p class="source-ref">Equations from Mitschke/Wallentowitz, Dynamik der Kraftfahrzeuge, 5th ed. 2014</p>
+        </div>
+      </div>
+      <nav class="main-tabs" role="tablist" aria-label="Views">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-view="labs">1 · Labs</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="about">2 · How the labs work</button>
+      </nav>
+    </header>
+
+    <main class="workspace">
+      <section class="view active" id="view-labs">
+        <p class="plate-prose hub-intro">Each lab takes one section of the book, turns its equations into a running model and lets you change the inputs. Each lab also has a tab that compares the model with the book's tables and figures. Differences from the book are listed openly rather than tuned away.</p>
+        <div class="lab-grid" id="lab-grid"></div>
+      </section>
+
+      <section class="view" id="view-about">
+        <article class="panel-card about-sheet">
+          <h2 class="plate-heading large">How the labs work</h2>
+          <ul class="plate-list">
+            <li>Every lab is a plain page with a separate model file. The same model file runs in the browser and in <code>tests/verify.mjs</code> under Node.</li>
+            <li>A check compares the model with a number printed in the book (a table value, a worked example or a reading from a figure, with about ±10 % reading error). A failed check fails the test run.</li>
+            <li>A <em>known deviation</em> is a difference from the book that remains after checking the model. It is shown in the lab with the numbers on both sides. The test run also fails if a deviation changes.</li>
+            <li>Statements that could not be checked against the book carry a <span class="chip not-verified">not verified</span> mark.</li>
+            <li>Sign convention: z and y point up and left, the same as in the book unless a lab says otherwise.</li>
+          </ul>
+          <p class="plate-prose">Run every lab's checks at once: <code>node vehicle-dynamics-labs/tests/verify.mjs</code></p>
+        </article>
+        <article class="panel-card about-sheet">
+          <h2 class="plate-heading large">Sources</h2>
+          <ul class="plate-list">
+            <li>M. Mitschke, H. Wallentowitz: Dynamik der Kraftfahrzeuge, 5th ed., Springer Vieweg 2014. Section and page numbers in each lab refer to this edition.</li>
+            <li>Earlier companion app with the book's longitudinal and single-track models: <a href="https://xallace.github.io/kfz-dynamik/" target="_blank" rel="noopener noreferrer">KfzDyn</a>.</li>
+          </ul>
+          <div class="sources-footer-box" style="margin-top:14px">Formulas are implemented from the book; text and figures are not reproduced.</div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>All checks: <code>node tests/verify.mjs</code></span>
+      <span>Vehicle Dynamics Labs · <a href="https://xallace.github.io" target="_blank" rel="noopener noreferrer">xallace.github.io</a></span>
+    </footer>
+  </div>
+
+  <script src="shared/vdl.js"></script>
+  <script src="hub.js"></script>
+  <script src="/fonts/xallace-type.js" defer></script>
+</body>
+</html>
