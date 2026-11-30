@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="slate">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="/fonts/xallace-type.css">
+  <link rel="stylesheet" href="/design/xallace-ui.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Path Following &amp; Crosswind Lab · Vehicle Dynamics Labs</title>
+  <meta name="description" content="An ideal driver steers a linear single-track car into a clothoid and through a crosswind, and the car runs hands-off out of a bend. After Mitschke/Wallentowitz sections 22.4 to 22.6." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%23111722%22/><path d=%22M10 80 H40 Q70 80 86 30%22 fill=%22none%22 stroke=%22%237aa3c8%22 stroke-width=%228%22/><circle cx=%2286%22 cy=%2230%22 r=%227%22 fill=%22%237aa3c8%22/></svg>" />
+  <link rel="stylesheet" href="../shared/vdl.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="header-left">
+        <a href="../" class="pill-btn back-chip" title="Back to Vehicle Dynamics Labs">← Labs</a>
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20h7q8 0 12-14"/><circle cx="21" cy="5" r="1.6"/></svg>
+        </div>
+        <div class="brand-text">
+          <h1>Path Following &amp; Crosswind <span class="sub-tag">LAB 19</span></h1>
+          <p class="source-ref">Mitschke/Wallentowitz §22.4–22.6 · ideal driver, clothoid, side wind, hands off</p>
+        </div>
+      </div>
+      <nav class="main-tabs" role="tablist" aria-label="Views">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-view="ideal">1 · Ideal driver</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="clothoid">2 · Clothoid</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="wind">3 · Crosswind</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="free">4 · Hands off</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="model">5 · Model &amp; checks</button>
+      </nav>
+    </header>
+
+    <main class="workspace">
+      <!-- 1 · Ideal driver -->
+      <section class="view active" id="view-ideal">
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="verdict-strip">
+              <div class="verdict-cell info" id="v-nu"><span class="v-kicker">UNDAMPED νid/2π</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-D"><span class="v-kicker">DAMPING RATIO Did</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-fd"><span class="v-kicker">REMAINING YAW SWAY</span><div class="v-value"></div><span class="v-sub"></span></div>
+            </div>
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 1 · PREVIEW POINT P ON THE PATH</span>
+                <span class="plate-fig-note">top view · lengths to scale, path radius schematic</span>
+              </div>
+              <canvas class="plate-canvas short" id="fig-car"></canvas>
+            </div>
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 2 · YAW MOTION LEFT OVER WHEN P IS HELD ON THE PATH</span>
+                <span class="plate-fig-note">eq. 22.44 · cf. Fig. 22.23</span>
+              </div>
+              <canvas class="plate-canvas tall" id="fig-modes"></canvas>
+            </div>
+          </div>
+          <aside class="control-col">
+            <div class="panel-card">
+              <div class="control-section">
+                <div class="section-label">Driver model</div>
+                <div class="slider-item"><div class="slider-head"><span>Preview distance lP ahead of the front axle</span><strong id="o-ilP"></strong></div><input type="range" id="in-ilP" min="0" max="20" step="0.1" aria-label="Preview distance"></div>
+                <div class="slider-item"><div class="slider-head"><span>Speed v</span><strong id="o-iv"></strong></div><input type="range" id="in-iv" min="2" max="50" step="0.5" aria-label="Speed"></div>
+                <p class="slider-note">The ideal driver steers so that P, a point lP ahead of the front axle, follows the desired path exactly and without reaction time. The car behind P is still free to yaw about P. What remains is a second-order oscillation in yaw.</p>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Vehicle · Tab. 21.7</div>
+                <label class="field"><select id="sel-iveh" aria-label="Vehicle"></select></label>
+                <div class="table-scroll" style="margin-top:8px"><table class="spec-table" id="tbl-iveh"></table></div>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Equation (own derivation, reproduces 22.44)</div>
+                <div class="formula">(Jz + m lV(lV+lP)) ψ̈ + cαH l (l+lP)/v · ψ̇ + cαH l ψ
+   = m v lV θ̇P + cαH l θP + (eSP − lV) Fw
+νid² = cαH l / (Jz + m lV(lV+lP))
+Did  = (l + lP) νid / (2 v)</div>
+                <p class="slider-note">θP is the course angle of P. The damping rises with lP and falls with speed. Below the speed where Did = 1 the yaw motion creeps back without overshoot; above it, it oscillates.</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 2 · Clothoid -->
+      <section class="view" id="view-clothoid">
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="verdict-strip four">
+              <div class="verdict-cell info" id="v-cpeak"><span class="v-kicker">PEAK STEERING δL</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-cstat"><span class="v-kicker">STEADY δL ON THE ARC</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-cover"><span class="v-kicker">OVERSHOOT</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-cay"><span class="v-kicker">PEAK ÿ</span><div class="v-value"></div><span class="v-sub"></span></div>
+            </div>
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 3 · TOP VIEW, STRAIGHT → CLOTHOID → ARC</span>
+                <span class="plate-fig-note" id="o-cscale"></span>
+              </div>
+              <canvas class="plate-canvas short" id="fig-ctop"></canvas>
+            </div>
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 4 · WHAT THE IDEAL DRIVER HAS TO DO</span>
+                <span class="plate-fig-note">cf. Fig. 22.25 · dashed: steady state on the arc</span>
+              </div>
+              <canvas class="plate-canvas xtall" id="fig-ctime"></canvas>
+            </div>
+          </div>
+          <aside class="control-col">
+            <div class="panel-card">
+              <div class="control-section">
+                <div class="section-label">Runs of Fig. 22.25 (ρ = 500 m, A = ρ/3, lP = 5 m)</div>
+                <div class="preset-grid" id="c-presets"></div>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Road</div>
+                <div class="slider-item"><div class="slider-head"><span>Arc radius ρ</span><strong id="o-crho"></strong></div><input type="range" id="in-crho" min="50" max="1000" step="10" aria-label="Arc radius"></div>
+                <div class="slider-item"><div class="slider-head"><span>Clothoid A = ρ / k, k</span><strong id="o-ck"></strong></div><input type="range" id="in-ck" min="1" max="8" step="0.1" aria-label="Clothoid factor k"></div>
+                <p class="slider-note">The curvature of the clothoid rises linearly from 0 to 1/ρ over the length A²/ρ = ρ/k². A larger k means a shorter clothoid and a more abrupt entry.</p>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Driving</div>
+                <div class="slider-item"><div class="slider-head"><span>Speed v</span><strong id="o-cv"></strong></div><input type="range" id="in-cv" min="5" max="60" step="0.5" aria-label="Speed"></div>
+                <div class="slider-item"><div class="slider-head"><span>Preview distance lP</span><strong id="o-clP"></strong></div><input type="range" id="in-clP" min="0" max="20" step="0.1" aria-label="Preview distance"></div>
+                <label class="field">Vehicle <select id="sel-cveh"></select></label>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 3 · Crosswind -->
+      <section class="view" id="view-wind">
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="verdict-strip four">
+              <div class="verdict-cell info" id="v-wstat"><span class="v-kicker">IDEAL · STEADY δL</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-wy"><span class="v-kicker">IDEAL · CG OFFSET</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell" id="v-wedge"><span class="v-kicker">FIXED · LANE EDGE 1 M</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-wr"><span class="v-kicker">FIXED · STEADY ψ̇</span><div class="v-value"></div><span class="v-sub"></span></div>
+            </div>
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 5 · OUT OF A TUNNEL INTO STEADY SIDE WIND</span>
+                <span class="plate-fig-note">wind ramps up over the car length 4.5 m · cf. Fig. 22.33</span>
+              </div>
+              <canvas class="plate-canvas xtall" id="fig-wind"></canvas>
+            </div>
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">TABLE · STEADY STEERING AGAINST SIDE WIND</span>
+                <span class="plate-fig-note">eq. 22.58 · Tab. 22.5</span>
+              </div>
+              <div class="table-scroll"><table class="spec-table check-table" id="tbl-225"></table></div>
+              <p class="legend-note" id="o-225note"></p>
+            </div>
+          </div>
+          <aside class="control-col">
+            <div class="panel-card">
+              <div class="control-section">
+                <div class="section-label">Runs of Fig. 22.33 (Veh. 1, wy = 10 m/s)</div>
+                <div class="preset-grid" id="w-presets"></div>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Wind and speed</div>
+                <div class="slider-item"><div class="slider-head"><span>Side-wind speed wy</span><strong id="o-wwy"></strong></div><input type="range" id="in-wwy" min="0" max="20" step="0.5" aria-label="Side-wind speed"></div>
+                <div class="slider-item"><div class="slider-head"><span>Speed v</span><strong id="o-wv"></strong></div><input type="range" id="in-wv" min="10" max="50" step="0.5" aria-label="Speed"></div>
+                <div class="slider-item"><div class="slider-head"><span>Pressure point DP behind the front axle</span><strong id="o-wdp"></strong></div><input type="range" id="in-wdp" min="0" max="2.5" step="0.025" aria-label="Pressure point position"></div>
+                <p class="slider-note" id="o-wneutral"></p>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Ideal driver</div>
+                <div class="slider-item"><div class="slider-head"><span>Preview distance lP</span><strong id="o-wlP"></strong></div><input type="range" id="in-wlP" min="0" max="20" step="0.1" aria-label="Preview distance"></div>
+                <label class="field">Vehicle <select id="sel-wveh"></select></label>
+                <p class="slider-note">Side force Fw = ky v wy with ky = 2.56 N s²/m², acting at DP. Fixed control holds the steering wheel at zero; the ideal driver keeps P on the straight line.</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 4 · Hands off -->
+      <section class="view" id="view-free">
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="verdict-strip four">
+              <div class="verdict-cell info" id="v-fstart"><span class="v-kicker">STEERING ON THE CIRCLE</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-fdip"><span class="v-kicker">FIRST SWING</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-freb"><span class="v-kicker">SWING BACK</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell" id="v-fend"><span class="v-kicker">AFTER 10 S</span><div class="v-value"></div><span class="v-sub"></span></div>
+            </div>
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 6 · HANDS LET GO OF THE WHEEL AT t = 2 S</span>
+                <span class="plate-fig-note">cf. Fig. 22.27 / 22.28 · band: stick zone eq. 22.55</span>
+              </div>
+              <canvas class="plate-canvas tall" id="fig-free"></canvas>
+            </div>
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 7 · PATH AFTER RELEASE</span>
+                <span class="plate-fig-note">to scale · dashed: the circle the hands were holding · dots every second</span>
+              </div>
+              <canvas class="plate-canvas mid" id="fig-fpath"></canvas>
+            </div>
+          </div>
+          <aside class="control-col">
+            <div class="panel-card">
+              <div class="control-section">
+                <div class="section-label">Runs of Fig. 22.27 / 22.28 (Veh. 1, ρ = 123 m)</div>
+                <div class="preset-grid" id="f-presets"></div>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Steering damping</div>
+                <div class="slider-item"><div class="slider-head"><span>Steering damper KA</span><strong id="o-fKA"></strong></div><input type="range" id="in-fKA" min="0" max="300" step="5" aria-label="Steering damper"></div>
+                <div class="slider-item"><div class="slider-head"><span>Friction RL (gear, column)</span><strong id="o-fRL"></strong></div><input type="range" id="in-fRL" min="0" max="40" step="1" aria-label="Steering friction"></div>
+                <div class="slider-item"><div class="slider-head"><span>Steering-wheel inertia JL</span><strong id="o-fJL"></strong></div><input type="range" id="in-fJL" min="0.015" max="0.1" step="0.0025" aria-label="Steering-wheel inertia"></div>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Bend and car</div>
+                <div class="slider-item"><div class="slider-head"><span>Speed v</span><strong id="o-fv"></strong></div><input type="range" id="in-fv" min="10" max="35" step="0.01" aria-label="Speed"></div>
+                <div class="slider-item"><div class="slider-head"><span>Bend radius ρ</span><strong id="o-frho"></strong></div><input type="range" id="in-frho" min="60" max="400" step="0.1" aria-label="Bend radius"></div>
+                <div class="slider-item"><div class="slider-head"><span>Total caster trail nV</span><strong id="o-fnV"></strong></div><input type="range" id="in-fnV" min="0.01" max="0.12" step="0.005" aria-label="Caster trail"></div>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Steering-wheel equation 22.54</div>
+                <div class="preset-grid">
+                  <button class="mini-btn active" id="btn-cons">JL iL δ̈L (used)</button>
+                  <button class="mini-btn" id="btn-print">JL δ̈L (as printed)</button>
+                </div>
+                <p class="slider-note">As printed, the steering wheel rings at about 17 Hz and the first swing reaches only about half of Fig. 22.27. See tab 5.</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 5 · Model & checks -->
+      <section class="view" id="view-model">
+        <article class="panel-card about-sheet">
+          <h2 class="plate-heading large">Model</h2>
+          <p class="plate-prose">Linear single-track model with the data of Tab. 21.7 (vehicle 1: m = 1000 kg, l = 2.5 m, lV = lH, cαV = cαH = 50 kN/rad, radius of gyration i = 0.46 l, iL = 19, nV = 0.06 m, CL = 10 kN m/rad). Steering compliance reduces the front cornering stiffness to c′αV = cαV / (1 + cαV nV / CL) = 38.5 kN/rad, which gives vch = 28.9 m/s. Small angles throughout; y and yaw are positive to the left.</p>
+          <div class="formula">ideal driver   tab 1;  δ*L = FyV/c′αV + β + lV ψ̇/v,  δL = iL δ*L
+               β = θP − ψ − (lV + lP) ψ̇/v,  ÿ = v θ̇P − (lV + lP) ψ̈
+fixed control  m v (β̇ + ψ̇) = FyV + FyH + Fw,  Jz ψ̈ = lV FyV − lH FyH + eSP Fw   (22.60/22.61)
+               FyV = c′αV (δ*L − β − lV ψ̇/v),  FyH = cαH (−β + lH ψ̇/v),  Fw = ky v wy
+free control   22.51/22.52 with the front-wheel angle δV
+               JA δ̈V + KA δ̇V + (CL + cαV nV) δV = cαV nV (β + lV ψ̇/v) − JA ψ̈ + CL δL / iL
+               JL iL δ̈L = CL (δV − δL / iL) − RL sgn δ̇L        sticks while |CL (δV − δL / iL)| ≤ RL</div>
+          <p class="plate-prose">Integration: fourth-order Runge–Kutta with 0.5–1 ms steps for the ideal driver and fixed control. Free control uses semi-implicit Euler with 20 µs steps and an explicit stick/slip switch for the Coulomb friction.</p>
+          <p class="plate-prose">Equation 22.53 as printed contains JA δ̈L; the front-wheel equation needs JA δ̈V, which is used here. Equation 22.54 as printed (JL δ̈L = CL(δV − δ*L) − RL sgn δ̇L) does not fit the stick zone ±RL iL/CL of eq. 22.55 together with a steering-wheel inertia JL. The form JL iL δ̈L = … does: it is the torque balance at the front wheels with the steering-wheel inertia JL iL² referred to that side. Only this form reproduces Fig. 22.27. <span class="chip not-verified">not verified</span> The book does not state on which side JL and RL are measured.</p>
+        </article>
+        <article class="panel-card about-sheet">
+          <h2 class="plate-heading large">Checks against the book</h2>
+          <p class="plate-prose">The same checks run in <code>tests/verify.mjs</code>. Values read off figures carry a reading error of about ±10 %.</p>
+          <div class="table-scroll"><table class="spec-table check-table" id="tbl-checks"></table></div>
+          <h3 class="plate-subhead">Known deviations</h3>
+          <div class="issue-stack">
+            <div class="issue-item warn"><strong>Lane edge at 20 and 30 m/s (fixed control).</strong> Page 704 and Fig. 22.33h give about 1.1 s (30 m/s) and 1.3 s (20 m/s) until the centre of gravity is 1 m off course. The model gives 1.31 s and 1.86 s. Its yaw rates match Fig. 22.33g within 5 %, and the lateral offset follows from them by integration. At 40 m/s model and book agree (1.08 s against 1.0 s). Cause not found.</div>
+            <div class="issue-item warn"><strong>Frequency without steering damping.</strong> The text on p. 693 gives about 1 Hz for KA = 0, RL = 0. The model and the late ringing in Fig. 22.27 (period about 0.73 s) both give 1.4 Hz. About 1 Hz is what the model gives with the damper on (KA = 125, RL = 0).</div>
+            <div class="issue-item warn"><strong>Residual steering angle.</strong> Eq. 22.55 gives a stick zone of ±2° from the column stiffness alone. In straight running the tyre trail acts in series with the column, so in this model the steering can also stick further out. At 15 m/s it stays at about −4°; Fig. 22.28a returns to about 0°. How the book treats friction in its simulation is not documented. <span class="chip not-verified">not verified</span></div>
+            <div class="issue-item warn"><strong>Eq. 22.54 as printed.</strong> It gives a first swing of −21° (Fig. 22.27: about −45°) and a steering-wheel mode of 17 Hz instead of 3.9 Hz. Switch it on in tab 4 to compare.</div>
+          </div>
+        </article>
+        <article class="panel-card about-sheet">
+          <h2 class="plate-heading large">Sources</h2>
+          <ul class="plate-list">
+            <li>M. Mitschke, H. Wallentowitz: Dynamik der Kraftfahrzeuge, 5th ed., Springer Vieweg 2014.</li>
+            <li>Vehicle data Tab. 21.7, p. 647 · steering ratios Tab. 22.4, p. 676.</li>
+            <li>Ideal driver §22.4: eq. 22.44 p. 688, Fig. 22.23 p. 689, Fig. 22.25 p. 690.</li>
+            <li>Free control §22.5: eqs. 22.51–22.55 p. 693, Fig. 22.27 p. 694, Fig. 22.28 p. 695.</li>
+            <li>Crosswind §22.6: Tab. 22.5 and eq. 22.59 p. 699, Tab. 22.6 p. 702, Fig. 22.33 p. 703, text p. 704.</li>
+          </ul>
+          <div class="sources-footer-box" style="margin-top:14px">Formulas are implemented from the book; text and figures are not reproduced. Page numbers are the printed ones.</div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Model checks: <code>node tests/verify.mjs</code></span>
+      <span>Vehicle Dynamics Labs · <a href="https://xallace.github.io" target="_blank" rel="noopener noreferrer">xallace.github.io</a></span>
+    </footer>
+  </div>
+
+  <script src="model.js"></script>
+  <script src="../shared/vdl.js"></script>
+  <script src="checks.js"></script>
+  <script src="app.js"></script>
+  <script src="/fonts/xallace-type.js" defer></script>
+</body>
+</html>

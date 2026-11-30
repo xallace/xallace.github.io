@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="cyan">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="/fonts/xallace-type.css">
+  <link rel="stylesheet" href="/design/xallace-ui.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Combined Slip Lab · Vehicle Dynamics Labs</title>
+  <meta name="description" content="Braking in a corner: brake slip and slip angle at the same time on the HSRI tyre model, the friction diagram with the Kamm circle and a 3D slip map. After Mitschke/Wallentowitz section 2.3." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%23111722%22/><path d=%22M20 80 A60 60 0 0 1 80 20%22 fill=%22none%22 stroke=%22%2356a8e4%22 stroke-width=%228%22/><circle cx=%2252%22 cy=%2256%22 r=%229%22 fill=%22%2356a8e4%22/></svg>" />
+  <link rel="stylesheet" href="../shared/vdl.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="header-left">
+        <a href="../" class="pill-btn back-chip" title="Back to Vehicle Dynamics Labs">← Labs</a>
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20A16 16 0 0 1 20 4"/><path d="M4 20h16M4 20V4"/><circle cx="13" cy="13" r="2"/></svg>
+        </div>
+        <div class="brand-text">
+          <h1>Combined Slip <span class="sub-tag">LAB 3</span></h1>
+          <p class="source-ref">Mitschke/Wallentowitz §2.3 · Kamm circle, HSRI tyre model, braking in a corner</p>
+        </div>
+      </div>
+      <nav class="main-tabs" role="tablist" aria-label="Views">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-view="diagram">1 · Friction diagram</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="fxconst">2 · Side force under braking</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="map">3 · Slip map 3D</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="model">4 · Model &amp; checks</button>
+      </nav>
+    </header>
+
+    <main class="workspace">
+      <!-- 1 · Friction diagram -->
+      <section class="view active" id="view-diagram">
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="verdict-strip four">
+              <div class="verdict-cell info" id="v-fx"><span class="v-kicker">BRAKING FORCE Fx</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-fy"><span class="v-kicker">SIDE FORCE Fy</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-use"><span class="v-kicker">GRIP USED |F| / μh Fz</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell" id="v-left"><span class="v-kicker">SIDE FORCE LEFT</span><div class="v-value"></div><span class="v-sub"></span></div>
+            </div>
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 1 · FRICTION DIAGRAM Fy OVER Fx</span>
+                <span class="plate-fig-note">cf. Fig. 2.44a · drag the point · net: constant α and constant Sx</span>
+              </div>
+              <canvas class="plate-canvas xtall" id="fig-diag" style="touch-action:none;cursor:crosshair"></canvas>
+              <p class="legend-note" id="n-diag"></p>
+            </div>
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 2 · FORCES OVER BRAKE SLIP AT THE SET α</span>
+                <span class="plate-fig-note">cf. Fig. 2.44b · right of the Fx peak the wheel runs into lock</span>
+              </div>
+              <canvas class="plate-canvas tall" id="fig-sx"></canvas>
+            </div>
+          </div>
+          <aside class="control-col">
+            <div class="panel-card">
+              <div class="control-section">
+                <div class="section-label">Starting points</div>
+                <div class="preset-grid" id="d-presets"></div>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Operating point</div>
+                <div class="slider-item"><div class="slider-head"><span>Brake slip Sx</span><strong id="o-sx"></strong></div><input type="range" id="in-sx" min="0" max="1" step="0.005" aria-label="Brake slip"></div>
+                <div class="slider-item"><div class="slider-head"><span>Slip angle α</span><strong id="o-al"></strong></div><input type="range" id="in-al" min="0" max="20" step="0.1" aria-label="Slip angle"></div>
+                <p class="slider-note">Sx = 0: the wheel rolls freely. Sx = 1: the wheel is locked and slides. The slip angle is the angle between the wheel plane and the direction of travel of the wheel centre.</p>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Tyre and road</div>
+                <label class="field"><select id="sel-tyre1" class="sel-tyre" aria-label="Tyre"></select></label>
+                <div class="preset-grid road-btns" style="margin-top:8px"></div>
+                <div class="table-scroll" style="margin-top:8px"><table class="spec-table" id="tbl-tyre"></table></div>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Adhesion branch of Tab. 2.3</div>
+                <div class="preset-grid">
+                  <button class="mini-btn active" id="btn-cont">continuous (lab)</button>
+                  <button class="mini-btn" id="btn-print">as printed</button>
+                </div>
+                <p class="slider-note">As printed, Fx = cx Sx and Fy = cα tan α in the adhesion branch, and the forces jump where the sliding zone starts (s̄R = 0.5). The lab adds the factor 1/(1 − Sx) so that both branches meet; see tab 4.</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 2 · Side force under braking -->
+      <section class="view" id="view-fxconst">
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="verdict-strip four">
+              <div class="verdict-cell" id="v-fmax"><span class="v-kicker">LARGEST SIDE FORCE AT THIS Fx</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-kamm"><span class="v-kicker">KAMM CIRCLE SAYS · EQ. 2.40</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell" id="v-alpha"><span class="v-kicker">SLIP ANGLE FOR THE SIDE FORCE</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-slope"><span class="v-kicker">INITIAL SLOPE cα(Fx)/cα(0)</span><div class="v-value"></div><span class="v-sub"></span></div>
+            </div>
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 3 · SIDE FORCE OVER SLIP ANGLE AT FIXED BRAKING FORCE</span>
+                <span class="plate-fig-note">cf. Figs. 2.42, 2.43a · grey: fixed Fx steps · dashed: eq. 2.41</span>
+              </div>
+              <canvas class="plate-canvas tall" id="fig-fya"></canvas>
+              <p class="legend-note" id="n-fya"></p>
+            </div>
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 4 · ALIGNING MOMENT</span>
+                <span class="plate-fig-note">cf. Fig. 2.43b · Mz = Fy ny − Fx nx (Tab. 2.3) · shape only, see tab 4</span>
+              </div>
+              <canvas class="plate-canvas mid" id="fig-mz"></canvas>
+              <p class="legend-note" id="n-mz"></p>
+            </div>
+          </div>
+          <aside class="control-col">
+            <div class="panel-card">
+              <div class="control-section">
+                <div class="section-label">Starting points</div>
+                <div class="preset-grid" id="f-presets"></div>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Braking force held constant</div>
+                <div class="slider-item"><div class="slider-head"><span>Braking force Fx</span><strong id="o-fx"></strong></div><input type="range" id="in-fx" min="0" max="4.5" step="0.05" aria-label="Braking force"></div>
+                <div class="slider-item"><div class="slider-head"><span>Side force wanted Fy</span><strong id="o-fyt"></strong></div><input type="range" id="in-fyt" min="0.1" max="4" step="0.05" aria-label="Side force wanted"></div>
+                <p class="slider-note">At each slip angle the brake slip is set so that the wheel carries exactly this braking force on the stable side of the Fx peak, as in a measurement at constant Fx (Fig. 2.43). Where the braking force cannot be reached any more, the curve ends.</p>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Tyre and road</div>
+                <label class="field"><select id="sel-tyre2" class="sel-tyre" aria-label="Tyre"></select></label>
+                <div class="preset-grid road-btns" style="margin-top:8px"></div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 3 · Slip map 3D -->
+      <section class="view" id="view-map">
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="verdict-strip four">
+              <div class="verdict-cell info" id="v-mval"><span class="v-kicker">AT YOUR POINT</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-mmax"><span class="v-kicker">LARGEST ON THE MAP</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell" id="v-mside"><span class="v-kicker">SIDE OF THE Fx PEAK</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-mslide"><span class="v-kicker">CONTACT PATCH</span><div class="v-value"></div><span class="v-sub"></span></div>
+            </div>
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label" id="l-map">FIG. 5 · SLIP MAP</span>
+                <span class="plate-fig-note">drag to rotate · Sx 0 … 100 %, α 0 … 20°</span>
+              </div>
+              <canvas class="plate-canvas xtall" id="fig-map" style="touch-action:none;cursor:grab"></canvas>
+              <p class="legend-note">Surface over brake slip Sx and slip angle α, brighter = higher. Dot with stem: your operating point. Ochre line: the Fx peak at each α; to its right the braking force falls as the slip grows, and a brake without ABS locks the wheel.</p>
+            </div>
+          </div>
+          <aside class="control-col">
+            <div class="panel-card">
+              <div class="control-section">
+                <div class="section-label">Quantity</div>
+                <div class="preset-grid" id="m-qty"></div>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Operating point</div>
+                <div class="slider-item"><div class="slider-head"><span>Brake slip Sx</span><strong id="o-sx3"></strong></div><input type="range" id="in-sx3" min="0" max="1" step="0.005" aria-label="Brake slip"></div>
+                <div class="slider-item"><div class="slider-head"><span>Slip angle α</span><strong id="o-al3"></strong></div><input type="range" id="in-al3" min="0" max="20" step="0.1" aria-label="Slip angle"></div>
+              </div>
+              <div class="control-section">
+                <div class="section-label">Tyre and road</div>
+                <label class="field"><select id="sel-tyre3" class="sel-tyre" aria-label="Tyre"></select></label>
+                <div class="preset-grid road-btns" style="margin-top:8px"></div>
+              </div>
+              <div class="control-section">
+                <div class="section-label">View</div>
+                <div class="preset-grid">
+                  <button class="mini-btn" id="btn-view-iso">oblique</button>
+                  <button class="mini-btn" id="btn-view-sx">along Sx</button>
+                  <button class="mini-btn" id="btn-view-al">along α</button>
+                  <button class="mini-btn" id="btn-view-top">from above</button>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 4 · Model & checks -->
+      <section class="view" id="view-model">
+        <article class="panel-card about-sheet">
+          <h2 class="plate-heading large">Model</h2>
+          <p class="plate-prose">One wheel at constant load Fz and constant travel speed v. Brake slip Sx and slip angle α are set directly; the forces follow from the HSRI tyre model as listed in Tab. 2.3. Forces are magnitudes: Fx is the braking force, Fy the side force. Wheel dynamics, camber, temperature and wear are not modelled.</p>
+          <div class="formula">sliding speed   vg = v √(Sx² + tan²α)
+adhesion        μ = μ0 [1 − kR tanh((a vg)²)],   μ0 = μ01 + μ02 Fz           (Tab. 2.3)
+                road factor on μ0: dry 1, wet 0.8, ice 1/14                  (p. 23)
+patch measure   s̄R = √((cx Sx)² + (cα tan α)²) / (μ Fz (1 − Sx))
+adhesion only   s̄R ≤ 0.5:  Fx = cx Sx / (1 − Sx),   Fy = cα tan α / (1 − Sx)   (lab, see deviations)
+sliding zone    s̄R &gt; 0.5:  Fx = cx Sx/(1 − Sx) · (s̄R − 1/4)/s̄R²,   Fy likewise with cα tan α
+half patch      lL = √(2 R0 s1),   cy ≈ c1/2,   c1 = Fz / s1                  (Tab. 2.3, eq. 2.25)
+aligning moment Mz = Fy ny − Fx nx;   ny = lL/3 (1 + 2 s̄R (1/2 − s̄R)) for s̄R ≤ 0.5
+trail           nR ≈ (4/3) lL − lL = lL/3                                  (2.34)
+Kamm circle     √(Fx² + Fy²) ≤ μh Fz                                       (2.40)
+linearised      Fy = cα(Fx = 0) [1 − (k/cx) Fx] α,   cx ≈ 47 000 N        (2.41)</div>
+          <p class="plate-prose">The book gives the data of two tyres only as measured curves. The lab fitted the free values of the model to points read off the figures: for the 205/60 R 15 the side stiffness cα, μ01 and the speed terms kR and a to 19 points of Fig. 2.44; for the 155 SR 15 cα and μ01 to 11 points of Fig. 2.43a, with kR and a taken over, and the correction CKor to the moment curve at Fx = 0 in Fig. 2.43b. The resulting numbers are lab values, not data from the book.</p>
+          <div class="table-scroll"><table class="spec-table" id="tbl-tyres"></table></div>
+          <p class="plate-prose"><span class="chip not-verified">not verified</span> The radius R0 = 0.30 m, the speed of 50 km/h for the 205 tyre, cx = 40 000 N for the 155 tyre and the subtangent s1 (read off Fig. 2.27 for the load) are lab assumptions. In the μ formula of Tab. 2.3 the place of the square is ambiguous in print; the lab reads it as tanh((a vg)²).</p>
+        </article>
+        <article class="panel-card about-sheet">
+          <h2 class="plate-heading large">Checks against the book</h2>
+          <p class="plate-prose">The same checks run in <code>tests/verify.mjs</code>. Values read off figures carry a reading error of a few per cent.</p>
+          <div class="table-scroll"><table class="spec-table check-table" id="tbl-checks"></table></div>
+          <h3 class="plate-subhead">Known deviations</h3>
+          <div class="issue-stack">
+            <div class="issue-item warn"><strong>Eq. 2.41, unit of k.</strong> The book prints k ≈ 2500 N. In cα(Sx)/cα(0) = 1 − k Sx the factor k must be a pure number, and in Fy = cα [1 − (k/cx) Fx] α the ratio k/cx must be 1/N. With cx ≈ 47 000 N a pure k of about 2 to 4 fits Fig. 2.44a; the model gives k = 2.4 over 0 ≤ Sx ≤ 0.3. The lab treats k as dimensionless.</div>
+            <div class="issue-item warn"><strong>Tab. 2.3, adhesion branch as printed.</strong> With Fx = cx Sx and Fy = cα tan α the forces jump by the factor 1/(1 − Sx) where the sliding zone begins (s̄R = 0.5), about 6 % at α = 0 for the 205 tyre. The lab adds the factor so that the curve is continuous; tab 1 can switch to the printed form.</div>
+            <div class="issue-item warn"><strong>Aligning moment under braking.</strong> Fig. 2.43b shows Mz at 3° falling only from 58 to 47 Nm when 2 kN braking force are added. In the model the term Fy/cy in the lever nx, with cy ≈ c1/2, pulls Mz below zero. The book itself notes on p. 49 that such models often miss the moment curve. The lab shows Mz for its shape only.</div>
+            <div class="issue-item warn"><strong>205/60 R 15: less grip sideways than lengthways.</strong> In Fig. 2.44 the tyre reaches about 4800 N braking force but only about 3900 N side force. Tab. 2.3 uses one μ for both directions, so the fitted model gives too little side force at 3° and too much at 9–12°. The 155 SR 15 of Fig. 2.43 fits much better; it is the default tyre.</div>
+            <div class="issue-item warn"><strong>Small slip angles under braking.</strong> In Fig. 2.43a the curves for Fx = 0 and 2 kN practically coincide below 2°. With the factor 1/(1 − Sx) the model lifts the side force there by a few per cent, so a moderate braking force can even lower the slip angle needed for a small side force.</div>
+          </div>
+        </article>
+        <article class="panel-card about-sheet">
+          <h2 class="plate-heading large">Sources</h2>
+          <ul class="plate-list">
+            <li>M. Mitschke, H. Wallentowitz: Dynamik der Kraftfahrzeuge, 5th ed., Springer Vieweg 2014.</li>
+            <li>Adhesion and sliding, road values §2.2: p. 22–23.</li>
+            <li>Subtangent Fig. 2.27 p. 33, side force and trail eq. 2.34 p. 39, aligning moment p. 40.</li>
+            <li>Combined forces §2.3: Kamm circle eq. 2.40 p. 46, Figs. 2.42 and 2.43 p. 47, Fig. 2.44 p. 48, eq. 2.41 p. 49, Tab. 2.3 (HSRI model) p. 51.</li>
+          </ul>
+          <div class="sources-footer-box" style="margin-top:14px">Formulas are implemented from the book; text and figures are not reproduced. Points marked “read off” were taken from the figures by the lab. Page numbers are the printed ones.</div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Model checks: <code>node tests/verify.mjs</code></span>
+      <span>Vehicle Dynamics Labs · <a href="https://xallace.github.io" target="_blank" rel="noopener noreferrer">xallace.github.io</a></span>
+    </footer>
+  </div>
+
+  <script src="model.js"></script>
+  <script src="../shared/vdl.js"></script>
+  <script src="checks.js"></script>
+  <script src="app.js"></script>
+  <script src="/fonts/xallace-type.js" defer></script>
+</body>
+</html>
