@@ -222,6 +222,35 @@ body {
   font-family: var(--xt-text);
 }
 
+/* Intro text beside the JM3.5 showcase on wide screens (video : text ≈ 2 : 1); stacked, text first, below 960 px */
+.hero-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 2.2rem;
+}
+
+.hero-row > .hero-subtitle {
+  margin-bottom: 0;
+}
+
+@media (min-width: 960px) {
+  .hero-row {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    column-gap: 2.2rem;
+    align-items: center;
+  }
+  .hero-row > .embedded-showcase {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .hero-row > .hero-subtitle {
+    grid-column: 2;
+    grid-row: 1;
+    max-width: none;
+    font-size: 1.1rem;
+  }
+}
+
 .code-tag {
   font-family: var(--font-mono);
   background: rgba(255, 255, 255, 0.06);
