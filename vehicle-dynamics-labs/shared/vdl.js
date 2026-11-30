@@ -35,7 +35,8 @@
   function setup(cv, grid = true) {
     if (!cv || !cv.offsetParent) return null;
     const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
-    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    const bw = Math.round(w * dpr), bh = Math.round(h * dpr);
+    if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
     const g = cv.getContext('2d');
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const C = colors();
@@ -176,12 +177,56 @@
     g.fillStyle = col; g.fillText(text, x, y);
   }
 
+  /* bidirectional sticky right-hand slider boxes across all lab sections (desktop > 1060 px) */
+  let refreshSticky = () => {};
+  function initStickyControls() {
+    if (typeof document === 'undefined') return;
+    const cols = Array.from(document.querySelectorAll('.split-layout > .control-col'));
+    if (!cols.length) return;
+    const pad = 16;
+    const items = cols.map((col) => ({ col, top: pad }));
+    let lastY = window.scrollY;
+    const update = (reset) => {
+      const y = window.scrollY;
+      const dy = reset ? 0 : (y - lastY);
+      lastY = y;
+      const wide = window.innerWidth > 1060;
+      const vh = window.innerHeight;
+      for (const it of items) {
+        if (!wide) {
+          it.col.style.top = '';
+          it.top = pad;
+          continue;
+        }
+        if (!it.col.offsetParent) {
+          it.top = pad;
+          it.col.style.top = pad + 'px';
+          continue;
+        }
+        const ch = it.col.offsetHeight;
+        const minTop = vh - ch - pad;
+        if (minTop >= pad || y <= 0) it.top = pad;
+        else it.top = reset ? pad : Math.max(minTop, Math.min(pad, it.top - dy));
+        it.col.style.top = Math.round(it.top) + 'px';
+      }
+    };
+    refreshSticky = (reset) => update(!!reset);
+    window.addEventListener('scroll', () => update(false), { passive: true });
+    window.addEventListener('resize', () => update(false), { passive: true });
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => update(false));
+      for (const it of items) ro.observe(it.col);
+    }
+    update(true);
+  }
+
   /* tabs: buttons .tab-btn[data-view] toggle sections #view-<name> */
   function tabs(onChange) {
     const btns = document.querySelectorAll('.tab-btn');
     const show = (name) => {
       btns.forEach((b) => { const on = b.dataset.view === name; b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on)); });
       document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + name));
+      refreshSticky(true);
       if (onChange) onChange(name);
     };
     btns.forEach((b) => b.addEventListener('click', () => { show(b.dataset.view); history.replaceState(null, '', '#' + b.dataset.view); }));
@@ -210,6 +255,8 @@
     let q = false;
     window.addEventListener('resize', () => { if (q) return; q = true; requestAnimationFrame(() => { q = false; fn(); }); });
   }
+
+  initStickyControls();
 
   root.VDL = { $, token, fmt, sig, colors, setup, font, ticks, range, chart, arrow, tag, tabs, slider, verdict, onResize, FONT };
 })(typeof window !== 'undefined' ? window : this);
