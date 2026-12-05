@@ -15,3 +15,6 @@
 *.woff2 binary
 *.stl   binary
 *.glb   binary
+
+# vCard braucht CRLF (RFC 2426), deshalb unverändert speichern
+*.vcf   -text
