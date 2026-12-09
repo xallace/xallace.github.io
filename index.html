@@ -24,6 +24,7 @@
       <nav class="nav-menu">
         <a href="#technical-design" class="nav-link">Tech Design</a>
         <a href="#simulations" class="nav-link">Simulations</a>
+        <a href="#digital-thread" class="nav-link">Digital Thread</a>
         <a href="pla-100.html" class="nav-link" style="color: var(--accent-cyan); font-weight: 700;">3D CAD</a>
         <a href="#automation" class="nav-link">Automation</a>
         <a href="#stack" class="nav-link">Tech Stack</a>
@@ -1761,6 +1762,200 @@
               </div>
             </div>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Engineering Digital Thread: Durability & Prognostics -->
+    <section id="digital-thread" class="section bg-elevated">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-tag">Durability &amp; Prognostics · Betriebsfestigkeit → PHM</div>
+          <h2 class="section-title">Engineering Digital Thread: Design → Load Spectra → Fatigue Physics → Probabilistic RUL</h2>
+          <p class="section-desc">
+            A connected four-stage engineering pipeline linking parametric CAD &amp; tolerance allocation, chassis load spectra, verified first-principles fatigue benchmarks (OpenRSI Physics Commons), and probabilistic Remaining Useful Life (RUL) survival forecasting from multi-sensor telemetry.
+          </p>
+        </div>
+
+        <ol class="thread-stages" aria-label="Four-stage engineering digital thread">
+          <!-- Stage 1 -->
+          <li class="thread-stage" style="--stage-accent: #ed864b;">
+            <div class="thread-stage-head">
+              <span class="thread-step-no">STAGE 01</span>
+              <span class="thread-step-badge">CAD · MBD · DfM</span>
+            </div>
+            <h3 class="thread-stage-title">Mechanical Design &amp; DFM</h3>
+            <p class="thread-stage-desc">
+              Structural topology optimization under casting/DfAM constraints, 10k-trial Monte Carlo tolerance stack-up &amp; Cpk allocation, and semantic ISO 16792 / STEP AP242 3D PMI definition.
+            </p>
+            <ul class="thread-link-list">
+              <li>
+                <a href="https://xallace.github.io/topology-dfm-lab/" target="_blank" rel="noopener noreferrer" class="thread-link">
+                  <span class="thread-link-name">topology-dfm-lab</span>
+                  <span class="thread-link-meta">Live Q4 SIMP · DfAM 45° ↗</span>
+                </a>
+              </li>
+              <li>
+                <a href="https://xallace.github.io/tolerance-stack-lab/" target="_blank" rel="noopener noreferrer" class="thread-link">
+                  <span class="thread-link-name">tolerance-stack-lab</span>
+                  <span class="thread-link-meta">ISO 286 · 10k Monte Carlo ↗</span>
+                </a>
+              </li>
+              <li>
+                <a href="https://xallace.github.io/pla100-mbd-studio/" target="_blank" rel="noopener noreferrer" class="thread-link">
+                  <span class="thread-link-name">pla100-mbd-studio</span>
+                  <span class="thread-link-meta">174 Solids · 3D PMI ↗</span>
+                </a>
+              </li>
+            </ul>
+          </li>
+
+          <!-- Stage 2 -->
+          <li class="thread-stage" style="--stage-accent: #7aa3c8;">
+            <div class="thread-stage-head">
+              <span class="thread-step-no">STAGE 02</span>
+              <span class="thread-step-badge">Chassis · Road PSD</span>
+            </div>
+            <h3 class="thread-stage-title">Operating Load Spectra</h3>
+            <p class="thread-stage-desc">
+              Coupled vehicle-dynamics excitation models: rolling resistance, HSRI combined tire slip, circuit-failure braking, quarter-car bump &amp; stochastic road PSD spectra, and front-view suspension kinematics.
+            </p>
+            <ul class="thread-link-list">
+              <li>
+                <a href="vehicle-dynamics-labs/" class="thread-link">
+                  <span class="thread-link-name">Vehicle Dynamics Labs</span>
+                  <span class="thread-link-meta">10 Modules · 164 Checks →</span>
+                </a>
+              </li>
+              <li>
+                <a href="kfz-dynamik.html" class="thread-link">
+                  <span class="thread-link-name">3D Chassis Workbench</span>
+                  <span class="thread-link-meta">kfz-dynamik · Road PSD →</span>
+                </a>
+              </li>
+              <li>
+                <span class="thread-link is-private" title="Private GitHub repository (github.com/xallace/vsusp-sim)">
+                  <span class="thread-link-name">vsusp-sim</span>
+                  <span class="thread-link-meta">Suspension Kinematics · Private Repo</span>
+                </span>
+              </li>
+            </ul>
+          </li>
+
+          <!-- Stage 3 -->
+          <li class="thread-stage" style="--stage-accent: #56a8e4;">
+            <div class="thread-stage-head">
+              <span class="thread-step-no">STAGE 03</span>
+              <span class="thread-step-badge">OpenRSI Physics Commons</span>
+            </div>
+            <h3 class="thread-stage-title">First-Principles Fatigue</h3>
+            <p class="thread-stage-desc">
+              Reproducible, zero-leakage metal-fatigue physics benchmarks spanning crystal plasticity initiation (AISI 316L), variable-amplitude crack-growth retardation (NASA Al/Ti), and 15-alloy non-proportional multiaxial loading.
+            </p>
+            <ul class="thread-link-list">
+              <li>
+                <a href="https://github.com/xallace/pc506-316l-fatigue-initiation" target="_blank" rel="noopener noreferrer" class="thread-link">
+                  <span class="thread-link-name">PC-506 · 316L Initiation</span>
+                  <span class="thread-link-meta">Crystal Plasticity · GitHub ↗</span>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/xallace/physics-commons-fcg-olul3" target="_blank" rel="noopener noreferrer" class="thread-link">
+                  <span class="thread-link-name">FCG-OLUL-3 · Crack Growth</span>
+                  <span class="thread-link-meta">NASA Overload/Underload ↗</span>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/xallace/physics-commons-mfx-np15" target="_blank" rel="noopener noreferrer" class="thread-link">
+                  <span class="thread-link-name">MFX-NP-15 · Multiaxial</span>
+                  <span class="thread-link-meta">15 Alloys · Non-Proportional ↗</span>
+                </a>
+              </li>
+            </ul>
+          </li>
+
+          <!-- Stage 4 -->
+          <li class="thread-stage is-featured" style="--stage-accent: #58b691;">
+            <div class="thread-stage-head">
+              <span class="thread-step-no">STAGE 04</span>
+              <span class="thread-step-badge">Stage 1 · Telemetry PHM</span>
+            </div>
+            <h3 class="thread-stage-title">Probabilistic RUL &amp; Telemetry ML</h3>
+            <p class="thread-stage-desc">
+              5-model Conv1d-GRU deep ensemble predicting right-censored Weibull survival curves <code>S(τ | x₁:ₜ)</code> with KMeans operating-regime normalization (<code>k=6</code>) and cumulative wear proxies.
+            </p>
+            <div class="thread-headline-kpi">
+              <span class="kpi-main">−70.9% NASA PHM Score · 13.96 RMSE on FD004</span>
+              <span class="kpi-sub">C-index 0.9059 · Brier@30c 0.0264 (−50.8%) · 96.4% P5–P95</span>
+            </div>
+            <ul class="thread-link-list">
+              <li>
+                <a href="https://github.com/xallace/probabilistic-rul-phm" target="_blank" rel="noopener noreferrer" class="thread-link is-staged">
+                  <span class="thread-link-name">probabilistic-rul-phm</span>
+                  <span class="thread-link-meta">GitHub · MIT · Live ↗</span>
+                </a>
+              </li>
+            </ul>
+          </li>
+        </ol>
+
+        <!-- Stage 4 Spotlight: Verified NASA C-MAPSS FD004 Evidence Panel -->
+        <div class="phm-spotlight">
+          <div class="phm-spotlight-head">
+            <div>
+              <div class="phm-kicker">STAGE 4 SPOTLIGHT · NASA C-MAPSS FD004 VERIFIED ABLATION (249 TRAIN / 248 TEST · 6 REGIMES · 2 FAULT MODES · RUL CAP 130c)</div>
+              <h3 class="phm-spotlight-title">probabilistic-rul-phm — Calibrated Survival Curves &amp; Operating-Regime Ablation</h3>
+            </div>
+            <div class="phm-spotlight-actions">
+              <span class="phm-live-pill">Open Source · MIT</span>
+              <a href="https://github.com/xallace/probabilistic-rul-phm" target="_blank" rel="noopener noreferrer" class="card-btn primary" style="--card-accent:#58b691;">
+                <span>View on GitHub</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="phm-kpi-row">
+            <div class="phm-kpi-card">
+              <span class="phm-kpi-label">NASA PHM SCORE (↓)</span>
+              <span class="phm-kpi-val">1134.2 <small>vs 3903.1</small></span>
+              <span class="phm-kpi-delta">−70.9% (k=6 vs k=1)</span>
+            </div>
+            <div class="phm-kpi-card">
+              <span class="phm-kpi-label">MEDIAN RUL RMSE (↓)</span>
+              <span class="phm-kpi-val">13.96 c <small>vs 21.18 c</small></span>
+              <span class="phm-kpi-delta">−34.1% · MAE 9.74 c (−37.6%)</span>
+            </div>
+            <div class="phm-kpi-card">
+              <span class="phm-kpi-label">CONCORDANCE INDEX (↑)</span>
+              <span class="phm-kpi-val">0.9059 <small>vs 0.8479</small></span>
+              <span class="phm-kpi-delta">+0.0580 · 96.4% P5–P95 Cov.</span>
+            </div>
+            <div class="phm-kpi-card">
+              <span class="phm-kpi-label">BRIER @ 30 CYCLES (↓)</span>
+              <span class="phm-kpi-val">0.0264 <small>vs 0.0537</small></span>
+              <span class="phm-kpi-delta">−50.8% · Val/Test 0.0199/0.0075</span>
+            </div>
+          </div>
+
+          <div class="phm-figures">
+            <figure class="phm-figure">
+              <a href="assets/phm/diagnostics_FD004_k6.png" target="_blank" rel="noopener noreferrer" title="Open full-resolution FD004 k=6 diagnostic figure">
+                <img src="assets/phm/diagnostics_FD004_k6.png" alt="NASA C-MAPSS FD004 k=6 three-panel diagnostics: Unit 25 RUL trajectory with 50% and 90% credible bands, ensemble survival curve S(tau) at final cycle, and 30-cycle failure probability calibration curve" loading="lazy" />
+              </a>
+              <figcaption>
+                <strong>Regime-Aware (<code>k=6</code>) Diagnostics on Held-Out FD004:</strong> Unit 25 RUL trajectory with 50%/90% CI bands, mixture survival curve <code>S(τ)</code> (<code>P(Fail ≤ 30c) = 30.69%</code>, true RUL = 39c), and 30-cycle risk calibration curve directly supporting preventive-maintenance cost thresholds <code>p* = C_PM / (C_PM + C_CM)</code>.
+              </figcaption>
+            </figure>
+            <figure class="phm-figure">
+              <a href="assets/phm/ablation_FD004_k1_vs_k6_chart.png" target="_blank" rel="noopener noreferrer" title="Open full-resolution FD004 k=1 vs k=6 ablation summary chart">
+                <img src="assets/phm/ablation_FD004_k1_vs_k6_chart.png" alt="NASA C-MAPSS FD004 ablation summary chart comparing global scaling k=1 against regime-aware scaling k=6 across RMSE, MAE, NASA PHM Score, C-index, 90% coverage, and Brier score" loading="lazy" />
+              </a>
+              <figcaption>
+                <strong>Controlled Ablation (<code>k=1</code> vs. <code>k=6</code>):</strong> Identical 5-model Conv1d-GRU Weibull ensemble, asset-level split, and 25% right-censored training — isolating operating-regime normalization as the primary driver of the <strong>−70.9%</strong> PHM score and <strong>−50.8%</strong> Brier gain. Roadmap: Stage 2 transfers the same survival backbone to wind-turbine SCADA (<em>CARE to Compare</em>, Zenodo <code>10958775</code>).
+              </figcaption>
+            </figure>
+          </div>
         </div>
       </div>
     </section>

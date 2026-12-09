@@ -1818,6 +1818,319 @@ body {
 }
 
 /* ==========================================================================
+   Engineering Digital Thread (#digital-thread)
+   Uses existing hub tokens + Design Freeze v1.0 palette only.
+   ========================================================================== */
+.thread-stages {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.15rem;
+  margin-bottom: 2rem;
+}
+
+.thread-stage {
+  --stage-accent: #56a8e4;
+  position: relative;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-top: 2px solid var(--stage-accent);
+  border-radius: var(--radius-md);
+  padding: 1.25rem 1.2rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  transition: border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.thread-stage:hover {
+  border-color: var(--stage-accent);
+  transform: translateY(-2px);
+}
+
+.thread-stage.is-featured {
+  background: #0f151f;
+  border-color: rgba(88, 182, 145, 0.45);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
+}
+
+.thread-stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.thread-step-no {
+  font-family: var(--xt-small);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  color: var(--stage-accent);
+  background: #111722;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  padding: 0.14rem 0.5rem;
+  border-radius: 9999px;
+}
+
+.thread-step-badge {
+  font-family: var(--xt-mono);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.thread-stage-title {
+  font-family: var(--xt-title);
+  font-size: 1.18rem;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--text-primary);
+}
+
+.thread-stage-desc {
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  flex-grow: 1;
+}
+
+.thread-stage-desc code,
+.phm-figure figcaption code {
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.06);
+  padding: 0.08rem 0.32rem;
+  border-radius: 4px;
+}
+
+.thread-headline-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: rgba(88, 182, 145, 0.12);
+  border: 1px solid rgba(88, 182, 145, 0.42);
+}
+
+.thread-headline-kpi .kpi-main {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #58b691;
+}
+
+.thread-headline-kpi .kpi-sub {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+
+.thread-link-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.25rem;
+}
+
+.thread-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border-subtle);
+  text-decoration: none;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+a.thread-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--stage-accent);
+}
+
+.thread-link.is-private {
+  border-style: dashed;
+  opacity: 0.84;
+}
+
+.thread-link.is-staged {
+  border-color: rgba(88, 182, 145, 0.48);
+  background: rgba(88, 182, 145, 0.08);
+}
+
+.thread-link-name {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.thread-link-meta {
+  font-family: var(--xt-sub);
+  font-size: 0.73rem;
+  color: var(--text-secondary);
+}
+
+/* Stage 4 Verified PHM Spotlight Panel */
+.phm-spotlight {
+  background: #0f151f;
+  border: 1px solid rgba(88, 182, 145, 0.4);
+  border-radius: var(--radius-lg);
+  padding: 1.65rem 1.75rem;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+.phm-spotlight-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.2rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.phm-kicker {
+  font-family: var(--xt-small);
+  font-size: 0.65rem;
+  letter-spacing: 0.07em;
+  color: #58b691;
+  margin-bottom: 0.35rem;
+}
+
+.phm-spotlight-title {
+  font-family: var(--xt-title);
+  font-size: 1.45rem;
+  font-weight: 400;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.phm-spotlight-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.phm-live-pill {
+  font-family: var(--xt-small);
+  font-size: 0.64rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #58b691;
+  background: rgba(88, 182, 145, 0.14);
+  border: 1px solid rgba(88, 182, 145, 0.45);
+  padding: 0.28rem 0.65rem;
+  border-radius: 9999px;
+}
+
+.phm-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1.35rem;
+}
+
+.phm-kpi-card {
+  background: #111722;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.phm-kpi-label {
+  font-family: var(--xt-small);
+  font-size: 0.62rem;
+  letter-spacing: 0.07em;
+  color: var(--text-muted);
+}
+
+.phm-kpi-val {
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.phm-kpi-val small {
+  font-size: 0.74rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.phm-kpi-delta {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: #58b691;
+}
+
+.phm-figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.phm-figure {
+  margin: 0;
+  background: #090d16;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.phm-figure img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.phm-figure figcaption {
+  padding: 0.85rem 1rem;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.phm-figure figcaption strong {
+  color: var(--text-primary);
+}
+
+@media (max-width: 1080px) {
+  .thread-stages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .phm-kpi-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 780px) {
+  .phm-figures {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .thread-stages,
+  .phm-kpi-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .phm-spotlight {
+    padding: 1.2rem 1.05rem;
+  }
+}
+
+/* ==========================================================================
    Responsive Adaptations
    ========================================================================== */
 /* Below ~1080px the nine menu items no longer fit beside the logo:
