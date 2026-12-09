@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="cyan">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="/fonts/xallace-type.css" />
+  <link rel="stylesheet" href="/design/xallace-ui.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PHM Fleet Cost &amp; Survival Simulator · xallace.github.io</title>
+  <meta name="description" content="Interactive fleet maintenance cost &amp; Weibull survival curve simulator for NASA C-MAPSS FD004 (248 test engines) and CARE to Compare v6 Wind SCADA (95 events)." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%23111722%22/><path d=%22M18 76 C36 76 42 26 56 26 C70 26 74 66 86 76%22 fill=%22none%22 stroke=%22%2356a8e4%22 stroke-width=%228%22 stroke-linecap=%22round%22/></svg>" />
+  <style>
+    /* App-specific layout strictly using Design Freeze v1.0 tokens */
+    .sim-controls-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .sim-control-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md, 10px);
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .sim-control-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+
+    .sim-control-label {
+      font-family: var(--font-sub);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .sim-control-val {
+      font-family: var(--font-mono);
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .sim-control-sub {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      line-height: 1.4;
+    }
+
+    .sim-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 0.85rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .sim-toggle-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .sim-checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: var(--font-sub);
+      font-size: 0.82rem;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .sim-checkbox-label input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+    }
+
+    .sim-seg-btn {
+      font-family: var(--font-sub);
+      font-size: 0.8rem;
+      padding: 0.42rem 0.8rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-card-solid);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+    }
+
+    .sim-seg-btn:hover {
+      border-color: var(--accent-line);
+      color: var(--text-main);
+    }
+
+    .sim-seg-btn.is-active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text-main);
+    }
+
+    .sim-reset-btn {
+      font-family: var(--font-sub);
+      font-size: 0.8rem;
+      padding: 0.42rem 0.85rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .sim-reset-btn:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
+    }
+
+    /* 4 KPI Verdict Cards */
+    .sim-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin: 1rem 0;
+    }
+
+    .sim-kpi {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-soft);
+      border-top: 2px solid var(--accent);
+      border-radius: 10px;
+      padding: 0.95rem 1.05rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+    }
+
+    .sim-kpi.is-ok { border-top-color: var(--st-ok); }
+    .sim-kpi.is-warn { border-top-color: var(--st-warn); }
+    .sim-kpi.is-fail { border-top-color: var(--st-fail); }
+
+    .sim-kpi-kicker {
+      font-family: var(--font-small);
+      font-size: 0.66rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .sim-kpi-value {
+      font-family: var(--font-mono);
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .sim-kpi-detail {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .sim-kpi-detail .txt-ok { color: var(--st-ok); }
+    .sim-kpi-detail .txt-fail { color: var(--st-fail); }
+    .sim-kpi-detail .txt-warn { color: var(--st-warn); }
+    .sim-kpi-detail .txt-info { color: var(--st-info); }
+
+    /* Two-column chart showcase */
+    .sim-charts-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .sim-charts-grid.is-equal {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 320px;
+    }
+
+    .chart-wrap.is-tall {
+      height: 340px;
+    }
+
+    .preset-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .preset-chip {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 0.3rem 0.6rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-card-solid);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .preset-chip:hover {
+      border-color: var(--accent-line);
+      color: var(--text-main);
+    }
+
+    .preset-chip.is-active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text-main);
+    }
+
+    .inspector-readout {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.65rem;
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .readout-box {
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .readout-box strong {
+      color: var(--text-main);
+    }
+
+    /* Engine Table */
+    .table-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .table-search-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .sim-input,
+    .sim-select {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 0.4rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-card-solid);
+      color: var(--text-main);
+    }
+
+    .sim-input {
+      width: 145px;
+    }
+
+    .table-scroll.sim-table-max {
+      max-height: 390px;
+      overflow-y: auto;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+    }
+
+    .engine-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+
+    .engine-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--bg-card-solid);
+      color: var(--text-muted);
+      font-family: var(--font-sub);
+      font-size: 0.76rem;
+      text-align: left;
+      padding: 0.58rem 0.7rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .engine-table tbody td {
+      padding: 0.48rem 0.7rem;
+      border-bottom: 1px solid var(--border-soft);
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .engine-table tbody tr {
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .engine-table tbody tr:hover {
+      background: var(--bg-hover);
+    }
+
+    .engine-table tbody tr.is-selected {
+      background: var(--accent-soft);
+    }
+
+    .outcome-pill {
+      display: inline-block;
+      font-family: var(--font-small);
+      font-size: 0.64rem;
+      letter-spacing: 0.05em;
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      text-transform: uppercase;
+    }
+
+    .outcome-pill.tp { color: var(--st-ok); background: var(--ok-bg); border-color: var(--st-ok); }
+    .outcome-pill.fn { color: var(--st-fail); background: var(--fail-bg); border-color: var(--st-fail); }
+    .outcome-pill.fp { color: var(--st-warn); background: var(--warn-bg); border-color: var(--st-warn); }
+    .outcome-pill.tn { color: var(--text-muted); background: var(--bg-card-solid); border-color: var(--border); }
+
+    .sim-tab-panel[hidden] {
+      display: none;
+    }
+
+    .trace-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      margin-bottom: 0.75rem;
+      padding: 0.75rem 0.9rem;
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+    }
+
+    .trace-slider-box {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex: 1;
+      min-width: 230px;
+    }
+
+    .trace-slider-box input[type="range"] {
+      flex: 1;
+    }
+
+    .disclosure-banner {
+      margin-top: 0.85rem;
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      background: var(--warn-bg);
+      border: 1px solid var(--st-warn);
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: var(--text-main);
+    }
+
+    .disclosure-banner strong {
+      color: var(--st-warn);
+    }
+
+    .spec-table th,
+    .spec-table td {
+      padding: 0.55rem 0.8rem;
+      white-space: nowrap;
+    }
+
+    .load-status {
+      padding: 1.4rem;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    input[type="range"]:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 1100px) {
+      .sim-controls-grid,
+      .sim-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .sim-charts-grid,
+      .sim-charts-grid.is-equal {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .inspector-readout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .sim-controls-grid,
+      .sim-kpi-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .chart-wrap,
+      .chart-wrap.is-tall {
+        height: 270px;
+      }
+      .sim-input {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="header-left">
+        <a href="./index.html#digital-thread" class="pill-btn back-chip" title="Back to Engineering Digital Thread">← Back to Digital Thread</a>
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M3 18h18M4 15c3 0 5-9 9-9s4 7 7 9" />
+            <circle cx="13" cy="6" r="2" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>PHM Fleet Cost &amp; Survival Simulator <span class="sub-tag">FD004 · CARE SCADA</span></h1>
+          <p class="source-ref">
+            Real model outputs from <a href="https://github.com/xallace/probabilistic-rul-phm" target="_blank" rel="noopener noreferrer">xallace/probabilistic-rul-phm</a>
+            · Stage 1: 248 NASA C-MAPSS FD004 test engines (5-model Conv-GRU Weibull ensemble, commit <code>1a93534</code>) · Stage 2: 95 CARE v6 wind SCADA events (Zenodo <code>15846963</code>).
+          </p>
+        </div>
+      </div>
+
+      <nav class="main-tabs" role="tablist" aria-label="PHM Simulator Stages">
+        <button type="button" class="tab-btn active" role="tab" id="tab-btn-s1" aria-selected="true" aria-controls="panel-stage1" data-tab="stage1">
+          1 · Stage 1: NASA FD004 Fleet Cost &amp; Survival (248 Engines)
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-btn-s2" aria-selected="false" aria-controls="panel-stage2" data-tab="stage2">
+          2 · Stage 2: CARE Wind SCADA (95 Events) + Event 55 Trace
+        </button>
+      </nav>
+    </header>
+
+    <main class="workspace">
+      <div id="load-status" class="panel-card load-status" role="status">
+        Loading verified fleet telemetry &amp; Weibull ensemble parameters…
+      </div>
+
+      <!-- TAB 1: STAGE 1 NASA FD004 SIMULATOR -->
+      <section id="panel-stage1" class="sim-tab-panel" role="tabpanel" aria-labelledby="tab-btn-s1" hidden>
+        <div class="panel-card">
+          <div class="plate-card-head" style="margin-bottom: 0.85rem;">
+            <span class="plate-fig-label">POLICY CONTROLS · EXACT ANALYTIC WEIBULL MIXTURE EVALUATION</span>
+            <span class="chip info" id="s1-formula-chip">S(τ) = (1/5) Σ exp(−(τ/αⱼ)^βⱼ)</span>
+          </div>
+
+          <div class="sim-controls-grid">
+            <div class="sim-control-card">
+              <div class="sim-control-head">
+                <label class="sim-control-label" for="ctrl-cpm">Preventive Cost C_PM</label>
+                <span class="sim-control-val" id="val-cpm">$1,500</span>
+              </div>
+              <input id="ctrl-cpm" type="range" min="500" max="5000" step="100" value="1500" />
+              <div class="sim-control-sub">Scheduled bay slot + replacement ($500–$5,000)</div>
+            </div>
+
+            <div class="sim-control-card">
+              <div class="sim-control-head">
+                <label class="sim-control-label" for="ctrl-cunp">Unplanned Breakdown C_unp</label>
+                <span class="sim-control-val" id="val-cunp">$15,000</span>
+              </div>
+              <input id="ctrl-cunp" type="range" min="5000" max="50000" step="500" value="15000" />
+              <div class="sim-control-sub">In-service failure + downtime + warranty ($5k–$50k)</div>
+            </div>
+
+            <div class="sim-control-card">
+              <div class="sim-control-head">
+                <label class="sim-control-label" for="ctrl-h">Service Horizon H</label>
+                <span class="sim-control-val" id="val-h">30 cycles</span>
+              </div>
+              <input id="ctrl-h" type="range" min="10" max="60" step="1" value="30" />
+              <div class="sim-control-sub">Evaluates P(RUL ≤ H) against official uncapped RUL</div>
+            </div>
+
+            <div class="sim-control-card">
+              <div class="sim-control-head">
+                <label class="sim-control-label" for="ctrl-pstar">Risk Trigger p*</label>
+                <span class="sim-control-val" id="val-pstar">10.0%</span>
+              </div>
+              <input id="ctrl-pstar" type="range" min="0.02" max="0.80" step="0.01" value="0.10" disabled />
+              <label class="sim-checkbox-label">
+                <input id="ctrl-bayes" type="checkbox" checked />
+                <span>Bayes-Optimal p* = min(0.95, C_PM / C_unp)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="sim-toolbar">
+            <div class="sim-toggle-group" role="group" aria-label="Active survival model">
+              <span class="sim-control-label">Active Model:</span>
+              <button type="button" class="sim-seg-btn is-active" id="btn-model-k6" data-model="k6">k=6 Regime-Aware</button>
+              <button type="button" class="sim-seg-btn" id="btn-model-k1" data-model="k1">k=1 Global Scaling</button>
+            </div>
+            <div class="sim-toggle-group">
+              <button type="button" class="sim-reset-btn" id="btn-reset">Reset Defaults ($1.5k / $15k / 30c)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Live KPI Verdict Cards -->
+        <div class="sim-kpi-grid" aria-live="polite">
+          <div class="sim-kpi">
+            <span class="sim-kpi-kicker">ACTIVE TRIGGER p*</span>
+            <span class="sim-kpi-value" id="kpi-pstar">10.0%</span>
+            <span class="sim-kpi-detail" id="kpi-pstar-sub">Bayes-Optimal · Pull if S(30c) ≤ 90.0%</span>
+          </div>
+          <div class="sim-kpi is-ok">
+            <span class="sim-kpi-kicker">FLEET COST &amp; SAVINGS VS. RTF</span>
+            <span class="sim-kpi-value" id="kpi-cost">$112,500</span>
+            <span class="sim-kpi-detail" id="kpi-cost-sub">−85.8% vs. RTF ($795,000)</span>
+          </div>
+          <div class="sim-kpi is-ok" id="kpi-edge-card">
+            <span class="sim-kpi-kicker">REGIME EDGE (k=6 VS. k=1)</span>
+            <span class="sim-kpi-value" id="kpi-edge">+$30,000</span>
+            <span class="sim-kpi-detail" id="kpi-edge-sub">k=6 prevents 2 missed failures vs. k=1</span>
+          </div>
+          <div class="sim-kpi">
+            <span class="sim-kpi-kicker">FLEET OUTCOMES (248 ENGINES)</span>
+            <span class="sim-kpi-value" id="kpi-outcomes">53 / 0</span>
+            <span class="sim-kpi-detail" id="kpi-outcomes-sub">53 Caught · 0 Missed · 22 Early PM · 173 Healthy</span>
+          </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="sim-charts-grid">
+          <div class="plate-card">
+            <div class="plate-card-head">
+              <span class="plate-fig-label">FIG. 1 · FLEET COST COMPARISON (248 TEST ENGINES)</span>
+              <span class="chip ok" id="fig1-chip">PM + Unplanned Breakdown</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chart-fleet-cost" aria-label="Stacked bar chart comparing Run-to-Failure, Global k=1, and Regime-Aware k=6 total fleet cost"></canvas>
+            </div>
+          </div>
+
+          <div class="plate-card">
+            <div class="plate-card-head">
+              <span class="plate-fig-label" id="fig2-label">FIG. 2 · SINGLE-ENGINE SURVIVAL CURVE S(τ) — UNIT #1</span>
+              <span class="chip info" id="fig2-chip">τ = 0…160 cycles</span>
+            </div>
+
+            <div class="preset-strip" id="preset-strip" role="group" aria-label="Engine showcase presets"></div>
+
+            <div class="chart-wrap">
+              <canvas id="chart-survival" aria-label="Single-engine survival probability curve comparing k=6 and k=1 ensembles"></canvas>
+            </div>
+
+            <div class="inspector-readout" id="inspector-readout"></div>
+          </div>
+        </div>
+
+        <!-- Interactive 248-Engine Fleet Table -->
+        <div class="plate-card">
+          <div class="plate-card-head" style="margin-bottom: 0.7rem;">
+            <span class="plate-fig-label">TABLE 1 · ALL 248 NASA C-MAPSS FD004 TEST ENGINES (CLICK ANY ROW TO INSPECT)</span>
+            <span class="chip info" id="table-count-chip">Showing 248 / 248</span>
+          </div>
+
+          <div class="table-toolbar">
+            <div class="sim-toggle-group" id="filter-strip" role="group" aria-label="Filter test engines">
+              <button type="button" class="sim-seg-btn is-active" data-filter="all">All</button>
+              <button type="button" class="sim-seg-btn" data-filter="flagged">Flagged</button>
+              <button type="button" class="sim-seg-btn" data-filter="missed">Missed (FN)</button>
+              <button type="button" class="sim-seg-btn" data-filter="saved">k=6 Saved vs k=1</button>
+              <button type="button" class="sim-seg-btn" data-filter="due">True RUL ≤ H</button>
+            </div>
+
+            <div class="table-search-group">
+              <input id="ctrl-search" class="sim-input" type="search" placeholder="Search Unit #…" aria-label="Search engine by unit ID" />
+              <select id="ctrl-sort" class="sim-select" aria-label="Sort engines">
+                <option value="rul-asc">Sort: True RUL ↑</option>
+                <option value="risk-desc">Sort: Active Risk ↓</option>
+                <option value="gap-desc">Sort: k=6 − k=1 Risk Gap ↓</option>
+                <option value="unit-asc">Sort: Unit ID ↑</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-scroll sim-table-max">
+            <table class="engine-table">
+              <thead>
+                <tr>
+                  <th>Unit</th>
+                  <th>Last Cycle</th>
+                  <th>True RUL (Off.)</th>
+                  <th>k=6 P50 (P5–P95)</th>
+                  <th>k=6 P(≤ H)</th>
+                  <th>k=6 Status</th>
+                  <th>k=1 P50 (P5–P95)</th>
+                  <th>k=1 P(≤ H)</th>
+                  <th>k=1 Status</th>
+                </tr>
+              </thead>
+              <tbody id="engine-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: STAGE 2 CARE WIND SCADA -->
+      <section id="panel-stage2" class="sim-tab-panel" role="tabpanel" aria-labelledby="tab-btn-s2" hidden>
+        <div class="panel-card" style="margin-bottom: 1rem;">
+          <div class="sim-toolbar" style="margin-top: 0; padding-top: 0; border-top: none;">
+            <div class="sim-toggle-group" id="farm-filter-strip" role="group" aria-label="Filter CARE wind farms">
+              <span class="sim-control-label">Wind Farm Filter:</span>
+              <button type="button" class="sim-seg-btn is-active" data-farm="ALL">All 3 Farms (95 Events)</button>
+              <button type="button" class="sim-seg-btn" data-farm="Wind Farm A">Farm A (22)</button>
+              <button type="button" class="sim-seg-btn" data-farm="Wind Farm B">Farm B (15)</button>
+              <button type="button" class="sim-seg-btn" data-farm="Wind Farm C">Farm C (58)</button>
+            </div>
+            <span class="chip ok">Zero Fault Labels in Stage 2b NBM</span>
+          </div>
+        </div>
+
+        <div class="sim-charts-grid is-equal">
+          <div class="plate-card">
+            <div class="plate-card-head">
+              <span class="plate-fig-label">FIG. 3 · SUPERVISED SURVIVAL VS. UNSUPERVISED NBM (EVENT-AUROC)</span>
+              <span class="chip info">CARE v6 · 95 Events</span>
+            </div>
+            <div class="chart-wrap is-tall">
+              <canvas id="chart-stage2-farms" aria-label="Grouped bar chart comparing Stage 2a ConvGRU against Stage 2b PCA and Autoencoder NBM Event-AUROC across Wind Farms A, B, and C"></canvas>
+            </div>
+          </div>
+
+          <div class="plate-card">
+            <div class="plate-card-head">
+              <span class="plate-fig-label">FIG. 4 · OFFSHORE WIND FARM C · EVENT 55 LIVE NBM ANOMALY TRACE</span>
+              <span class="chip warn" id="ev55-onset-chip">Onset: 48.0 h (Day 2.0)</span>
+            </div>
+
+            <div class="trace-controls">
+              <div class="trace-slider-box">
+                <label class="sim-control-label" for="ctrl-zthresh" style="white-space: nowrap;">Alarm Threshold:</label>
+                <input id="ctrl-zthresh" type="range" min="1.0" max="20.0" step="0.5" value="3.0" />
+                <span class="sim-control-val" id="val-zthresh">3.0σ</span>
+              </div>
+              <div class="sim-toggle-group" id="nbm-series-strip" role="group" aria-label="Select Event 55 detector for KPIs">
+                <button type="button" class="sim-seg-btn is-active" data-nbm="ae">Autoencoder NBM</button>
+                <button type="button" class="sim-seg-btn" data-nbm="pca">PCA NBM</button>
+              </div>
+            </div>
+
+            <div class="chart-wrap">
+              <canvas id="chart-event55" aria-label="Line chart showing Wind Farm C Event 55 PCA and Autoencoder rolling 24h residual z-score with fault onset marker and interactive alarm threshold"></canvas>
+            </div>
+
+            <div class="inspector-readout" id="ev55-readout"></div>
+          </div>
+        </div>
+
+        <div class="plate-card">
+          <div class="plate-card-head" style="margin-bottom: 0.7rem;">
+            <span class="plate-fig-label">TABLE 2 · HONEST ONSET VS. PRE-ONSET (t ≤ event_start) DISCLOSURE</span>
+            <span class="chip warn">CARE to Compare v6 · Zenodo 15846963</span>
+          </div>
+
+          <div class="table-scroll">
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th>Wind Farm</th>
+                  <th>Env.</th>
+                  <th>Events (F / N)</th>
+                  <th>Clean Sensors</th>
+                  <th>Stage 2a ConvGRU Event-AUROC</th>
+                  <th>Stage 2b PCA Full-Window AUROC</th>
+                  <th>Stage 2b AE Full-Window AUROC</th>
+                  <th>Stage 2b PCA Pre-Onset (t ≤ start)</th>
+                  <th>Stage 2b AE Pre-Onset (t ≤ start)</th>
+                </tr>
+              </thead>
+              <tbody id="stage2-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="disclosure-banner">
+            <strong>Engineering Disclosure (Fault-Onset Detection vs. Pre-Onset Prognostics):</strong>
+            Stage 2b full-window Event-AUROC (<strong>0.900 / 0.648 / 0.793</strong> across Farms A / B / C with zero fault labels) measures detection across CARE's complete <code>prediction</code> windows — capturing fault onset sharply (e.g., Event 55 jumping above 40σ right at Day 2.0). Restricting evaluation strictly to pre-onset timestamps (<code>t ≤ event_start</code>) drops Event-AUROC to near-chance (<strong>0.48–0.56</strong> on Farms A &amp; C; <strong>0.37–0.46</strong> on 15-event Farm B), marking the boundary between label-free SCADA onset monitoring and multi-day pre-fault RUL forecasting.
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        Data provenance: <code>assets/phm/fleet_simulator_data.json</code> generated from verified NASA C-MAPSS FD004 (<code>commit 1a93534</code>) and CARE v6 (<code>Zenodo 15846963</code>) outputs · Zero synthetic data.
+      </div>
+      <div>
+        <a href="./index.html#digital-thread">xallace.github.io/#digital-thread</a> ·
+        <a href="https://github.com/xallace/probabilistic-rul-phm" target="_blank" rel="noopener noreferrer">probabilistic-rul-phm</a>
+      </div>
+    </footer>
+  </div>
+
+  <script src="/vendor/chartjs/chart.umd.min.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const state = {
+        data: null,
+        cPM: 1500,
+        cUnp: 15000,
+        H: 30,
+        bayesOptimal: true,
+        pStar: 0.10,
+        activeModel: 'k6',
+        selectedUnit: 1,
+        filter: 'all',
+        search: '',
+        sort: 'rul-asc',
+        farmFilter: 'ALL',
+        zThresh: 3.0,
+        nbmDetector: 'ae',
+        charts: {
+          cost: null,
+          survival: null,
+          farms: null,
+          event55: null,
+        },
+      };
+
+      const cssVar = (name, fallback) => {
+        const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+        return v || fallback;
+      };
+
+      const themeColors = () => ({
+        ink: cssVar('--draw-ink', '#e9edf5'),
+        muted: cssVar('--text-muted', '#a8b3c5'),
+        dim: cssVar('--text-dim', '#7f8b9f'),
+        grid: cssVar('--draw-grid', 'rgba(233,237,245,0.08)'),
+        paper: cssVar('--draw-paper', '#0a101a'),
+        accent: cssVar('--accent', '#56a8e4'),
+        ok: cssVar('--st-ok', '#58b691'),
+        fail: cssVar('--st-fail', '#ff695d'),
+        warn: cssVar('--st-warn', '#ed864b'),
+        info: cssVar('--st-info', '#56a8e4'),
+      });
+
+      const fmtMoney = (n) => '$' + Math.round(n).toLocaleString('en-US');
+      const fmtPct = (x, d = 1) => (x * 100).toFixed(d) + '%';
+
+      /* Exact analytic 5-member Weibull mixture survival function S(tau) */
+      function survivalAt(modelObj, tau) {
+        if (tau <= 0) return 1.0;
+        const a = modelObj.a;
+        const b = modelObj.b;
+        let sum = 0;
+        for (let i = 0; i < a.length; i++) {
+          const ratio = tau / a[i];
+          const exponent = Math.pow(ratio, b[i]);
+          sum += exponent > 700 ? 0.0 : Math.exp(-exponent);
+        }
+        return sum / a.length;
+      }
+
+      function failureProbAt(modelObj, H) {
+        return 1.0 - survivalAt(modelObj, H);
+      }
+
+      function getEffectivePStar() {
+        if (state.bayesOptimal) {
+          return Math.min(0.95, state.cPM / state.cUnp);
+        }
+        return state.pStar;
+      }
+
+      function evaluateFleet(engines) {
+        const H = state.H;
+        const pStar = getEffectivePStar();
+        const evalModel = (key) => {
+          let tp = 0, fp = 0, fn = 0, tn = 0;
+          for (let i = 0; i < engines.length; i++) {
+            const e = engines[i];
+            const p = failureProbAt(e[key], H);
+            const flagged = p >= pStar;
+            const due = e.rul <= H;
+            if (flagged && due) tp++;
+            else if (flagged && !due) fp++;
+            else if (!flagged && due) fn++;
+            else tn++;
+          }
+          const pmCost = (tp + fp) * state.cPM;
+          const failCost = fn * state.cUnp;
+          return { tp, fp, fn, tn, flagged: tp + fp, pmCost, failCost, totalCost: pmCost + failCost };
+        };
+
+        const k6 = evalModel('k6');
+        const k1 = evalModel('k1');
+        const dueCount = k6.tp + k6.fn;
+        const rtfCost = dueCount * state.cUnp;
+
+        const rows = engines.map((e) => {
+          const p6 = failureProbAt(e.k6, H);
+          const p1 = failureProbAt(e.k1, H);
+          const due = e.rul <= H;
+          const f6 = p6 >= pStar;
+          const f1 = p1 >= pStar;
+          const out6 = f6 && due ? 'tp' : f6 && !due ? 'fp' : !f6 && due ? 'fn' : 'tn';
+          const out1 = f1 && due ? 'tp' : f1 && !due ? 'fp' : !f1 && due ? 'fn' : 'tn';
+          return {
+            e,
+            due,
+            p6,
+            p1,
+            f6,
+            f1,
+            out6,
+            out1,
+            k6Saved: out6 === 'tp' && out1 === 'fn',
+          };
+        });
+
+        return { k6, k1, rtfCost, dueCount, pStar, rows };
+      }
+
+      /* Custom lightweight guide-line plugin (avoids external chartjs-plugin-annotation dependency) */
+      const guideLinesPlugin = {
+        id: 'guideLines',
+        afterDatasetsDraw(chart, _args, opts) {
+          if (!opts || !Array.isArray(opts.lines) || opts.lines.length === 0) return;
+          const { ctx, chartArea, scales } = chart;
+          if (!chartArea) return;
+          ctx.save();
+          ctx.font = '600 11px "Iosevka Charon Mono", monospace';
+          for (const line of opts.lines) {
+            ctx.beginPath();
+            ctx.strokeStyle = line.color;
+            ctx.lineWidth = line.width || 1.5;
+            ctx.setLineDash(line.dash || []);
+            if (line.axis === 'y' && scales.y) {
+              const py = scales.y.getPixelForValue(line.value);
+              if (py >= chartArea.top && py <= chartArea.bottom) {
+                ctx.moveTo(chartArea.left, py);
+                ctx.lineTo(chartArea.right, py);
+                ctx.stroke();
+                if (line.label) {
+                  ctx.setLineDash([]);
+                  const tw = ctx.measureText(line.label).width;
+                  const lx = line.align === 'left' ? chartArea.left + 6 : chartArea.right - tw - 10;
+                  const ly = Math.max(chartArea.top + 14, py - 6);
+                  ctx.fillStyle = opts.labelBg || '#0a101a';
+                  ctx.fillRect(lx - 3, ly - 11, tw + 6, 14);
+                  ctx.fillStyle = line.color;
+                  ctx.fillText(line.label, lx, ly);
+                }
+              }
+            } else if (line.axis === 'x' && scales.x) {
+              const px = scales.x.getPixelForValue(line.value);
+              if (px >= chartArea.left && px <= chartArea.right) {
+                ctx.moveTo(px, chartArea.top);
+                ctx.lineTo(px, chartArea.bottom);
+                ctx.stroke();
+                if (line.label) {
+                  ctx.setLineDash([]);
+                  const tw = ctx.measureText(line.label).width;
+                  const lx = Math.min(chartArea.right - tw - 6, Math.max(chartArea.left + 6, px + (line.dx || 6)));
+                  const ly = chartArea.top + (line.dy || 16);
+                  ctx.fillStyle = opts.labelBg || '#0a101a';
+                  ctx.fillRect(lx - 3, ly - 11, tw + 6, 14);
+                  ctx.fillStyle = line.color;
+                  ctx.fillText(line.label, lx, ly);
+                }
+              }
+            }
+          }
+          ctx.restore();
+        },
+      };
+
+      const outcomeText = {
+        tp: 'CAUGHT (TP)',
+        fn: 'MISSED (FN)',
+        fp: 'EARLY PM (FP)',
+        tn: 'HEALTHY (TN)',
+      };
+
+      function syncControlReadouts(pStar) {
+        document.getElementById('val-cpm').textContent = fmtMoney(state.cPM);
+        document.getElementById('val-cunp').textContent = fmtMoney(state.cUnp);
+        document.getElementById('val-h').textContent = state.H + ' cycles';
+        document.getElementById('val-pstar').textContent = fmtPct(pStar, 1);
+        const pSlider = document.getElementById('ctrl-pstar');
+        pSlider.disabled = state.bayesOptimal;
+        if (state.bayesOptimal) {
+          pSlider.value = Math.min(0.80, Math.max(0.02, pStar)).toFixed(2);
+        }
+        document.getElementById('btn-model-k6').classList.toggle('is-active', state.activeModel === 'k6');
+        document.getElementById('btn-model-k1').classList.toggle('is-active', state.activeModel === 'k1');
+      }
+
+      function renderStage1() {
+        const engines = state.data.stage1.engines;
+        const res = evaluateFleet(engines);
+        const active = res[state.activeModel];
+        const other = res[state.activeModel === 'k6' ? 'k1' : 'k6'];
+        const c = themeColors();
+
+        syncControlReadouts(res.pStar);
+
+        // 1. Update 4 KPI Cards
+        document.getElementById('kpi-pstar').textContent = fmtPct(res.pStar, 1);
+        document.getElementById('kpi-pstar-sub').textContent =
+          (state.bayesOptimal ? 'Bayes-Optimal' : 'Manual Override') +
+          ' · Pull if S(' + state.H + 'c) ≤ ' + fmtPct(1 - res.pStar, 1);
+
+        const savPct = res.rtfCost > 0 ? ((active.totalCost - res.rtfCost) / res.rtfCost) * 100 : 0;
+        const savDollar = res.rtfCost - active.totalCost;
+        document.getElementById('kpi-cost').textContent = fmtMoney(active.totalCost);
+        document.getElementById('kpi-cost-sub').innerHTML =
+          '<span class="' + (savPct <= 0 ? 'txt-ok' : 'txt-fail') + '">' +
+          (savPct <= 0 ? '−' + Math.abs(savPct).toFixed(1) : '+' + savPct.toFixed(1)) +
+          '%</span> vs. RTF (' + fmtMoney(res.rtfCost) + ') · Saved ' + fmtMoney(savDollar);
+
+        const edgeDollar = res.k1.totalCost - res.k6.totalCost;
+        const preventedFn = res.k1.fn - res.k6.fn;
+        const edgeCard = document.getElementById('kpi-edge-card');
+        edgeCard.classList.remove('is-ok', 'is-warn', 'is-fail');
+        edgeCard.classList.add(edgeDollar >= 0 ? 'is-ok' : 'is-warn');
+        document.getElementById('kpi-edge').textContent =
+          (edgeDollar >= 0 ? '+' : '−') + fmtMoney(Math.abs(edgeDollar));
+        document.getElementById('kpi-edge-sub').innerHTML =
+          'k=6 (' + fmtMoney(res.k6.totalCost) + ') vs. k=1 (' + fmtMoney(res.k1.totalCost) + ') · ' +
+          (preventedFn >= 0
+            ? '<span class="txt-ok">' + preventedFn + ' fewer missed</span>'
+            : '<span class="txt-fail">' + Math.abs(preventedFn) + ' more missed</span>');
+
+        document.getElementById('kpi-outcomes').textContent =
+          active.tp + ' Caught / ' + active.fn + ' Missed';
+        document.getElementById('kpi-outcomes-sub').innerHTML =
+          '<span class="txt-ok">' + active.tp + ' TP</span> · ' +
+          '<span class="' + (active.fn > 0 ? 'txt-fail' : 'txt-ok') + '">' + active.fn + ' FN</span> · ' +
+          '<span class="txt-warn">' + active.fp + ' Early PM</span> · ' +
+          active.tn + ' Healthy (' + state.activeModel.toUpperCase() + ')';
+
+        // 2. Stacked Bar Chart: Fleet Cost Breakdown
+        const costData = {
+          labels: ['Run-to-Failure', 'Global (k=1)', 'Regime-Aware (k=6)'],
+          datasets: [
+            {
+              label: 'Preventive PM Cost',
+              data: [0, res.k1.pmCost, res.k6.pmCost],
+              backgroundColor: c.ok,
+              borderRadius: 4,
+            },
+            {
+              label: 'Unplanned Failure Cost',
+              data: [res.rtfCost, res.k1.failCost, res.k6.failCost],
+              backgroundColor: c.fail,
+              borderRadius: 4,
+            },
+          ],
+        };
+
+        if (!state.charts.cost) {
+          state.charts.cost = new Chart(document.getElementById('chart-fleet-cost'), {
+            type: 'bar',
+            data: costData,
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              animation: false,
+              plugins: {
+                legend: { labels: { color: c.muted, font: { family: '"Iosevka Charon Mono", monospace', size: 11 } } },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => ctx.dataset.label + ': ' + fmtMoney(ctx.parsed.y),
+                    afterBody: (items) => {
+                      const idx = items[0].dataIndex;
+                      const tot = costData.datasets[0].data[idx] + costData.datasets[1].data[idx];
+                      return 'Total Fleet Cost: ' + fmtMoney(tot);
+                    },
+                  },
+                },
+              },
+              scales: {
+                x: {
+                  stacked: true,
+                  ticks: { color: c.ink, font: { family: '"Iosevka Charon Mono", monospace', size: 11 } },
+                  grid: { display: false },
+                },
+                y: {
+                  stacked: true,
+                  ticks: {
+                    color: c.muted,
+                    font: { family: '"Iosevka Charon Mono", monospace', size: 11 },
+                    callback: (v) => '$' + (v >= 1000 ? Math.round(v / 1000) + 'k' : v),
+                  },
+                  grid: { color: c.grid },
+                },
+              },
+            },
+          });
+        } else {
+          state.charts.cost.data = costData;
+          state.charts.cost.update('none');
+        }
+
+        // 3. Single-Engine Survival Curve Inspector
+        renderSurvivalInspector(res);
+
+        // 4. Filterable, Searchable, Sortable 248-Engine Table
+        renderEngineTable(res);
+      }
+
+      function renderSurvivalInspector(res) {
+        const row = res.rows.find((r) => r.e.u === state.selectedUnit) || res.rows[0];
+        const e = row.e;
+        const c = themeColors();
+
+        document.getElementById('fig2-label').textContent =
+          'FIG. 2 · SINGLE-ENGINE SURVIVAL CURVE S(τ) — UNIT #' + e.u;
+
+        // Highlight active preset if matched
+        document.querySelectorAll('#preset-strip .preset-chip').forEach((btn) => {
+          btn.classList.toggle('is-active', Number(btn.dataset.unit) === e.u);
+        });
+
+        const taus = [];
+        const s6 = [];
+        const s1 = [];
+        for (let t = 0; t <= 160; t += 2) {
+          taus.push(t);
+          s6.push({ x: t, y: survivalAt(e.k6, t) });
+          s1.push({ x: t, y: survivalAt(e.k1, t) });
+        }
+
+        const lines = [
+          {
+            axis: 'y',
+            value: 1 - res.pStar,
+            color: c.warn,
+            dash: [6, 4],
+            label: '1 − p* = ' + fmtPct(1 - res.pStar, 1),
+            align: 'right',
+          },
+          {
+            axis: 'x',
+            value: state.H,
+            color: c.accent,
+            dash: [4, 4],
+            label: 'H = ' + state.H + 'c',
+            dy: 16,
+          },
+        ];
+
+        if (e.rul <= 160) {
+          lines.push({
+            axis: 'x',
+            value: e.rul,
+            color: c.ok,
+            dash: [2, 3],
+            label: 'True RUL = ' + e.rul + 'c',
+            dy: 34,
+          });
+        }
+
+        const chartData = {
+          datasets: [
+            {
+              label: 'k=6 Regime-Aware S(τ)',
+              data: s6,
+              borderColor: c.accent,
+              borderWidth: 2.5,
+              pointRadius: 0,
+              tension: 0.15,
+            },
+            {
+              label: 'k=1 Global S(τ)',
+              data: s1,
+              borderColor: c.fail,
+              borderWidth: 2,
+              borderDash: [6, 4],
+              pointRadius: 0,
+              tension: 0.15,
+            },
+          ],
+        };
+
+        if (!state.charts.survival) {
+          state.charts.survival = new Chart(document.getElementById('chart-survival'), {
+            type: 'line',
+            data: chartData,
+            plugins: [guideLinesPlugin],
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              animation: false,
+              interaction: { mode: 'nearest', axis: 'x', intersect: false },
+              plugins: {
+                legend: { labels: { color: c.muted, font: { family: '"Iosevka Charon Mono", monospace', size: 11 } } },
+                guideLines: { lines, labelBg: c.paper },
+                tooltip: {
+                  callbacks: {
+                    title: (items) => 'Future Horizon τ = ' + items[0].parsed.x + ' cycles',
+                    label: (ctx) => ctx.dataset.label + ': ' + fmtPct(ctx.parsed.y, 1) + ' (Fail: ' + fmtPct(1 - ctx.parsed.y, 1) + ')',
+                  },
+                },
+              },
+              scales: {
+                x: {
+                  type: 'linear',
+                  min: 0,
+                  max: 160,
+                  title: { display: true, text: 'Future Horizon τ (cycles)', color: c.muted, font: { family: '"Iosevka Charon Mono", monospace', size: 11 } },
+                  ticks: { color: c.muted, font: { family: '"Iosevka Charon Mono", monospace', size: 11 } },
+                  grid: { color: c.grid },
+                },
+                y: {
+                  min: 0,
+                  max: 1.03,
+                  title: { display: true, text: 'Survival Probability S(τ)', color: c.muted, font: { family: '"Iosevka Charon Mono", monospace', size: 11 } },
+                  ticks: {
+                    color: c.muted,
+                    font: { family: '"Iosevka Charon Mono", monospace', size: 11 },
+                    callback: (v) => Math.round(v * 100) + '%',
+                  },
+                  grid: { color: c.grid },
+                },
+              },
+            },
+          });
+        } else {
+          state.charts.survival.data = chartData;
+          state.charts.survival.options.plugins.guideLines = { lines, labelBg: c.paper };
+          state.charts.survival.update('none');
+        }
+
+        document.getElementById('inspector-readout').innerHTML =
+          '<div class="readout-box">' +
+            '<strong>Unit #' + e.u + '</strong> · Last Cycle ' + e.lc + '<br>' +
+            'Official RUL: <strong>' + e.rul + 'c</strong> (Capped: ' + e.rc + 'c)<br>' +
+            'Due ≤ ' + state.H + 'c: <strong>' + (row.due ? 'YES' : 'NO') + '</strong>' +
+          '</div>' +
+          '<div class="readout-box">' +
+            '<strong>k=6 Regime-Aware</strong> <span class="outcome-pill ' + row.out6 + '">' + outcomeText[row.out6] + '</span><br>' +
+            'P5 / P50 / P95: <strong>' + e.k6.p05 + ' / ' + e.k6.p50 + ' / ' + e.k6.p95 + 'c</strong><br>' +
+            'P(RUL ≤ ' + state.H + 'c): <strong>' + fmtPct(row.p6, 1) + '</strong>' +
+          '</div>' +
+          '<div class="readout-box">' +
+            '<strong>k=1 Global</strong> <span class="outcome-pill ' + row.out1 + '">' + outcomeText[row.out1] + '</span><br>' +
+            'P5 / P50 / P95: <strong>' + e.k1.p05 + ' / ' + e.k1.p50 + ' / ' + e.k1.p95 + 'c</strong><br>' +
+            'P(RUL ≤ ' + state.H + 'c): <strong>' + fmtPct(row.p1, 1) + '</strong>' +
+          '</div>';
+      }
+
+      function renderEngineTable(res) {
+        const isK6 = state.activeModel === 'k6';
+        const counts = {
+          all: res.rows.length,
+          flagged: res.rows.filter((r) => (isK6 ? r.f6 : r.f1)).length,
+          missed: res.rows.filter((r) => (isK6 ? r.out6 : r.out1) === 'fn').length,
+          saved: res.rows.filter((r) => r.k6Saved).length,
+          due: res.rows.filter((r) => r.due).length,
+        };
+
+        const labels = {
+          all: 'All (' + counts.all + ')',
+          flagged: 'Flagged (' + counts.flagged + ')',
+          missed: 'Missed FN (' + counts.missed + ')',
+          saved: 'k=6 Saved vs k=1 (' + counts.saved + ')',
+          due: 'True RUL ≤ H (' + counts.due + ')',
+        };
+        document.querySelectorAll('#filter-strip .sim-seg-btn').forEach((btn) => {
+          const f = btn.dataset.filter;
+          btn.textContent = labels[f];
+          btn.classList.toggle('is-active', f === state.filter);
+        });
+
+        let filtered = res.rows.filter((r) => {
+          if (state.filter === 'flagged' && !(isK6 ? r.f6 : r.f1)) return false;
+          if (state.filter === 'missed' && (isK6 ? r.out6 : r.out1) !== 'fn') return false;
+          if (state.filter === 'saved' && !r.k6Saved) return false;
+          if (state.filter === 'due' && !r.due) return false;
+          if (state.search) {
+            const q = state.search.replace(/^#/, '').trim();
+            if (q && !String(r.e.u).includes(q)) return false;
+          }
+          return true;
+        });
+
+        filtered.sort((a, b) => {
+          if (state.sort === 'rul-asc') return a.e.rul - b.e.rul || a.e.u - b.e.u;
+          if (state.sort === 'risk-desc') return (isK6 ? b.p6 - a.p6 : b.p1 - a.p1);
+          if (state.sort === 'gap-desc') return (b.p6 - b.p1) - (a.p6 - a.p1);
+          return a.e.u - b.e.u;
+        });
+
+        document.getElementById('table-count-chip').textContent =
+          'Showing ' + filtered.length + ' / ' + res.rows.length;
+
+        const tbody = document.getElementById('engine-tbody');
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color: var(--text-dim); padding: 1.2rem;">No engines match the current filter.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered.map((r) => {
+          const e = r.e;
+          const sel = e.u === state.selectedUnit ? ' class="is-selected"' : '';
+          return '<tr data-unit="' + e.u + '"' + sel + '>' +
+            '<td><strong>#' + e.u + '</strong></td>' +
+            '<td>' + e.lc + '</td>' +
+            '<td><strong>' + e.rul + 'c</strong></td>' +
+            '<td>' + e.k6.p50 + ' (' + e.k6.p05 + '–' + e.k6.p95 + ')</td>' +
+            '<td>' + fmtPct(r.p6, 1) + '</td>' +
+            '<td><span class="outcome-pill ' + r.out6 + '">' + outcomeText[r.out6] + '</span></td>' +
+            '<td>' + e.k1.p50 + ' (' + e.k1.p05 + '–' + e.k1.p95 + ')</td>' +
+            '<td>' + fmtPct(r.p1, 1) + '</td>' +
+            '<td><span class="outcome-pill ' + r.out1 + '">' + outcomeText[r.out1] + '</span></td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      /* ================= TAB 2: STAGE 2 CARE WIND SCADA ================= */
+      function renderStage2() {
+        const s2 = state.data.stage2;
+        const farms = state.farmFilter === 'ALL'
+          ? s2.farms
+          : s2.farms.filter((f) => f.farm === state.farmFilter);
+        const c = themeColors();
+
+        document.querySelectorAll('#farm-filter-strip .sim-seg-btn').forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.farm === state.farmFilter);
+        });
+
+        const farmChartData = {
+          labels: farms.map((f) => f.short + ' (' + f.events + ')'),
+          datasets: [
+            {
+              label: 'Stage 2a: Supervised ConvGRU (k=4)',
+              data: farms.map((f) => f.s2a_k4_event_auroc),
+              backgroundColor: c.dim,
+              borderRadius: 4,
+            },
+            {
+              label: 'Stage 2b: PCA NBM (Healthy Only)',
+              data: farms.map((f) => f.s2b_pca_event_auroc),
+              backgroundColor: c.accent,
+              borderRadius: 4,
+            },
+            {
+              label: 'Stage 2b: Autoencoder NBM (Healthy Only)',
+              data: farms.map((f) => f.s2b_ae_event_auroc),
+              backgroundColor: c.ok,
+              borderRadius: 4,
+            },
+          ],
+        };
+
+        const farmGuide = [
+          { axis: 'y', value: 0.5, color: c.fail, dash: [6, 4], label: 'Random (0.50)', align: 'right' },
+        ];
+
+        if (!state.charts.farms) {
+          state.charts.farms = new Chart(document.getElementById('chart-stage2-farms'), {
+            type: 'bar',
+            data: farmChartData,
+            plugins: [guideLinesPlugin],
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              animation: false,
+              plugins: {
+                legend: { labels: { color: c.muted, font: { family: '"Iosevka Charon Mono", monospace', size: 11 } } },
+                guideLines: { lines: farmGuide, labelBg: c.paper },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => ctx.dataset.label + ': ' + ctx.parsed.y.toFixed(4),
+                  },
+                },
+              },
+              scales: {
+                x: {
+                  ticks: { color: c.ink, font: { family: '"Iosevka Charon Mono", monospace', size: 11 } },
+                  grid: { display: false },
+                },
+                y: {
+                  min: 0,
+                  max: 1.05,
+                  title: { display: true, text: 'Event-Level AUROC', color: c.muted, font: { family: '"Iosevka Charon Mono", monospace', size: 11 } },
+                  ticks: { color: c.muted, font: { family: '"Iosevka Charon Mono", monospace', size: 11 } },
+                  grid: { color: c.grid },
+                },
+              },
+            },
+          });
+        } else {
+          state.charts.farms.data = farmChartData;
+          state.charts.farms.update('none');
+        }
+
+        // Honest Onset vs Pre-Onset Table
+        document.getElementById('stage2-tbody').innerHTML = farms.map((f) =>
+          '<tr>' +
+            '<td><strong>' + f.farm + '</strong></td>' +
+            '<td>' + f.env + '</td>' +
+            '<td>' + f.events + ' (' + f.faults + 'F / ' + f.normals + 'N)</td>' +
+            '<td>' + f.sensors + '</td>' +
+            '<td>' + f.s2a_k4_event_auroc.toFixed(4) + '</td>' +
+            '<td><strong>' + f.s2b_pca_event_auroc.toFixed(4) + '</strong></td>' +
+            '<td><strong>' + f.s2b_ae_event_auroc.toFixed(4) + '</strong></td>' +
+            '<td>' + f.s2b_pca_prefault_auroc.toFixed(4) + '</td>' +
+            '<td>' + f.s2b_ae_prefault_auroc.toFixed(4) + '</td>' +
+          '</tr>'
+        ).join('');
+
+        renderEvent55();
+      }
+
+      function renderEvent55() {
+        const ev = state.data.stage2.event55;
+        const c = themeColors();
+        const thresh = state.zThresh;
+        document.getElementById('val-zthresh').textContent = thresh.toFixed(1) + 'σ';
+        document.getElementById('ev55-onset-chip').textContent =
+          'Onset: ' + ev.event_start_h.toFixed(1) + ' h (Day ' + (ev.event_start_h / 24).toFixed(1) + ')';
+
+        document.querySelectorAll('#nbm-series-strip .sim-seg-btn').forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.nbm === state.nbmDetector);
+        });
+
+        const tDays = ev.t_h.map((h) => Number((h / 24).toFixed(2)));
+        const onsetDay = ev.event_start_h / 24;
+        const series = state.nbmDetector === 'ae' ? ev.ae_z : ev.pca_z;
+
+        // Compute pre-onset false-alarm rate & detection timing relative to event_start
+        let preTotal = 0, preAlarm = 0;
+        let postTotal = 0, postAlarm = 0;
+        let firstPostAlarmH = null;
+        let firstAnyAlarmH = null;
+
+        for (let i = 0; i < ev.t_h.length; i++) {
+          const t = ev.t_h[i];
+          const z = series[i];
+          const hit = z >= thresh;
+          if (hit && firstAnyAlarmH === null) firstAnyAlarmH = t;
+          if (t <= ev.event_start_h) {
+            preTotal++;
+            if (hit) preAlarm++;
+          } else {
+            postTotal++;
+            if (hit) {
+              postAlarm++;
+              if (firstPostAlarmH === null) firstPostAlarmH = t;
+            }
+          }
+        }
+
+        const farPct = preTotal > 0 ? (preAlarm / preTotal) * 100 : 0;
+        const recallPct = postTotal > 0 ? (postAlarm / postTotal) * 100 : 0;
+
+        let timingLabel = 'No alarm triggered';
+        let timingDetail = 'Lower threshold to detect fault';
+        if (firstAnyAlarmH !== null) {
+          const deltaH = firstAnyAlarmH - ev.event_start_h;
+          if (deltaH <= 0) {
+            timingLabel = '−' + Math.abs(deltaH).toFixed(1) + ' h before onset';
+            timingDetail = 'Pre-onset trigger (check FAR) · First post-onset: ' +
+              (firstPostAlarmH !== null ? '+' + (firstPostAlarmH - ev.event_start_h).toFixed(1) + ' h' : 'none');
+          } else {
+            timingLabel = '+' + deltaH.toFixed(1) + ' h after onset';
+            timingDetail = 'Zero pre-onset alarms · Clean onset detection';
+          }
+        }
+
+        const traceData = {
+          datasets: [
+            {
+              label: 'Autoencoder NBM Z-score (24h)',
+              data: tDays.map((d, i) => ({ x: d, y: ev.ae_z[i] })),
+              borderColor: c.ok,
+              borderWidth: state.nbmDetector === 'ae' ? 2.4 : 1.3,
+              pointRadius: 0,
+              tension: 0.12,
+            },
+            {
+              label: 'PCA NBM Z-score (24h)',
+              data: tDays.map((d, i) => ({ x: d, y: ev.pca_z[i] })),
+              borderColor: c.accent,
+              borderWidth: state.nbmDetector === 'pca' ? 2.4 : 1.3,
+              pointRadius: 0,
+              tension: 0.12,
+            },
+          ],
+        };
+
+        const lines = [
+          { axis: 'x', value: onsetDay, color: c.fail, dash: [6, 4], label: 'event_start (Day ' + onsetDay.toFixed(1) + ')', dy: 16 },
+          { axis: 'y', value: thresh, color: c.warn, dash: [5, 4], label: 'Threshold ' + thresh.toFixed(1) + 'σ', align: 'right' },
+        ];
+
+        if (!state.charts.event55) {
+          state.charts.event55 = new Chart(document.getElementById('chart-event55'), {
+            type: 'line',
+            data: traceData,
+            plugins: [guideLinesPlugin],
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              animation: false,
+              interaction: { mode: 'nearest', axis: 'x', intersect: false },
+              plugins: {
+                legend: { labels: { color: c.muted, font: { family: '"Iosevka Charon Mono", monospace', size: 11 } } },
+                guideLines: { lines, labelBg: c.paper },
+                tooltip: {
+                  callbacks: {
+                    title: (items) => 'Day ' + items[0].parsed.x.toFixed(2) + ' (' + (items[0].parsed.x * 24).toFixed(0) + ' h)',
+                    label: (ctx) => ctx.dataset.label + ': ' + ctx.parsed.y.toFixed(2) + 'σ',
+                  },
+                },
+              },
+              scales: {
+                x: {
+                  type: 'linear',
+                  min: 0,
+                  max: Math.ceil(tDays[tDays.length - 1]),
+                  title: { display: true, text: 'Prediction Window Days (Real Wind Farm C Event 55)', color: c.muted, font: { family: '"Iosevka Charon Mono", monospace', size: 11 } },
+                  ticks: { color: c.muted, font: { family: '"Iosevka Charon Mono", monospace', size: 11 } },
+                  grid: { color: c.grid },
+                },
+                y: {
+                  title: { display: true, text: 'Residual Z-score (σ vs. Healthy Train)', color: c.muted, font: { family: '"Iosevka Charon Mono", monospace', size: 11 } },
+                  ticks: { color: c.muted, font: { family: '"Iosevka Charon Mono", monospace', size: 11 } },
+                  grid: { color: c.grid },
+                },
+              },
+            },
+          });
+        } else {
+          state.charts.event55.data = traceData;
+          state.charts.event55.options.plugins.guideLines = { lines, labelBg: c.paper };
+          state.charts.event55.update('none');
+        }
+
+        document.getElementById('ev55-readout').innerHTML =
+          '<div class="readout-box">' +
+            '<strong>First Alarm vs. Onset</strong><br>' +
+            '<strong>' + timingLabel + '</strong><br>' +
+            timingDetail +
+          '</div>' +
+          '<div class="readout-box">' +
+            '<strong>Pre-Onset False-Alarm Rate</strong><br>' +
+            '<strong>' + farPct.toFixed(1) + '%</strong> (' + preAlarm + '/' + preTotal + ' pts)<br>' +
+            'Evaluated strictly on t ≤ ' + ev.event_start_h.toFixed(0) + ' h' +
+          '</div>' +
+          '<div class="readout-box">' +
+            '<strong>Post-Onset Detection Coverage</strong><br>' +
+            '<strong>' + recallPct.toFixed(1) + '%</strong> (' + postAlarm + '/' + postTotal + ' pts)<br>' +
+            ev.n_active_sensors + ' sensors · ' + ev.train_hours_healthy.toLocaleString('en-US') + ' healthy train h' +
+          '</div>';
+      }
+
+      function switchTab(tabName) {
+        const isS1 = tabName === 'stage1';
+        document.getElementById('panel-stage1').hidden = !isS1;
+        document.getElementById('panel-stage2').hidden = isS1;
+        document.getElementById('tab-btn-s1').classList.toggle('active', isS1);
+        document.getElementById('tab-btn-s1').setAttribute('aria-selected', String(isS1));
+        document.getElementById('tab-btn-s2').classList.toggle('active', !isS1);
+        document.getElementById('tab-btn-s2').setAttribute('aria-selected', String(!isS1));
+        if (!isS1) {
+          renderStage2();
+          if (state.charts.farms) state.charts.farms.resize();
+          if (state.charts.event55) state.charts.event55.resize();
+        } else {
+          renderStage1();
+          if (state.charts.cost) state.charts.cost.resize();
+          if (state.charts.survival) state.charts.survival.resize();
+        }
+      }
+
+      function wireEvents() {
+        document.querySelectorAll('.main-tabs .tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        document.getElementById('ctrl-cpm').addEventListener('input', (ev) => {
+          state.cPM = Number(ev.target.value);
+          renderStage1();
+        });
+        document.getElementById('ctrl-cunp').addEventListener('input', (ev) => {
+          state.cUnp = Number(ev.target.value);
+          renderStage1();
+        });
+        document.getElementById('ctrl-h').addEventListener('input', (ev) => {
+          state.H = Number(ev.target.value);
+          renderStage1();
+        });
+        document.getElementById('ctrl-bayes').addEventListener('change', (ev) => {
+          state.bayesOptimal = ev.target.checked;
+          if (!state.bayesOptimal) {
+            state.pStar = Number(document.getElementById('ctrl-pstar').value);
+          }
+          renderStage1();
+        });
+        document.getElementById('ctrl-pstar').addEventListener('input', (ev) => {
+          state.pStar = Number(ev.target.value);
+          renderStage1();
+        });
+
+        ['btn-model-k6', 'btn-model-k1'].forEach((id) => {
+          document.getElementById(id).addEventListener('click', (ev) => {
+            state.activeModel = ev.currentTarget.dataset.model;
+            renderStage1();
+          });
+        });
+
+        document.getElementById('btn-reset').addEventListener('click', () => {
+          state.cPM = 1500;
+          state.cUnp = 15000;
+          state.H = 30;
+          state.bayesOptimal = true;
+          state.pStar = 0.10;
+          state.activeModel = 'k6';
+          state.selectedUnit = 1;
+          state.filter = 'all';
+          state.search = '';
+          state.sort = 'rul-asc';
+          document.getElementById('ctrl-cpm').value = '1500';
+          document.getElementById('ctrl-cunp').value = '15000';
+          document.getElementById('ctrl-h').value = '30';
+          document.getElementById('ctrl-bayes').checked = true;
+          document.getElementById('ctrl-pstar').value = '0.10';
+          document.getElementById('ctrl-search').value = '';
+          document.getElementById('ctrl-sort').value = 'rul-asc';
+          renderStage1();
+        });
+
+        document.querySelectorAll('#filter-strip .sim-seg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.filter = btn.dataset.filter;
+            renderStage1();
+          });
+        });
+
+        document.getElementById('ctrl-search').addEventListener('input', (ev) => {
+          state.search = ev.target.value;
+          renderStage1();
+        });
+        document.getElementById('ctrl-sort').addEventListener('change', (ev) => {
+          state.sort = ev.target.value;
+          renderStage1();
+        });
+
+        document.getElementById('engine-tbody').addEventListener('click', (ev) => {
+          const tr = ev.target.closest('tr[data-unit]');
+          if (!tr) return;
+          state.selectedUnit = Number(tr.dataset.unit);
+          renderStage1();
+        });
+
+        document.querySelectorAll('#farm-filter-strip .sim-seg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.farmFilter = btn.dataset.farm;
+            renderStage2();
+          });
+        });
+
+        document.getElementById('ctrl-zthresh').addEventListener('input', (ev) => {
+          state.zThresh = Number(ev.target.value);
+          renderEvent55();
+        });
+
+        document.querySelectorAll('#nbm-series-strip .sim-seg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.nbmDetector = btn.dataset.nbm;
+            renderEvent55();
+          });
+        });
+
+        window.addEventListener('resize', () => {
+          Object.values(state.charts).forEach((ch) => { if (ch) ch.resize(); });
+        });
+      }
+
+      async function boot() {
+        const statusEl = document.getElementById('load-status');
+        try {
+          const resp = await fetch('assets/phm/fleet_simulator_data.json');
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          state.data = await resp.json();
+
+          // Build Stage 1 preset buttons
+          const presetStrip = document.getElementById('preset-strip');
+          presetStrip.innerHTML = state.data.stage1.presets.map((p) =>
+            '<button type="button" class="preset-chip" data-unit="' + p.u + '">' + p.label + '</button>'
+          ).join('');
+          presetStrip.addEventListener('click', (ev) => {
+            const btn = ev.target.closest('button[data-unit]');
+            if (!btn) return;
+            state.selectedUnit = Number(btn.dataset.unit);
+            renderStage1();
+          });
+
+          statusEl.hidden = true;
+          document.getElementById('panel-stage1').hidden = false;
+          wireEvents();
+          renderStage1();
+        } catch (err) {
+          statusEl.textContent = 'Failed to load fleet_simulator_data.json (' + err.message + '). Serve over HTTP to run the simulator.';
+        }
+      }
+
+      boot();
+    })();
+  </script>
+  <script src="/fonts/xallace-type.js" defer></script>
+</body>
+</html>
