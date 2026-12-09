@@ -1885,8 +1885,8 @@
               5-model Conv1d-GRU deep ensemble predicting right-censored Weibull survival curves <code>S(τ | x₁:ₜ)</code> with KMeans operating-regime normalization (<code>k=6</code>) and cumulative wear proxies.
             </p>
             <div class="thread-headline-kpi">
-              <span class="kpi-main">−70.9% NASA PHM Score · 13.96 RMSE on FD004</span>
-              <span class="kpi-sub">C-index 0.9059 · Brier@30c 0.0264 (−50.8%) · 96.4% P5–P95</span>
+              <span class="kpi-main">−71.0% NASA PHM Score · 13.96 RMSE on FD004</span>
+              <span class="kpi-sub">C-index 0.9059 · Brier@30c 0.0264 (−50.8%) · 96.4% Cov. (53.63c width)</span>
             </div>
             <ul class="thread-link-list">
               <li>
@@ -1903,7 +1903,7 @@
         <div class="phm-spotlight">
           <div class="phm-spotlight-head">
             <div>
-              <div class="phm-kicker">STAGE 4 SPOTLIGHT · NASA C-MAPSS FD004 VERIFIED ABLATION (249 TRAIN / 248 TEST · 6 REGIMES · 2 FAULT MODES · RUL CAP 130c)</div>
+              <div class="phm-kicker">STAGE 4 SPOTLIGHT · NASA C-MAPSS FD004 PROVENANCE-AUDITED ABLATION (249 TRAIN / 248 TEST · 6 REGIMES · 2 FAULT MODES · CAPPED ≤ 130c &amp; UNCAPPED)</div>
               <h3 class="phm-spotlight-title">probabilistic-rul-phm — Calibrated Survival Curves &amp; Operating-Regime Ablation</h3>
             </div>
             <div class="phm-spotlight-actions">
@@ -1918,8 +1918,8 @@
           <div class="phm-kpi-row">
             <div class="phm-kpi-card">
               <span class="phm-kpi-label">NASA PHM SCORE (↓)</span>
-              <span class="phm-kpi-val">1134.2 <small>vs 3903.1</small></span>
-              <span class="phm-kpi-delta">−70.9% (k=6 vs k=1)</span>
+              <span class="phm-kpi-val">1132.1 <small>vs 3903.1</small></span>
+              <span class="phm-kpi-delta">−71.0% (k=6 vs k=1)</span>
             </div>
             <div class="phm-kpi-card">
               <span class="phm-kpi-label">MEDIAN RUL RMSE (↓)</span>
@@ -1929,30 +1929,30 @@
             <div class="phm-kpi-card">
               <span class="phm-kpi-label">CONCORDANCE INDEX (↑)</span>
               <span class="phm-kpi-val">0.9059 <small>vs 0.8479</small></span>
-              <span class="phm-kpi-delta">+0.0580 · 96.4% P5–P95 Cov.</span>
+              <span class="phm-kpi-delta">+0.0580 · 96.4% Cov. (53.63c width)</span>
             </div>
             <div class="phm-kpi-card">
               <span class="phm-kpi-label">BRIER @ 30 CYCLES (↓)</span>
               <span class="phm-kpi-val">0.0264 <small>vs 0.0537</small></span>
-              <span class="phm-kpi-delta">−50.8% · Val/Test 0.0199/0.0075</span>
+              <span class="phm-kpi-delta">−50.8% · Val/Test 0.0198/0.0075</span>
             </div>
           </div>
 
           <div class="phm-figures">
             <figure class="phm-figure">
-              <a href="assets/phm/diagnostics_FD004_k6.png" target="_blank" rel="noopener noreferrer" title="Open full-resolution FD004 k=6 diagnostic figure">
-                <img src="assets/phm/diagnostics_FD004_k6.png" alt="NASA C-MAPSS FD004 k=6 three-panel diagnostics: Unit 25 RUL trajectory with 50% and 90% credible bands, ensemble survival curve S(tau) at final cycle, and 30-cycle failure probability calibration curve" loading="lazy" />
+              <a href="assets/phm/diagnostics_FD004_k6.png" target="_blank" rel="noopener noreferrer" title="Open full-resolution FD004 k=6 v2 diagnostic figure">
+                <img src="assets/phm/diagnostics_FD004_k6.png" alt="NASA C-MAPSS FD004 k=6 v2 three-panel diagnostics: 248 sorted test engines with 90% prediction intervals (96.4% coverage, 53.63c mean width), equal-count calibration curve (Val ECE 0.0145, Test ECE 0.0054), and Unit #1 survival curve S(tau) with decision threshold 1 - p* = 0.90" loading="lazy" />
               </a>
               <figcaption>
-                <strong>Regime-Aware (<code>k=6</code>) Diagnostics on Held-Out FD004:</strong> Unit 25 RUL trajectory with 50%/90% CI bands, mixture survival curve <code>S(τ)</code> (<code>P(Fail ≤ 30c) = 30.69%</code>, true RUL = 39c), and 30-cycle risk calibration curve directly supporting preventive-maintenance cost thresholds <code>p* = C_PM / (C_PM + C_CM)</code>.
+                <strong>Regime-Aware (<code>k=6</code>, v2) Diagnostics on Held-Out FD004:</strong> Sorted final-cycle predictions across 248 engines (<code>96.4%</code> 90% PI coverage, <code>53.63c</code> mean width), equal-count calibration (<code>Test Brier = 0.0075</code>, <code>ECE = 0.0054</code>), and Unit #1 survival curve <code>S(τ)</code> with preventive threshold <code>p* = C_PM / C_unplanned = 0.10</code> (<code>80/248</code> engines flagged).
               </figcaption>
             </figure>
             <figure class="phm-figure">
-              <a href="assets/phm/ablation_FD004_k1_vs_k6_chart.png" target="_blank" rel="noopener noreferrer" title="Open full-resolution FD004 k=1 vs k=6 ablation summary chart">
-                <img src="assets/phm/ablation_FD004_k1_vs_k6_chart.png" alt="NASA C-MAPSS FD004 ablation summary chart comparing global scaling k=1 against regime-aware scaling k=6 across RMSE, MAE, NASA PHM Score, C-index, 90% coverage, and Brier score" loading="lazy" />
+              <a href="assets/phm/ablation_FD004_k1_vs_k6_chart.png" target="_blank" rel="noopener noreferrer" title="Open full-resolution FD004 k=1 vs k=6 v2 ablation summary chart">
+                <img src="assets/phm/ablation_FD004_k1_vs_k6_chart.png" alt="NASA C-MAPSS FD004 ablation summary chart comparing global scaling k=1 against regime-aware scaling k=6 v2 across RMSE, MAE, NASA PHM Score, C-index, 90% coverage, and Brier score" loading="lazy" />
               </a>
               <figcaption>
-                <strong>Controlled Ablation (<code>k=1</code> vs. <code>k=6</code>):</strong> Identical 5-model Conv1d-GRU Weibull ensemble, asset-level split, and 25% right-censored training — isolating operating-regime normalization as the primary driver of the <strong>−70.9%</strong> PHM score and <strong>−50.8%</strong> Brier gain. Roadmap: Stage 2 transfers the same survival backbone to wind-turbine SCADA (<em>CARE to Compare</em>, Zenodo <code>10958775</code>).
+                <strong>Controlled Ablation (<code>k=1</code> vs. <code>k=6</code>, v2):</strong> Under capped test RUL (<code>≤ 130c</code>), regime scaling cuts NASA PHM score by <strong>−71.0%</strong> and Brier@30c by <strong>−50.8%</strong>. Against uncapped official test RUL (<code>[6, 195]c</code>), training-cap saturation yields <code>RMSE 24.93c</code> / <code>PHM 3836.4</code> / <code>78.2%</code> cov., while near-failure risk (<code>Brier@30c = 0.0264</code>) is invariant. Stage 2 transfers this backbone to wind-turbine SCADA (<em>CARE to Compare</em>, Zenodo <code>10958775</code>).
               </figcaption>
             </figure>
           </div>
