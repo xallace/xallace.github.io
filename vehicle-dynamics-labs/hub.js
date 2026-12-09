@@ -1,7 +1,8 @@
-/* Vehicle Dynamics Labs · hub cards with calm, physics-true animated thumbnails. */
+/* Vehicle Dynamics Labs · unified 10-module hub cards with calm, physics-true animated thumbnails. */
 (function () {
   'use strict';
   const V = window.VDL;
+
   const LABS = [
     { id: 'rolling-resistance', no: 1, ready: true, accent: 'emerald', title: 'Rolling Resistance', sec: '§2.1–2.2',
       text: 'Deflect a tyre on the road: contact patch, shifted pressure centre and the rolling-resistance force that follows from it.',
@@ -20,8 +21,28 @@
       tries: 'Try: hands off with zero steering friction, then with 18 N m.', draw: drawPath }
   ];
 
-  const grid = document.getElementById('lab-grid');
-  grid.innerHTML = LABS.map((l) => {
+  const WORKBENCH = [
+    { id: 'wb-reifen', href: 'workbench/#reifen', badge: 'PART I', accent: 'cyan', title: 'Tires & 3D Wheel', sec: 'Ch. 2 · HSRI',
+      text: 'Interactive 3D wheel-road frame with camber, slip angle and contact patch alongside HSRI force maps, Kamm circle and aligning torque.',
+      tries: 'Try: toggle forces on wheel vs. road while sweeping slip angle and camber.', draw: drawWbTires },
+    { id: 'wb-fahrleistung', href: 'workbench/#fahrleistung', badge: 'PART II', accent: 'emerald', title: 'Driving Performance', sec: 'Ch. 5 & 7',
+      text: 'Full-load engine map, 4-gear tractive force and power supply against rolling, grade and drag demand, plus standing-start acceleration run.',
+      tries: 'Try: raise road grade to 20 % and inspect top speed and 1st-gear gradeability.', draw: drawWbPerf },
+    { id: 'wb-bremsung', href: 'workbench/#bremsung', badge: 'PART II', accent: 'vermilion', title: 'Braking & Stopping', sec: 'Ch. 9',
+      text: 'Brake force distribution, axle friction utilization, lock boundaries and complete stopping event across reaction, response and buildup phases.',
+      tries: 'Try: switch Table 9.1 driver reaction presets and compare stopping distance vs. speed.', draw: drawWbBrake },
+    { id: 'wb-schwingung', href: 'workbench/#schwingung', badge: 'PART III', accent: 'ochre', title: 'Stochastic Ride & K-Values', sec: 'Ch. 11–13',
+      text: 'Quarter-car with seat-occupant on an ISO 8608 uneven road: magnification curves, weighted K-values and safety-vs-comfort conflict diagram.',
+      tries: 'Try: move from road class A to D and watch dynamic wheel load and K-total climb.', draw: drawWbRide },
+    { id: 'wb-fahrverhalten', href: 'workbench/#fahrverhalten', badge: 'PART IV', accent: 'slate', title: 'Single-Track Handling', sec: 'Ch. 20–22',
+      text: 'Linear bicycle model with steering compliance: steady-state gains, characteristic/critical speed, yaw eigenvalues, frequency response and maneuver view.',
+      tries: 'Try: select Vehicle 8 (oversteering) and sweep speed toward vcrit.', draw: drawWbHandling }
+  ];
+
+  const ALL = [...LABS, ...WORKBENCH];
+
+  const labGrid = document.getElementById('lab-grid');
+  labGrid.innerHTML = LABS.map((l) => {
     const tag = l.ready ? 'a' : 'div', href = l.ready ? ` href="${l.id}/"` : '';
     return `<${tag} class="lab-card"${href} data-accent="${l.accent}" id="card-${l.id}">
       <canvas aria-hidden="true"></canvas>
@@ -32,9 +53,18 @@
     </${tag}>`;
   }).join('');
 
-  const phase = Object.fromEntries(LABS.map((l, i) => [l.id, 1.4 + i * 0.9]));
+  const wbGrid = document.getElementById('workbench-grid');
+  wbGrid.innerHTML = WORKBENCH.map((m) => `<a class="lab-card" href="${m.href}" data-accent="${m.accent}" id="card-${m.id}">
+      <canvas aria-hidden="true"></canvas>
+      <h2>${m.title}</h2>
+      <div class="lab-meta"><span class="chip">${m.badge}</span><span class="chip">${m.sec}</span></div>
+      <p>${m.text}</p>
+      <p class="lab-try">${m.tries}</p>
+    </a>`).join('');
+
+  const phase = Object.fromEntries(ALL.map((l, i) => [l.id, 1.4 + i * 0.9]));
   let hovered = null;
-  for (const l of LABS) {
+  for (const l of ALL) {
     const card = document.getElementById('card-' + l.id);
     if (!card) continue;
     card.addEventListener('pointerenter', () => { hovered = l.id; });
@@ -53,13 +83,14 @@
     g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 2 * Math.PI); g.fill();
   };
 
+  /* ---------- 5 Focused Chapter Labs thumbnails ---------- */
+
   function drawRolling(g, w, h, C, t, hot) {
     const breathe = 0.895 + 0.022 * Math.sin(t * 0.85);
     const cx = w * 0.30, R = h * 0.29, roadY = h * 0.67, cy = roadY - R * breathe;
     const flat = Math.acos(Math.min(0.98, breathe));
     const L = R * Math.sin(flat);
 
-    // Moving road ticks (travel right => road dashes move left)
     line(g, [[10, roadY], [w * 0.61, roadY]], C.dim, 1.4);
     const shift = (t * 24) % 18;
     g.strokeStyle = C.dim; g.lineWidth = 1;
@@ -67,7 +98,6 @@
       g.beginPath(); g.moveTo(x, roadY + 1); g.lineTo(x - 5, roadY + 5); g.stroke();
     }
 
-    // Deflected tyre + rotating rim spokes
     g.fillStyle = C.fill; g.strokeStyle = C.ink; g.lineWidth = 1.9;
     g.beginPath(); g.arc(cx, cy, R, Math.PI / 2 + flat, Math.PI / 2 - flat + 2 * Math.PI); g.closePath();
     g.fill(); g.stroke();
@@ -85,7 +115,6 @@
     dot(g, cx, cy, 3, C.accent);
     line(g, [[cx - L, roadY], [cx + L, roadY]], C.accent, 3);
 
-    // Shifted asymmetric contact-pressure bulb below the road
     const pts = fn((x) => roadY + 3 + 28 * Math.max(0, 1 - Math.pow((x - cx - L * 0.18) / L, 2)) * (1 + 0.28 * (x - cx) / L), cx - L, cx + L, 48);
     g.fillStyle = C.accentSoft; g.beginPath(); g.moveTo(cx - L, roadY);
     pts.forEach(([x, y]) => g.lineTo(x, y)); g.lineTo(cx + L, roadY); g.closePath(); g.fill();
@@ -93,7 +122,6 @@
     const xe = cx + L * 0.24;
     V.arrow(g, xe, roadY + 34, xe, roadY + 3, C.accent, 1.5, 6);
 
-    // Right: fR(v) speed curve with cruising operating point
     const gx0 = w * 0.68, gx1 = w - 14, gy0 = h * 0.78, gh = h * 0.54;
     line(g, [[gx0, gy0], [gx1, gy0]], C.dim, 1);
     line(g, [[gx0, gy0], [gx0, gy0 - gh]], C.dim, 1);
@@ -108,13 +136,11 @@
     const cx = w * 0.5, cy = h * 0.52, rx = Math.min(w * 0.30, 88), ry = h * 0.38;
     line(g, [[cx - rx - 14, cy], [cx + rx + 14, cy]], C.dim, 1);
     line(g, [[cx, cy - ry - 8], [cx, cy + ry + 8]], C.dim, 1);
-    // Kamm limit ellipse + soft inner constant-alpha arc
     g.fillStyle = C.fill; g.strokeStyle = C.ink; g.lineWidth = 1.9;
     g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, 2 * Math.PI); g.fill(); g.stroke();
     g.strokeStyle = C.soft; g.lineWidth = 1.1; g.setLineDash([4, 3]);
     g.beginPath(); g.ellipse(cx, cy, rx * 0.84, ry * 0.84, 0, -Math.PI / 2, 0.08); g.stroke(); g.setLineDash([]);
 
-    // Operating point gliding smoothly between pure cornering and peak braking
     const s = 0.5 - 0.5 * Math.cos(t * 0.82);
     const a = -Math.PI / 2 + 0.18 + s * 1.18;
     const mag = 0.74 + 0.14 * Math.sin(s * Math.PI);
@@ -129,26 +155,22 @@
     const x0 = 32, y0 = h - 20, sx = w - 54, sy = h - 38;
     line(g, [[x0, y0], [x0 + sx, y0]], C.dim, 1);
     line(g, [[x0, y0], [x0, y0 - sy]], C.dim, 1);
-    // Constant deceleration diagonals
     g.strokeStyle = C.grid; g.lineWidth = 1;
     for (const z of [0.35, 0.65, 0.95]) {
       g.beginPath(); g.moveTo(x0 + z * sx * 0.82, y0); g.lineTo(x0, y0 - z * sy * 0.82); g.stroke();
     }
-    // Ideal curve, kinked installed curve, failed-circuit curve
     line(g, fn((u) => y0 - sy * (Math.sqrt(0.25 + 2.2 * u) - 0.5) / 1.12, 0, 1, 60).map(([u, v]) => [x0 + u * sx, v]), C.ink, 1.9);
     const knee = 0.52, yKnee = 0.42, yEnd = 0.58;
     const kinkY = (u) => (u <= knee ? (u / knee) * yKnee : yKnee + ((u - knee) / (1 - knee)) * (yEnd - yKnee));
     line(g, [[x0, y0], [x0 + sx * knee, y0 - sy * yKnee], [x0 + sx, y0 - sy * yEnd]], C.accent, 2);
     line(g, [[x0, y0], [x0 + sx * 0.9, y0 - sy * 0.24]], C.soft, 1.3, [5, 3]);
 
-    // Animated pedal operating point along the kinked distribution
     const u = 0.14 + 0.78 * (0.5 - 0.5 * Math.cos(t * 0.78));
     const px = x0 + u * sx, py = y0 - sy * kinkY(u);
     line(g, [[px, py], [px, y0]], C.dim, 1, [3, 3]);
     line(g, [[px, py], [x0, py]], C.dim, 1, [3, 3]);
     dot(g, px, py, hot ? 4.6 : 3.8, C.accent, C.accentSoft);
 
-    // Compact 4-wheel dual-circuit brake indicator top-left
     const bx = x0 + 12, by = 14;
     g.fillStyle = C.paper; g.strokeStyle = C.dim; g.lineWidth = 1;
     g.fillRect(bx, by, 38, 22); g.strokeRect(bx, by, 38, 22);
@@ -170,22 +192,18 @@
     line(g, fn(wheelY, 0, w), C.accent, 1.9);
     line(g, fn(seatY, 0, w), C.soft, 1.3, [5, 3]);
 
-    // Animated miniature quarter-car traversing across the obstacle
     const u = ((t * 0.14) % 1);
     const x = 14 + u * (w - 28);
     const ry = roadY(x), wy = wheelY(x), sy = seatY(x);
     line(g, [[x, ry], [x, sy]], C.dim, 1, [2, 2]);
-    // Wheel on road
     g.fillStyle = C.paper; g.strokeStyle = C.ink; g.lineWidth = 1.5;
     g.beginPath(); g.arc(x, ry - 7, 6.5, 0, 2 * Math.PI); g.fill(); g.stroke();
     dot(g, x, ry - 7, 2, C.accent);
-    // Synchronized cursor markers on wheel and seat traces
     dot(g, x, wy, hot ? 4.4 : 3.6, C.accent, C.accentSoft);
     dot(g, x, sy, 2.8, C.soft);
   }
 
   function drawPath(g, w, h, C, t, hot) {
-    // Straight -> clothoid -> arc sampled from curvature
     let x = 16, y = h - 26, th = 0;
     const pts = [[x, y, th]], ds = 1.6;
     const Lstr = w * 0.28, Lclo = w * 0.34;
@@ -200,14 +218,12 @@
     const off = pts.map(([a, b], i) => [a, b - 10 * Math.exp(-Math.pow((i - midIdx) / (pts.length * 0.22), 2))]);
     line(g, off, C.accent, 1.5, [5, 3]);
 
-    // Gentle drifting crosswind arrows in upper-left zone
     const windShift = ((t * 16) % 16) - 8;
     for (let k = 0; k < 3; k++) {
       const wx = 26 + k * 24, wy = 22 + windShift * 0.6 + (k % 2) * 5;
       V.arrow(g, wx, wy, wx, wy + 18, C.ochre, 1.2, 5);
     }
 
-    // Miniature top-down car + preview ray to point P gliding along the clothoid
     const maxI = Math.max(2, pts.length - 18);
     const idx = Math.floor(((t * 0.13) % 1) * maxI);
     const pIdx = Math.min(pts.length - 1, idx + 16);
@@ -221,8 +237,183 @@
     dot(g, prev[0], prev[1], hot ? 4.6 : 3.8, C.accent, C.accentSoft);
   }
 
+  /* ---------- 5 Full-System Workbench thumbnails ---------- */
+
+  function drawWbTires(g, w, h, C, t, hot) {
+    // Left: isometric 3D wheel & road frame (i*, j*, k*, v, α)
+    const cx = w * 0.31, cy = h * 0.56;
+    const tilt = 0.08 * Math.sin(t * 0.9);
+    // Perspective ground grid
+    g.strokeStyle = C.grid; g.lineWidth = 1;
+    const shift = (t * 14) % 14;
+    for (let k = -2; k <= 2; k++) {
+      const x1 = cx + k * 18 - 18, x2 = cx + k * 18 + 26;
+      line(g, [[x1, cy + 36], [x2, cy + 8]], C.grid, 1);
+    }
+    for (let r = 0; r < 3; r++) {
+      const yy = cy + 12 + ((r * 11 + shift) % 30);
+      line(g, [[cx - 56, yy], [cx + 56, yy]], C.grid, 1);
+    }
+    // Contact patch diamond
+    g.fillStyle = C.warnBg; g.strokeStyle = C.ochre; g.lineWidth = 1.1;
+    g.beginPath(); g.ellipse(cx, cy + 25, 22, 6, 0, 0, 2 * Math.PI); g.fill(); g.stroke();
+    // 3D-foreshortened wheel body
+    g.save();
+    g.translate(cx, cy - 6);
+    g.rotate(tilt);
+    g.fillStyle = C.fill; g.strokeStyle = C.ink; g.lineWidth = 1.8;
+    g.beginPath(); g.ellipse(0, 0, 20, 32, 0, 0, 2 * Math.PI); g.fill(); g.stroke();
+    g.strokeStyle = C.soft; g.lineWidth = 1.2;
+    g.beginPath(); g.ellipse(4, 0, 12, 20, 0, 0, 2 * Math.PI); g.stroke();
+    const spinA = t * 1.4;
+    for (let k = 0; k < 5; k++) {
+      const a = spinA + k * (2 * Math.PI / 5);
+      line(g, [[4, 0], [4 + Math.cos(a) * 11, Math.sin(a) * 19]], k === 0 ? C.ochre : C.dim, k === 0 ? 1.8 : 1);
+    }
+    g.restore();
+    // Road-fixed axes & velocity vector
+    V.arrow(g, cx, cy + 25, cx + 46, cy + 25, C.fail, 1.4, 5);
+    V.arrow(g, cx, cy + 25, cx - 26, cy + 37, C.emerald, 1.4, 5);
+    V.arrow(g, cx, cy + 25, cx, cy - 42, C.accent, 1.5, 5);
+    const alpha = 0.24 + 0.14 * Math.sin(t * 0.8);
+    V.arrow(g, cx, cy + 25, cx + 44 * Math.cos(alpha), cy + 25 + 24 * Math.sin(alpha), C.ochre, 1.7, 6);
+
+    // Right: HSRI Fx(Sx) curve with moving operating point
+    const gx0 = w * 0.62, gx1 = w - 14, gy0 = h * 0.80, gh = h * 0.62;
+    line(g, [[gx0, gy0], [gx1, gy0]], C.dim, 1);
+    line(g, [[gx0, gy0], [gx0, gy0 - gh]], C.dim, 1);
+    const fxC = (u) => gy0 - gh * (1.15 * (1 - Math.exp(-u * 6.5)) * (0.76 + 0.24 * Math.exp(-u * 2.2)));
+    line(g, fn((x) => fxC((x - gx0) / (gx1 - gx0)), gx0, gx1, 56), C.accent, 1.9);
+    line(g, fn((x) => gy0 - gh * 0.72 * (1 - Math.exp(-((x - gx0) / (gx1 - gx0)) * 5.2)), gx0, gx1, 56), C.soft, 1.2, [4, 3]);
+    const u = 0.08 + 0.78 * (0.5 - 0.5 * Math.cos(t * 0.8));
+    dot(g, gx0 + u * (gx1 - gx0), fxC(u), hot ? 4.6 : 3.8, C.ochre, C.warnBg);
+  }
+
+  function drawWbPerf(g, w, h, C, t, hot) {
+    const x0 = 26, y0 = h - 22, sx = w - 42, sy = h - 38;
+    line(g, [[x0, y0], [x0 + sx, y0]], C.dim, 1);
+    line(g, [[x0, y0], [x0, y0 - sy]], C.dim, 1);
+
+    // 4-gear tractive force hyperbolas
+    const gears = [
+      { u0: 0.04, u1: 0.30, amp: 0.90, col: C.cyan },
+      { u0: 0.14, u1: 0.52, amp: 0.56, col: C.ochre },
+      { u0: 0.26, u1: 0.76, amp: 0.37, col: C.emerald },
+      { u0: 0.40, u1: 0.98, amp: 0.25, col: C.vermilion },
+    ];
+    for (const gr of gears) {
+      const pts = fn((u) => {
+        const z = (u - gr.u0) / (gr.u1 - gr.u0);
+        const env = Math.sin(Math.min(1, Math.max(0, z)) * Math.PI * 0.88 + 0.12);
+        return y0 - sy * (gr.amp * (0.72 + 0.28 * env));
+      }, gr.u0, gr.u1, 32).map(([u, y]) => [x0 + u * sx, y]);
+      line(g, pts, gr.col, 1.8);
+    }
+    // Driving demand parabola (rolling + aero)
+    const dem = (u) => y0 - sy * (0.07 + 0.21 * u * u);
+    line(g, fn((u) => dem(u), 0, 1, 60).map(([u, y]) => [x0 + u * sx, y]), C.ink, 1.9);
+    line(g, fn((u) => y0 - sy * (0.28 + 0.21 * u * u), 0, 1, 50).map(([u, y]) => [x0 + u * sx, y]), C.dim, 1.1, [4, 3]);
+
+    // Animated vmax intersection & sweeping speed cursor
+    const u = 0.08 + 0.84 * (0.5 - 0.5 * Math.cos(t * 0.72));
+    const px = x0 + u * sx, py = dem(u);
+    line(g, [[px, y0], [px, y0 - sy]], C.accentSoft, 1.2);
+    dot(g, px, py, hot ? 4.6 : 3.8, C.accent, C.accentSoft);
+  }
+
+  function drawWbBrake(g, w, h, C, t, hot) {
+    const x0 = 26, y0 = h - 22, sx = w - 42, sy = h - 38;
+    const t1 = 0.18, t2 = 0.25, t3 = 0.34;
+    // Shaded reaction / response / buildup bands (Fig. 9.4)
+    g.fillStyle = C.infoBg; g.fillRect(x0, y0 - sy, sx * t1, sy);
+    g.fillStyle = C.warnBg; g.fillRect(x0 + sx * t1, y0 - sy, sx * (t2 - t1), sy);
+    g.fillStyle = C.failBg; g.fillRect(x0 + sx * t2, y0 - sy, sx * (t3 - t2), sy);
+    line(g, [[x0, y0], [x0 + sx, y0]], C.dim, 1);
+    line(g, [[x0, y0], [x0, y0 - sy]], C.dim, 1);
+
+    // Speed v(t) and deceleration a(t)
+    const vOf = (u) => {
+      if (u <= t2) return 0.88;
+      if (u <= t3) { const z = (u - t2) / (t3 - t2); return 0.88 - 0.08 * z * z; }
+      const z = Math.min(1, (u - t3) / (0.94 - t3));
+      return Math.max(0, 0.80 * (1 - z));
+    };
+    const aOf = (u) => {
+      if (u <= t2) return 0;
+      if (u <= t3) return 0.58 * (u - t2) / (t3 - t2);
+      return u <= 0.94 ? 0.58 : 0;
+    };
+    line(g, fn((u) => y0 - sy * vOf(u), 0, 1, 90).map(([u, y]) => [x0 + u * sx, y]), C.cyan, 2);
+    line(g, fn((u) => y0 - sy * aOf(u), 0, 1, 90).map(([u, y]) => [x0 + u * sx, y]), C.accent, 1.6, [4, 3]);
+    line(g, fn((u) => y0 - sy * (0.82 * (1 - Math.pow(1 - Math.min(1, u / 0.94), 1.65))), 0, 0.94, 60).map(([u, y]) => [x0 + u * sx, y]), C.emerald, 1.5);
+
+    const u = ((t * 0.16) % 1) * 0.94;
+    const px = x0 + u * sx;
+    line(g, [[px, y0], [px, y0 - sy]], C.ochre, 1.2);
+    dot(g, px, y0 - sy * vOf(u), hot ? 4.6 : 3.8, C.accent, C.accentSoft);
+  }
+
+  function drawWbRide(g, w, h, C, t, hot) {
+    // Left: quarter-car over stochastic wave
+    const roadY = h * 0.78, xc = w * 0.28;
+    const hRoad = (x) => 5 * Math.sin(x * 0.08 + t * 2.1) + 3.2 * Math.sin(x * 0.19 + t * 3.4);
+    line(g, fn((x) => roadY - hRoad(x), 8, w * 0.52, 64), C.ink, 1.6);
+    const hr = hRoad(xc), z1 = hr * 0.72, z2 = 5.5 * Math.sin(t * 1.4 - 0.6);
+    const yW = roadY - 22 - z1, yB = roadY - 68 - z2;
+    line(g, [[xc, roadY - hr], [xc, yW + 10]], C.dim, 1.2);
+    g.fillStyle = C.paper; g.strokeStyle = C.ochre; g.lineWidth = 1.8;
+    g.beginPath(); g.arc(xc, yW, 10, 0, 2 * Math.PI); g.fill(); g.stroke();
+    line(g, [[xc - 9, yW - 10], [xc - 9, yB + 11]], C.soft, 1.3, [3, 2]);
+    line(g, [[xc + 9, yW - 10], [xc + 9, yB + 11]], C.dim, 1.3);
+    g.fillStyle = C.infoBg; g.strokeStyle = C.cyan; g.lineWidth = 1.8;
+    g.fillRect(xc - 28, yB - 11, 56, 22); g.strokeRect(xc - 28, yB - 11, 56, 22);
+    g.fillStyle = C.warnBg; g.strokeStyle = C.accent; g.lineWidth = 1.4;
+    g.fillRect(xc - 13, yB - 31, 26, 12); g.strokeRect(xc - 13, yB - 31, 26, 12);
+
+    // Right: safety-vs-comfort conflict diagram (J-curves)
+    const gx0 = w * 0.58, gx1 = w - 14, gy0 = h * 0.82, gh = h * 0.66, gw = gx1 - gx0;
+    line(g, [[gx0, gy0], [gx1, gy0]], C.dim, 1);
+    line(g, [[gx0, gy0], [gx0, gy0 - gh]], C.dim, 1);
+    const jCurve = (u, shift) => [gx0 + gw * (0.14 + shift + 0.65 * Math.pow(u - 0.42, 2) + 0.25 * u), gy0 - gh * (0.15 + 0.72 * Math.pow(1 - u, 1.8) + 0.18 * shift)];
+    line(g, Array.from({ length: 40 }, (_, i) => jCurve(i / 39, 0)), C.accent, 1.9);
+    line(g, Array.from({ length: 40 }, (_, i) => jCurve(i / 39, 0.16)), C.soft, 1.3, [4, 3]);
+    const u = 0.15 + 0.70 * (0.5 - 0.5 * Math.cos(t * 0.85));
+    const [px, py] = jCurve(u, 0);
+    dot(g, px, py, hot ? 4.6 : 3.8, C.accent, C.accentSoft);
+  }
+
+  function drawWbHandling(g, w, h, C, t, hot) {
+    // Top: single-track lane-change trajectory
+    const yMid = h * 0.34;
+    const lane = (u) => yMid + 18 * Math.tanh((u - 0.5) * 5.2) * -1;
+    line(g, fn((x) => lane((x - 16) / (w - 32)), 16, w - 16, 70), C.cyan, 1.8);
+    const u = ((t * 0.16) % 1);
+    const cx = 16 + u * (w - 32), cy = lane(u);
+    const dy = lane(Math.min(1, u + 0.02)) - lane(Math.max(0, u - 0.02));
+    const dx = 0.04 * (w - 32);
+    const ang = Math.atan2(dy, dx);
+    g.save();
+    g.translate(cx, cy); g.rotate(ang);
+    g.fillStyle = C.infoBg; g.strokeStyle = C.ink; g.lineWidth = 1.5;
+    g.fillRect(-13, -5.5, 26, 11); g.strokeRect(-13, -5.5, 26, 11);
+    g.restore();
+    V.arrow(g, cx, cy, cx + 22 * Math.cos(ang + 0.18), cy + 22 * Math.sin(ang + 0.18), C.ochre, 1.6, 5);
+
+    // Bottom: steady-state yaw rate gain vs speed peaking at vch
+    const gx0 = 24, gx1 = w - 20, gy0 = h - 16, gh = h * 0.34;
+    line(g, [[gx0, gy0], [gx1, gy0]], C.dim, 1);
+    line(g, [[gx0, gy0], [gx0, gy0 - gh]], C.dim, 1);
+    const gain = (z) => gy0 - gh * (2 * z / (1 + z * z)) * 0.88;
+    line(g, fn((x) => gain(((x - gx0) / (gx1 - gx0)) * 2.2), gx0, gx1, 60), C.accent, 1.9);
+    line(g, [[gx0, gy0], [gx0 + (gx1 - gx0) * 0.52, gy0 - gh]], C.dim, 1.1, [4, 3]);
+    const vx = gx0 + (1 / 2.2) * (gx1 - gx0);
+    line(g, [[vx, gy0], [vx, gy0 - gh]], C.dim, 1, [2, 3]);
+    const z = 0.25 + 1.65 * (0.5 - 0.5 * Math.cos(t * 0.78));
+    dot(g, gx0 + (z / 2.2) * (gx1 - gx0), gain(z), hot ? 4.6 : 3.8, C.accent, C.accentSoft);
+  }
+
   function drawAll() {
-    for (const l of LABS) {
+    for (const l of ALL) {
       const card = document.getElementById('card-' + l.id);
       if (!card) continue;
       const c = V.setup(card.querySelector('canvas'));
@@ -243,7 +434,7 @@
     if (document.hidden || (viewLabs && !viewLabs.classList.contains('active')) || (reduced && reduced.matches)) return;
     const dt = lastNow ? Math.min(0.05, (now - lastNow) / 1000) : 0;
     lastNow = now;
-    for (const l of LABS) phase[l.id] += dt * (hovered === l.id ? 1.45 : 1.0);
+    for (const l of ALL) phase[l.id] += dt * (hovered === l.id ? 1.45 : 1.0);
     drawAll();
     rafId = requestAnimationFrame(tick);
   }

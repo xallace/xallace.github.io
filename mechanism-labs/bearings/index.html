@@ -6,7 +6,7 @@
   <link rel="stylesheet" href="/design/xallace-ui.css">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bearing Lab · Rolling Bearings, Kinematics, Life &amp; Hertz Contact</title>
-  <meta name="description" content="Interactive rolling-bearing engineering lab: 9 bearing half-sections and load-mix selector, epicyclic ball kinematics, L10 fatigue life, and point vs. line Hertzian contact." />
+  <meta name="description" content="Interactive rolling-bearing engineering lab: 9 interactive WebGL 3D bearings and ISO 128 half-sections, load-mix selector, epicyclic ball kinematics, L10 fatigue life, and point vs. line Hertzian contact." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%23111722%22/><circle cx=%2250%22 cy=%2250%22 r=%2234%22 fill=%22none%22 stroke=%22%2358b691%22 stroke-width=%227%22/><circle cx=%2250%22 cy=%2250%22 r=%2215%22 fill=%22none%22 stroke=%22%2358b691%22 stroke-width=%226%22/><circle cx=%2250%22 cy=%2225%22 r=%225%22 fill=%22%2358b691%22/><circle cx=%2250%22 cy=%2275%22 r=%225%22 fill=%22%2358b691%22/><circle cx=%2225%22 cy=%2250%22 r=%225%22 fill=%22%2358b691%22/><circle cx=%2275%22 cy=%2250%22 r=%225%22 fill=%22%2358b691%22/></svg>" />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -57,16 +57,41 @@
 
             <div class="plate-card">
               <div class="plate-card-head">
-                <span class="plate-fig-label" id="fig-type-title">FIG. 1 · DEEP-GROOVE BALL — HALF-SECTION</span>
-                <span class="plate-fig-note">ISO 128 schematic · hatched rings, unhatched rolling element</span>
+                <span class="plate-fig-label" id="fig-type-title">FIG. 1 · 1. DEEP-GROOVE BALL — 3D VIEW</span>
+                <div class="plate-head-controls">
+                  <div class="view-toggle" role="group" aria-label="Bearing view mode">
+                    <button class="mini-btn active" id="btn-type-3d" type="button" aria-pressed="true">3D</button>
+                    <button class="mini-btn" id="btn-type-2d" type="button" aria-pressed="false">2D Section</button>
+                  </div>
+                  <button class="mini-btn active" id="btn-type-cut" type="button" aria-pressed="true" title="Cut away a sector of the outer ring">Cutaway</button>
+                  <button class="mini-btn" id="btn-type-explode" type="button" aria-pressed="false" title="Separate inner ring, rolling elements, cage, and outer ring axially">Explode</button>
+                  <button class="mini-btn accent-btn" id="btn-type-play" type="button" aria-pressed="true">Pause</button>
+                </div>
               </div>
-              <canvas class="plate-canvas tall" id="fig-types"></canvas>
+              <div class="plate-stage-wrap">
+                <canvas class="plate-canvas tall stage-3d" id="fig-types-3d" tabindex="0" role="img" aria-label="Interactive 3D rolling bearing model. Drag to orbit, scroll to zoom, double-click to reset."></canvas>
+                <canvas class="plate-canvas tall hidden" id="fig-types"></canvas>
+                <div class="stage-orbit-bar" id="type-orbit-bar" role="group" aria-label="3D orbit camera controls">
+                  <button class="mini-btn orbit-btn" id="btn-orbit-left" type="button" title="Orbit left" aria-label="Orbit left">⟲</button>
+                  <button class="mini-btn orbit-btn" id="btn-orbit-reset" type="button" title="Reset camera view" aria-label="Reset camera view">Reset</button>
+                  <button class="mini-btn orbit-btn" id="btn-orbit-right" type="button" title="Orbit right" aria-label="Orbit right">⟳</button>
+                </div>
+              </div>
+              <div class="plate-stage-foot">
+                <span class="stage-hint" id="o-type-stage-hint">Drag to orbit · Scroll to zoom · Double-click to reset · Switch 3D / 2D Section, Cutaway, or Explode above</span>
+                <div class="stage-legend" id="type-3d-legend" aria-label="3D part colour key">
+                  <span class="leg-item"><i class="leg-dot outer" aria-hidden="true"></i><span id="leg-outer">Outer race</span></span>
+                  <span class="leg-item"><i class="leg-dot inner" aria-hidden="true"></i><span id="leg-inner">Inner race</span></span>
+                  <span class="leg-item"><i class="leg-dot elem" aria-hidden="true"></i><span id="leg-elem">Balls</span></span>
+                  <span class="leg-item"><i class="leg-dot cage" aria-hidden="true"></i><span>Cage</span></span>
+                </div>
+              </div>
             </div>
 
             <div class="plate-card">
               <div class="plate-card-head">
                 <span class="plate-fig-label">TABLE 1 · QUALITATIVE CAPABILITY COMPARISON</span>
-                <span class="plate-fig-note">Click a row to inspect its half-section</span>
+                <span class="plate-fig-note">Click a row to inspect in 3D or 2D section</span>
               </div>
               <div class="table-scroll">
                 <table class="spec-table cmp-table" id="tbl-types">
@@ -100,6 +125,12 @@
                   <input type="checkbox" id="in-misalign" />
                   Shaft misalignment expected
                 </label>
+                <div class="tilt-control hidden" id="type-tilt-wrap">
+                  <div class="slider-item">
+                    <div class="slider-head"><span>Self-aligning shaft tilt Δφ</span><strong id="o-tilt">0.0°</strong></div>
+                    <input type="range" id="in-tilt" min="-3.5" max="3.5" step="0.25" value="0" aria-label="Self-aligning shaft tilt angle in degrees" />
+                  </div>
+                </div>
               </div>
 
               <div class="control-section">
@@ -367,6 +398,7 @@ L_10h = (10⁶ / (60·n)) · L_10   [h]</div>
   </div>
 
   <script src="model.js"></script>
+  <script src="scene3d.js"></script>
   <script src="app.js"></script>
   <script src="/fonts/xallace-type.js" defer></script>
 </body>

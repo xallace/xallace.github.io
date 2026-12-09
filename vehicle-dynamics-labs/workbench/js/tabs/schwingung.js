@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   const K = root.KfzDyn, S = K.schwingung, g = K.core.G;
-  const { el, COL } = root.UI;
+  const { el, COL, PAL, CANVAS_FONT } = root.UI;
   const UI = root.UI;
 
   const values = Object.assign({}, S.DEFAULTS);
@@ -43,8 +43,8 @@
     const ch = S.characteristics(p);
     charts.freq.setOptions({ yLabel: sets.y });
     charts.freq.set(sets.s.map(([n, y], i) => ({ name: n, color: COL[i], x: fc.f, y })), [
-      { type: 'vline', x: ch.f2, color: '#64748b', label: 'ν2/2π', row: 0 },
-      { type: 'vline', x: ch.f1, color: '#64748b', label: 'ν1/2π', row: 0 },
+      { type: 'vline', x: ch.f2, color: PAL.dim, label: 'ν2/2π', row: 0 },
+      { type: 'vline', x: ch.f1, color: PAL.dim, label: 'ν1/2π', row: 0 },
     ]);
   }
 
@@ -90,11 +90,11 @@
     charts.conf.set(conf.map((c, i) => ({
       name: `ν2/2π = ${KFmt(c.f2, 1)} Hz`, color: COL[i], points: true, r: 2.5,
       x: c.pts.map((q) => q.x), y: c.pts.map((q) => q.y), labels: c.pts.map((q) => `D2 = ${KFmt(q.D2, 2)}`),
-    })), state.cur ? [{ type: 'point', x: state.cur.x, y: state.cur.y, label: 'current', fill: '#fbbf24' }] : []);
+    })), state.cur ? [{ type: 'point', x: state.cur.x, y: state.cur.y, label: 'current', fill: PAL.warn }] : []);
 
     const sim = S.simulate(p, 8, 0.002, 7);
     charts.time.set([
-      { name: 'Road h', color: '#94a3b8', x: sim.t, y: sim.h.map((v) => v * 1000), width: 1.3 },
+      { name: 'Road h', color: PAL.soft, x: sim.t, y: sim.h.map((v) => v * 1000), width: 1.3 },
       { name: 'Body z2', color: COL[0], x: sim.t, y: sim.z2.map((v) => v * 1000) },
       ...(p.m3 > 0 ? [{ name: 'Seat-occupant z3', color: COL[3], x: sim.t, y: sim.z3.map((v) => v * 1000), width: 1.5 }] : []),
       { name: 'Wheel z1', color: COL[1], x: sim.t, y: sim.z1.map((v) => v * 1000), width: 1.2 },
@@ -128,7 +128,8 @@
       const dpr = root.devicePixelRatio || 1;
       if (canvas.width !== Math.round(W * dpr)) { canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = PAL.paper;
+      ctx.fillRect(0, 0, W, H);
       if (!sim) return;
       const i = Math.min(sim.t.length - 1, Math.round(t / 0.01));
       const xNow = p.v * sim.t[i];
@@ -137,7 +138,7 @@
       const base = H - 46, xc = W * 0.36;
       const road = sim.road;
       // Road profile
-      ctx.fillStyle = '#111827'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
+      ctx.fillStyle = PAL.panel; ctx.strokeStyle = PAL.soft; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(0, H);
       for (let px = 0; px <= W; px += 3) ctx.lineTo(px, base - road(xNow + (px - xc) / pxm) * Sv);
       ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
@@ -151,37 +152,37 @@
       const yS = base - 196 - sim.z3[i] * Sv;
       const yRoad = base - sim.h[i] * Sv;
       // Tire spring c1 contact
-      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.2;
+      ctx.strokeStyle = PAL.dim; ctx.lineWidth = 1.2;
       spring(xc, yW + 6, yRoad, 6, 3);
       // Wheel
-      ctx.fillStyle = '#1f2937'; ctx.strokeStyle = COL[1]; ctx.lineWidth = 2;
+      ctx.fillStyle = PAL.card; ctx.strokeStyle = COL[1]; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(xc, yW, R - 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = COL[1]; ctx.font = '600 11px ' + getComputedStyle(document.body).fontFamily;
+      ctx.fillStyle = COL[1]; ctx.font = '600 11px ' + CANVAS_FONT;
       ctx.fillText('m1', xc - 8, yW + 4);
       // Body spring and damper
-      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5;
+      ctx.strokeStyle = PAL.soft; ctx.lineWidth = 1.5;
       spring(xc - 22, yB + 18, yW - 4, 8);
       damper(xc + 22, yB + 18, yW - 4, 7);
       // Body
-      ctx.fillStyle = 'rgba(56,189,248,0.18)'; ctx.strokeStyle = COL[0]; ctx.lineWidth = 2;
+      ctx.fillStyle = PAL.infoBg; ctx.strokeStyle = COL[0]; ctx.lineWidth = 2;
       ctx.fillRect(xc - 70, yB - 18, 140, 36); ctx.strokeRect(xc - 70, yB - 18, 140, 36);
       ctx.fillStyle = COL[0]; ctx.fillText('m2 Body', xc - 24, yB + 4);
       if (p.m3 > 0) {
-        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.3;
+        ctx.strokeStyle = PAL.soft; ctx.lineWidth = 1.3;
         spring(xc - 12, yS + 12, yB - 18, 6, 5);
         damper(xc + 14, yS + 12, yB - 18, 5);
-        ctx.fillStyle = 'rgba(244,114,182,0.2)'; ctx.strokeStyle = COL[3]; ctx.lineWidth = 2;
+        ctx.fillStyle = PAL.failBg; ctx.strokeStyle = COL[3]; ctx.lineWidth = 2;
         ctx.fillRect(xc - 30, yS - 12, 60, 24); ctx.strokeRect(xc - 30, yS - 12, 60, 24);
         ctx.beginPath(); ctx.arc(xc, yS - 26, 10, 0, Math.PI * 2); ctx.stroke();
         ctx.fillStyle = COL[3]; ctx.fillText('m3', xc - 8, yS + 4);
       }
       // Annotations
-      ctx.fillStyle = '#94a3b8'; ctx.font = '11px ' + getComputedStyle(document.body).fontFamily;
+      ctx.fillStyle = PAL.soft; ctx.font = '11px ' + CANVAS_FONT;
       ctx.textAlign = 'right';
       const ex = Sv / pxm;
       ctx.fillText(`t = ${sim.t[i].toFixed(2)} s · v = ${Math.round(p.v * 3.6)} km/h`, W - 10, 16);
       ctx.fillText(`Heights ${ex >= 1.5 ? Math.round(ex) + '× exaggerated' : 'to scale'}`, W - 10, 32);
-      ctx.fillText(`dyn. wheel load ${Math.round(sim.Fdyn[i])} N`, W - 10, 48);
+      ctx.fillText(`dyn. wheel load ${Math.round(sim.Fdyn[i]).toString().replace(/^-/, '−')} N`, W - 10, 48);
       ctx.textAlign = 'left';
       // Update chart cursor every few frames
       if (++frame % 3 === 0 || !running) cursor(sim.t[i]);
@@ -189,7 +190,7 @@
 
     function cursor(t) {
       const ann = charts.time.annotations.filter((a) => a.tag !== 'cursor');
-      ann.push({ type: 'vline', x: t, color: '#fbbf24', dash: [], tag: 'cursor', fit: false });
+      ann.push({ type: 'vline', x: t, color: PAL.warn, dash: [], tag: 'cursor', fit: false });
       charts.time.annotations = ann;
       charts.time.draw();
     }
@@ -244,7 +245,7 @@
       'Fig. 12.7 and Fig. 13.2 differ noticeably below 2 Hz. Only Fig. 12.7d exists for the hand.'));
 
     const ca = UI.card(L.cards, 'Quarter-Car on Stochastic Road', 'Time-domain simulation (Runge-Kutta, 2 ms) over a road profile synthesized from the PSD. ' +
-      'Below: vertical displacements in mm; the yellow cursor tracks the animation.', 'wide');
+      'Below: vertical displacements in mm; the ochre cursor tracks the animation.', 'wide');
     const tools = el('span', 'card-tools');
     ca.previousSibling.appendChild(tools);
     UI.seg(tools, [[1, 'Real time'], [0.25, 'Slow mo ¼']], 1, (s) => anim.setSpeed(s));

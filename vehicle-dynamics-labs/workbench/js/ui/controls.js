@@ -1,7 +1,13 @@
-/* UI controls: parameter panel (sliders + numeric inputs), presets, KPI tiles, formulas (KaTeX). */
+/* UI controls: parameter panel (sliders + numeric inputs), presets, KPI tiles, formulas (KaTeX).
+   All series and UI colours are read from Design Freeze v1.0 CSS custom properties. */
 (function (root) {
   'use strict';
   const fmt = root.KFmt;
+
+  function tok(name, fallback = '') {
+    const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return v || fallback;
+  }
 
   function el(tag, cls, html) {
     const e = document.createElement(tag);
@@ -44,6 +50,7 @@
       row.appendChild(lab);
       if (d.type === 'select') {
         const sel = el('select', 'pselect');
+        sel.setAttribute('aria-label', d.label);
         for (const [v, t] of d.options) {
           const o = el('option', '', t); o.value = v; sel.appendChild(o);
         }
@@ -56,7 +63,9 @@
         rows[d.key] = { set: (v) => { sel.value = String(v); } };
       } else {
         const num = el('input', 'pnum'); num.type = 'number'; num.step = d.step; num.min = d.min; num.max = d.max;
+        num.setAttribute('aria-label', d.label);
         const rng = el('input', 'prange'); rng.type = 'range';
+        rng.setAttribute('aria-label', d.label);
         // logarithmic sliders for quantities spanning multiple decades
         const toR = d.log ? (v) => Math.log10(v) : (v) => v;
         const fromR = d.log ? (r) => Math.pow(10, r) : (r) => r;
@@ -148,7 +157,7 @@
 
   // Card with title, chart container, and caption
   function card(parent, title, caption, cls = '') {
-    const c = el('section', 'card ' + cls);
+    const c = el('section', 'card' + (cls ? ' ' + cls : ''));
     if (title) c.appendChild(el('h3', 'card-title', title));
     const body = el('div', 'card-body');
     c.appendChild(body);
@@ -180,7 +189,7 @@
     return wrap;
   }
 
-  /* Standard tab layout: header, left parameter sidebar, right KPIs, cards, formulas */
+  /* Standard tab layout: header, main stage left (KPIs, cards, formulas), parameter sidebar right */
   function tabLayout(section, { title, intro, src }) {
     section.innerHTML = '';
     const head = el('div', 'tab-head');
@@ -189,9 +198,10 @@
     if (src) head.appendChild(el('p', 'src', src));
     section.appendChild(head);
     const grid = el('div', 'tab-grid');
-    const aside = el('aside', 'params');
     const main = el('div', 'main');
-    grid.appendChild(aside); grid.appendChild(main);
+    const aside = el('aside', 'params');
+    grid.appendChild(main);
+    grid.appendChild(aside);
     section.appendChild(grid);
     const kpiEl = el('div', 'kpis'); main.appendChild(kpiEl);
     const cards = el('div', 'cards'); main.appendChild(cards);
@@ -202,8 +212,39 @@
     return { aside, main, kpis: kpiEl, cards, formulas: fbody };
   }
 
-  // Series colors, matching --c1 … --c7 order
-  const COL = ['#38bdf8', '#f59e0b', '#34d399', '#f472b6', '#a78bfa', '#f87171', '#e2e8f0'];
+  // Series colors resolved from frozen xallace-ui.css tokens
+  const COL = [
+    tok('--ac-cyan', '#56a8e4'),
+    tok('--ac-ochre', '#ed864b'),
+    tok('--ac-emerald', '#58b691'),
+    tok('--ac-vermilion', '#ff7d61'),
+    tok('--ac-slate', '#7aa3c8'),
+    tok('--st-fail', '#ff695d'),
+    tok('--draw-ink', '#e9edf5'),
+  ];
 
-  root.UI = { el, scheduler, debounce, seg, tabLayout, COL, paramPanel, presets, kpis, tex, formulas, card };
+  const PAL = {
+    ink: tok('--draw-ink', '#e9edf5'),
+    soft: tok('--draw-ink-soft', '#a8b3c5'),
+    dim: tok('--draw-dim', '#7f8b9f'),
+    paper: tok('--draw-paper', '#0a101a'),
+    panel: tok('--bg-panel', '#0f151f'),
+    card: tok('--bg-card-solid', '#111722'),
+    grid: tok('--draw-grid', 'rgba(233, 237, 245, 0.065)'),
+    fill: tok('--draw-part-fill', 'rgba(233, 237, 245, 0.065)'),
+    accent: tok('--accent', '#7aa3c8'),
+    accentSoft: tok('--accent-soft', 'rgba(122, 163, 200, 0.12)'),
+    ok: tok('--st-ok', '#58b691'),
+    warn: tok('--st-warn', '#ed864b'),
+    fail: tok('--st-fail', '#ff695d'),
+    info: tok('--st-info', '#56a8e4'),
+    okBg: tok('--ok-bg', 'rgba(88, 182, 145, 0.09)'),
+    warnBg: tok('--warn-bg', 'rgba(237, 134, 75, 0.10)'),
+    failBg: tok('--fail-bg', 'rgba(255, 105, 93, 0.10)'),
+    infoBg: tok('--info-bg', 'rgba(86, 168, 228, 0.09)'),
+  };
+
+  const CANVAS_FONT = '"Iosevka Charon Mono", ui-monospace, monospace';
+
+  root.UI = { el, tok, scheduler, debounce, seg, tabLayout, COL, PAL, CANVAS_FONT, paramPanel, presets, kpis, tex, formulas, card };
 })(window);

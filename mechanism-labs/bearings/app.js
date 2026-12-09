@@ -4,6 +4,7 @@
   'use strict';
 
   const M = window.BearingModel;
+  const B3D = window.Bearing3D || null;
   const $ = id => document.getElementById(id);
   const MONO = '"Iosevka Charon Mono", ui-monospace, monospace';
   const SUB = '"Iosevka Charon", ui-monospace, monospace';
@@ -195,11 +196,25 @@
      ========================================================================== */
   let activeView = 'types';
 
+  const HOME_3D = B3D ? B3D.HOME_POSE : { yaw: -0.68, pitch: 0.28, zoom: 1.0 };
+
   const typeState = {
     selectedId: 'deep-groove',
     axialPct: 20,
-    misalign: false
+    misalign: false,
+    viewMode: '3d',
+    cutaway: true,
+    explode: false,
+    separate: 0,
+    playing: !REDUCED_MOTION,
+    travel: 0,
+    tiltDeg: 0,
+    yaw: HOME_3D.yaw,
+    pitch: HOME_3D.pitch,
+    zoom: HOME_3D.zoom
   };
+
+  let renderer3d = null;
 
   const KIN_PRESETS = [
     { n: 1200, d: 10, Dpw: 50, Z: 9, alphaDeg: 0, outerTurns: false },
@@ -240,8 +255,112 @@
   });
 
   /* ==========================================================================
-     TAB 1 · BEARING TYPES (9 ISO 128 HALF-SECTIONS + LOAD-MIX SELECTOR)
+     TAB 1 · BEARING TYPES (INTERACTIVE WEBGL 3D + 9 ISO 128 HALF-SECTIONS)
      ========================================================================== */
+  function init3DStage() {
+    const cv3d = $('fig-types-3d');
+    if (!cv3d || !B3D) {
+      renderer3d = null;
+      typeState.viewMode = '2d';
+      typeState.playing = false;
+      return;
+    }
+    try {
+      renderer3d = B3D.createRenderer(cv3d);
+    } catch (_err) {
+      renderer3d = null;
+      typeState.viewMode = '2d';
+      typeState.playing = false;
+    }
+  }
+
+  function renderTypes3D() {
+    if (!renderer3d || typeState.viewMode !== '3d' || activeView !== 'types') return;
+    if (renderer3d.isLost()) return;
+    renderer3d.render({
+      id: typeState.selectedId,
+      cut: typeState.cutaway,
+      separate: typeState.separate,
+      tiltDeg: typeState.tiltDeg,
+      travel: typeState.travel,
+      yaw: typeState.yaw,
+      pitch: typeState.pitch,
+      zoom: typeState.zoom
+    });
+  }
+
+  function syncTypeStageControls(selected) {
+    const in3d = typeState.viewMode === '3d' && !!renderer3d;
+    const cv3d = $('fig-types-3d');
+    const cv2d = $('fig-types');
+    cv3d.classList.toggle('hidden', !in3d);
+    cv2d.classList.toggle('hidden', in3d);
+    $('type-orbit-bar').classList.toggle('hidden', !in3d);
+    $('type-3d-legend').classList.toggle('hidden', !in3d);
+
+    const btn3d = $('btn-type-3d');
+    const btn2d = $('btn-type-2d');
+    btn3d.disabled = !renderer3d;
+    btn3d.classList.toggle('active', in3d);
+    btn3d.setAttribute('aria-pressed', String(in3d));
+    btn2d.classList.toggle('active', !in3d);
+    btn2d.setAttribute('aria-pressed', String(!in3d));
+
+    const btnCut = $('btn-type-cut');
+    const btnExp = $('btn-type-explode');
+    const btnPlay = $('btn-type-play');
+    btnCut.classList.toggle('hidden', !in3d);
+    btnExp.classList.toggle('hidden', !in3d);
+    btnPlay.classList.toggle('hidden', !in3d);
+
+    btnCut.classList.toggle('active', typeState.cutaway);
+    btnCut.setAttribute('aria-pressed', String(typeState.cutaway));
+    btnExp.classList.toggle('active', typeState.explode);
+    btnExp.setAttribute('aria-pressed', String(typeState.explode));
+    btnPlay.textContent = typeState.playing ? 'Pause' : 'Play';
+    btnPlay.setAttribute('aria-pressed', String(typeState.playing));
+
+    const modeSuffix = in3d ? '3D VIEW' : 'HALF-SECTION';
+    $('fig-type-title').textContent = `FIG. 1 · ${selected.no}. ${selected.name.toUpperCase()} — ${modeSuffix}`;
+
+    if (in3d) {
+      $('o-type-stage-hint').textContent = 'Drag to orbit · Scroll to zoom · Double-click to reset · Switch 3D / 2D Section, Cutaway, or Explode above';
+      const isThrust = B3D && B3D.isThrust(selected.id);
+      const isBall = B3D && B3D.isBall(selected.id);
+      $('leg-outer').textContent = isThrust ? 'Housing washer' : 'Outer race';
+      $('leg-inner').textContent = isThrust ? 'Shaft washer' : 'Inner race';
+      $('leg-elem').textContent = isBall ? 'Balls' : 'Rollers';
+      cv3d.setAttribute('aria-label', `Interactive 3D ${selected.name} bearing. Drag to orbit, scroll to zoom, double-click to reset.`);
+    } else if (!renderer3d) {
+      $('o-type-stage-hint').textContent = 'ISO 128 half-section · hatched rings, unhatched rolling element · WebGL unavailable';
+    } else {
+      $('o-type-stage-hint').textContent = 'ISO 128 half-section · hatched rings, unhatched rolling element · switch to 3D above';
+    }
+
+    // Self-aligning tilt slider (shown only for self-aligning bearings)
+    const canTilt = B3D && B3D.isSelfAligning(selected.id);
+    const tiltWrap = $('type-tilt-wrap');
+    tiltWrap.classList.toggle('hidden', !canTilt);
+    if (canTilt) {
+      $('in-tilt').value = String(typeState.tiltDeg);
+      $('o-tilt').textContent = fmt(typeState.tiltDeg, 2) + '°';
+    }
+  }
+
+  function selectBearingType(id) {
+    if (typeState.selectedId !== id) {
+      typeState.selectedId = id;
+      const canTilt = B3D && B3D.isSelfAligning(id);
+      if (canTilt && typeState.misalign && Math.abs(typeState.tiltDeg) < 0.1) {
+        typeState.tiltDeg = 3.0;
+      } else if (!canTilt) {
+        typeState.tiltDeg = 0;
+      }
+    }
+    updateTypesUI();
+    ensureAnimLoop();
+  }
+
   function updateTypesUI() {
     const evals = M.evaluateTypes(typeState.axialPct / 100, typeState.misalign);
     const selected = evals.find(b => b.id === typeState.selectedId) || evals[0];
@@ -261,7 +380,6 @@
     setVerdictCell('v-type-misalign', misClass, selected.misalignment.toUpperCase(),
       `Radial: ${selected.radial} · Axial: ${selected.axial}`);
 
-    $('fig-type-title').textContent = `FIG. 1 · ${selected.no}. ${selected.name.toUpperCase()} — HALF-SECTION`;
     $('o-type-summary').textContent = selected.summary;
 
     // Advice stack
@@ -292,10 +410,7 @@
       </button>`;
     }).join('');
     grid.querySelectorAll('.type-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        typeState.selectedId = btn.dataset.tid;
-        updateTypesUI();
-      });
+      btn.addEventListener('click', () => selectBearingType(btn.dataset.tid));
     });
 
     // Comparison table
@@ -313,13 +428,15 @@
       </tr>`;
     }).join('');
     tbody.querySelectorAll('tr').forEach(tr => {
-      tr.addEventListener('click', () => {
-        typeState.selectedId = tr.dataset.tid;
-        updateTypesUI();
-      });
+      tr.addEventListener('click', () => selectBearingType(tr.dataset.tid));
     });
 
-    drawBearingSection(selected);
+    syncTypeStageControls(selected);
+    if (typeState.viewMode === '3d' && renderer3d) {
+      renderTypes3D();
+    } else {
+      drawBearingSection(selected);
+    }
   }
 
   /* ---------- Parametric ISO 128 half-section renderer (all 9 types) ---------- */
@@ -1058,8 +1175,146 @@
   });
   $('in-misalign').addEventListener('change', e => {
     typeState.misalign = e.target.checked;
+    const canTilt = B3D && B3D.isSelfAligning(typeState.selectedId);
+    if (canTilt) {
+      typeState.tiltDeg = typeState.misalign ? 3.0 : 0;
+    }
     updateTypesUI();
   });
+  $('in-tilt').addEventListener('input', e => {
+    typeState.tiltDeg = Number(e.target.value);
+    $('o-tilt').textContent = fmt(typeState.tiltDeg, 2) + '°';
+    renderTypes3D();
+  });
+
+  // Tab 1 3D / 2D view & stage controls
+  $('btn-type-3d').addEventListener('click', () => {
+    if (!renderer3d) return;
+    typeState.viewMode = '3d';
+    updateTypesUI();
+    ensureAnimLoop();
+  });
+  $('btn-type-2d').addEventListener('click', () => {
+    typeState.viewMode = '2d';
+    updateTypesUI();
+    ensureAnimLoop();
+  });
+  $('btn-type-cut').addEventListener('click', () => {
+    typeState.cutaway = !typeState.cutaway;
+    const btn = $('btn-type-cut');
+    btn.classList.toggle('active', typeState.cutaway);
+    btn.setAttribute('aria-pressed', String(typeState.cutaway));
+    renderTypes3D();
+  });
+  $('btn-type-explode').addEventListener('click', () => {
+    typeState.explode = !typeState.explode;
+    const btn = $('btn-type-explode');
+    btn.classList.toggle('active', typeState.explode);
+    btn.setAttribute('aria-pressed', String(typeState.explode));
+    if (REDUCED_MOTION) {
+      typeState.separate = typeState.explode ? 1 : 0;
+      renderTypes3D();
+    } else {
+      ensureAnimLoop();
+    }
+  });
+  $('btn-type-play').addEventListener('click', () => {
+    typeState.playing = !typeState.playing;
+    const btn = $('btn-type-play');
+    btn.textContent = typeState.playing ? 'Pause' : 'Play';
+    btn.setAttribute('aria-pressed', String(typeState.playing));
+    ensureAnimLoop();
+  });
+  $('btn-orbit-left').addEventListener('click', () => {
+    typeState.yaw -= 0.28;
+    renderTypes3D();
+  });
+  $('btn-orbit-right').addEventListener('click', () => {
+    typeState.yaw += 0.28;
+    renderTypes3D();
+  });
+  $('btn-orbit-reset').addEventListener('click', () => {
+    typeState.yaw = HOME_3D.yaw;
+    typeState.pitch = HOME_3D.pitch;
+    typeState.zoom = HOME_3D.zoom;
+    renderTypes3D();
+  });
+
+  // Direct canvas orbit drag, scroll zoom, double-click reset & keyboard orbit
+  (function bind3DInteraction() {
+    const cv3d = $('fig-types-3d');
+    if (!cv3d) return;
+    let drag = null;
+    cv3d.addEventListener('pointerdown', e => {
+      if (drag || e.button !== 0) return;
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      cv3d.setPointerCapture(e.pointerId);
+      cv3d.classList.add('dragging');
+    });
+    cv3d.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      typeState.yaw += (e.clientX - drag.x) * 0.0085;
+      typeState.pitch = Math.max(-1.42, Math.min(1.42, typeState.pitch + (e.clientY - drag.y) * 0.0085));
+      drag.x = e.clientX;
+      drag.y = e.clientY;
+      renderTypes3D();
+    });
+    const endDrag = () => {
+      drag = null;
+      cv3d.classList.remove('dragging');
+    };
+    cv3d.addEventListener('pointerup', endDrag);
+    cv3d.addEventListener('pointercancel', endDrag);
+    cv3d.addEventListener('lostpointercapture', endDrag);
+
+    cv3d.addEventListener('wheel', e => {
+      if (typeState.viewMode !== '3d' || !renderer3d) return;
+      e.preventDefault();
+      const factor = Math.exp(-e.deltaY * 0.0011);
+      typeState.zoom = Math.max(0.6, Math.min(1.9, typeState.zoom * factor));
+      renderTypes3D();
+    }, { passive: false });
+
+    cv3d.addEventListener('dblclick', () => {
+      typeState.yaw = HOME_3D.yaw;
+      typeState.pitch = HOME_3D.pitch;
+      typeState.zoom = HOME_3D.zoom;
+      renderTypes3D();
+    });
+
+    cv3d.addEventListener('keydown', e => {
+      if (typeState.viewMode !== '3d' || !renderer3d) return;
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', '+', '-', '='].includes(e.key)) return;
+      e.preventDefault();
+      if (e.key === 'ArrowLeft') typeState.yaw -= 0.14;
+      else if (e.key === 'ArrowRight') typeState.yaw += 0.14;
+      else if (e.key === 'ArrowUp') typeState.pitch = Math.max(-1.42, typeState.pitch - 0.14);
+      else if (e.key === 'ArrowDown') typeState.pitch = Math.min(1.42, typeState.pitch + 0.14);
+      else if (e.key === '+' || e.key === '=') typeState.zoom = Math.min(1.9, typeState.zoom * 1.1);
+      else if (e.key === '-') typeState.zoom = Math.max(0.6, typeState.zoom / 1.1);
+      else if (e.key === 'Home') {
+        typeState.yaw = HOME_3D.yaw;
+        typeState.pitch = HOME_3D.pitch;
+        typeState.zoom = HOME_3D.zoom;
+      }
+      renderTypes3D();
+    });
+
+    cv3d.addEventListener('webglcontextlost', e => {
+      e.preventDefault();
+      renderer3d = null;
+      typeState.viewMode = '2d';
+      typeState.playing = false;
+      updateTypesUI();
+      ensureAnimLoop();
+    });
+    cv3d.addEventListener('webglcontextrestored', () => {
+      init3DStage();
+      if (renderer3d) typeState.viewMode = '3d';
+      updateTypesUI();
+      ensureAnimLoop();
+    });
+  })();
 
   /* ==========================================================================
      TAB 2 · KINEMATICS (ANIMATED EPICYCLIC FRONT VIEW + FREQUENCY SPECTRUM)
@@ -1353,35 +1608,59 @@
     });
   }
 
-  // Animation loop for Tab 2
+  // Unified animation loop (Tab 1 3D epicyclic + explode easing; Tab 2 2D epicyclic)
   let animRaf = 0;
   let lastTs = 0;
+  function needs3DLoop() {
+    if (activeView !== 'types' || typeState.viewMode !== '3d' || !renderer3d || document.hidden) return false;
+    const targetSep = typeState.explode ? 1 : 0;
+    return typeState.playing || Math.abs(typeState.separate - targetSep) > 0.002;
+  }
+
   function stepAnim(ts) {
     animRaf = 0;
-    if (!kinState.playing || activeView !== 'kinematics' || document.hidden) return;
+    if (document.hidden) return;
     if (!lastTs) lastTs = ts;
     const dt = Math.min(0.05, (ts - lastTs) / 1000);
     lastTs = ts;
 
-    const k = M.kinematics(getKinParams());
-    // Visual time scaling: strictly monotonic with speed while avoiding stroboscopic aliasing
-    const visualFactor = 0.024 * Math.pow(Math.max(60, kinState.n) / 1200, -0.35);
-    const ratioDisp = Math.round(1 / visualFactor);
-    $('o-kin-anim-note').textContent = `1:${ratioDisp} slow-motion · exact no-slip ratios`;
+    if (activeView === 'types' && typeState.viewMode === '3d' && renderer3d) {
+      if (typeState.playing) {
+        typeState.travel = (typeState.travel + dt * 1.35) % (Math.PI * 200);
+      }
+      const targetSep = typeState.explode ? 1 : 0;
+      const diff = targetSep - typeState.separate;
+      if (Math.abs(diff) > 0.002) {
+        typeState.separate += diff * Math.min(1, dt * 12);
+        if (Math.abs(targetSep - typeState.separate) <= 0.002) typeState.separate = targetSep;
+      }
+      renderTypes3D();
+      if (needs3DLoop()) animRaf = requestAnimationFrame(stepAnim);
+      return;
+    }
 
-    kinState.thetaI = (kinState.thetaI + k.omegaI * dt * visualFactor) % (Math.PI * 200);
-    kinState.thetaO = (kinState.thetaO + k.omegaO * dt * visualFactor) % (Math.PI * 200);
-    kinState.thetaC = (kinState.thetaC + k.omegaC * dt * visualFactor) % (Math.PI * 200);
-    kinState.thetaBWorld = (kinState.thetaBWorld + k.omegaBWorld * dt * visualFactor) % (Math.PI * 200);
+    if (activeView === 'kinematics' && kinState.playing) {
+      const k = M.kinematics(getKinParams());
+      // Visual time scaling: strictly monotonic with speed while avoiding stroboscopic aliasing
+      const visualFactor = 0.024 * Math.pow(Math.max(60, kinState.n) / 1200, -0.35);
+      const ratioDisp = Math.round(1 / visualFactor);
+      $('o-kin-anim-note').textContent = `1:${ratioDisp} slow-motion · exact no-slip ratios`;
 
-    drawKinematicsCanvas(k);
-    animRaf = requestAnimationFrame(stepAnim);
+      kinState.thetaI = (kinState.thetaI + k.omegaI * dt * visualFactor) % (Math.PI * 200);
+      kinState.thetaO = (kinState.thetaO + k.omegaO * dt * visualFactor) % (Math.PI * 200);
+      kinState.thetaC = (kinState.thetaC + k.omegaC * dt * visualFactor) % (Math.PI * 200);
+      kinState.thetaBWorld = (kinState.thetaBWorld + k.omegaBWorld * dt * visualFactor) % (Math.PI * 200);
+
+      drawKinematicsCanvas(k);
+      animRaf = requestAnimationFrame(stepAnim);
+    }
   }
 
   function ensureAnimLoop() {
     lastTs = 0;
     if (animRaf) { cancelAnimationFrame(animRaf); animRaf = 0; }
-    if (kinState.playing && activeView === 'kinematics' && !document.hidden) {
+    if (document.hidden) return;
+    if (needs3DLoop() || (kinState.playing && activeView === 'kinematics')) {
       animRaf = requestAnimationFrame(stepAnim);
     }
   }
@@ -1944,9 +2223,13 @@
     else if (activeView === 'contact') updateContactUI();
   }
 
-  window.addEventListener('resize', redrawActive);
+  window.addEventListener('resize', () => {
+    if (renderer3d) renderer3d.refreshPalette();
+    redrawActive();
+  });
 
   // Initial sync & render
+  init3DStage();
   syncKinControls();
   syncLifeControls();
   syncCtControls();

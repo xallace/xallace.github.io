@@ -22,16 +22,55 @@ body { overflow-x: clip; }
 }
 
 /* Canvas heights per engineering plate */
-.plate-canvas.circuit-canvas { height: 400px; cursor: pointer; }
-.plate-canvas.balance-canvas { height: 390px; }
+.plate-canvas.circuit-canvas { height: 420px; cursor: pointer; }
+.plate-canvas.balance-canvas { height: 410px; }
 .plate-canvas.sim-canvas { height: 420px; }
-.plate-canvas.nozzle-canvas { height: 470px; }
+.plate-canvas.nozzle-canvas { height: 500px; }
+
+.plate-canvas.is-3d { cursor: grab; touch-action: none; }
+.plate-canvas.is-3d.dragging { cursor: grabbing; }
+
+/* Segmented mini-button groups & compact orbit bar */
+.btn-seg {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  overflow: hidden;
+  background: var(--bg-panel);
+}
+.btn-seg .mini-btn {
+  border: none;
+  border-radius: 0;
+  border-right: 1px solid var(--border-soft);
+  padding: 4px 8px;
+}
+.btn-seg .mini-btn:last-child { border-right: none; }
+.mini-btn.icon-btn { padding: 4px 7px; font-family: var(--font-mono); }
+.mini-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+.orbit-group.hidden-orbit { display: none; }
+
+/* Compact keybinding & interaction hint strip below 3D stages */
+.stage-hint-bar {
+  padding: 5px 14px;
+  border-top: 1px solid var(--border-soft);
+  background: var(--bg-panel);
+  font-family: var(--font-small);
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+  line-height: 1.35;
+}
 
 @media (max-width: 640px) {
-  .plate-canvas.circuit-canvas { height: 300px; }
-  .plate-canvas.balance-canvas { height: 310px; }
+  .plate-canvas.circuit-canvas { height: 320px; }
+  .plate-canvas.balance-canvas { height: 320px; }
   .plate-canvas.sim-canvas { height: 320px; }
-  .plate-canvas.nozzle-canvas { height: 370px; }
+  .plate-canvas.nozzle-canvas { height: 400px; }
+  .plate-card-head { padding: 8px 10px; gap: 6px; }
+  .plate-head-controls { gap: 5px; }
+  .btn-seg .mini-btn, .mini-btn { padding: 4px 7px; font-size: 0.71rem; }
+  .stage-hint-bar { padding: 5px 10px; }
 }
 
 /* Circuit interactive part key */

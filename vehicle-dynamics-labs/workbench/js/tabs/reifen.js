@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   const K = root.KfzDyn, R = K.reifen, DEG = K.core.DEG;
-  const { el, COL } = root.UI;
+  const { el, COL, PAL } = root.UI;
   const UI = root.UI;
 
   const values = Object.assign({}, R.DEFAULTS, { Sx: -0.08, alpha: 4 * DEG, gamma: 0, delta: 15 * DEG });
@@ -52,14 +52,14 @@
     const sA = Math.abs(values.Sx) * 100, aA = Math.abs(values.alpha) / DEG;
 
     charts.fx.set(vsS.map((c, i) => ({ name: `α = ${c.alphaDeg}°`, color: COL[i], x: c.S.map((s) => s * 100), y: c.Fx.map((f) => f / 1000) }))
-      .concat([{ name: 'Measured α = 0 (Fig. 2.44b)', color: '#e2e8f0', line: false, points: true, hollow: true, r: 3.5,
+      .concat([{ name: 'Measured α = 0 (Fig. 2.44b)', color: PAL.ink, line: false, points: true, hollow: true, r: 3.5,
         x: K.data.reifenMessung.FxVsSlip.map((q) => q[0] * 100), y: K.data.reifenMessung.FxVsSlip.map((q) => q[1] / 1000) }]),
-    [{ type: 'point', x: sA, y: Math.abs(op.Fx) / 1000, label: 'Operating point', fill: '#fbbf24' }]);
+    [{ type: 'point', x: sA, y: Math.abs(op.Fx) / 1000, label: 'Operating point', fill: PAL.warn }]);
 
     charts.fy.set(vsA.map((c, i) => ({ name: `Sx = ${Math.round(c.Sx * 100)} %`, color: COL[i], x: c.A, y: c.Fy.map((f) => f / 1000) }))
-      .concat([{ name: 'Measured Sx = 0 (Fig. 2.44a)', color: '#e2e8f0', line: false, points: true, hollow: true, r: 3.5,
+      .concat([{ name: 'Measured Sx = 0 (Fig. 2.44a)', color: PAL.ink, line: false, points: true, hollow: true, r: 3.5,
         x: K.data.reifenMessung.FyVsAlpha.map((q) => q[0]), y: K.data.reifenMessung.FyVsAlpha.map((q) => q[1] / 1000) }]),
-    [{ type: 'point', x: aA, y: Math.abs(op.Fy) / 1000, label: 'Operating point', fill: '#fbbf24' }]);
+    [{ type: 'point', x: aA, y: Math.abs(op.Fy) / 1000, label: 'Operating point', fill: PAL.warn }]);
 
     // Friction diagram: curves of constant slip angle, Sx swept from braking to driving
     const S = K.core.linspace(-0.99, 0.99, 199);
@@ -69,16 +69,16 @@
     });
     const rMax = op.mu0 * p.Fz / 1000;
     const circ = K.core.linspace(0, Math.PI, 90);
-    kamm.push({ name: 'μ0·Fz', color: '#94a3b8', dash: [5, 4], width: 1.3, noHover: true,
+    kamm.push({ name: 'μ0·Fz', color: PAL.soft, dash: [5, 4], width: 1.3, noHover: true,
       x: circ.map((t) => rMax * Math.cos(t)), y: circ.map((t) => rMax * Math.sin(t)) });
     charts.kamm.setOptions({ xMin: -1.15 * rMax, xMax: 1.15 * rMax, yMin: Math.min(-0.1 * rMax, op.Fy / 1000 - 0.1 * rMax), yMax: 1.15 * rMax });
-    charts.kamm.set(kamm, [{ type: 'point', x: op.Fx / 1000, y: op.Fy / 1000, label: 'Operating point', fill: '#fbbf24' }]);
+    charts.kamm.set(kamm, [{ type: 'point', x: op.Fx / 1000, y: op.Fy / 1000, label: 'Operating point', fill: PAL.warn }]);
 
     // Mz depends on the sign of Fx (term −Fx·nx), so plot braking or driving curves matching the operating point
     const sgn = values.Sx < 0 ? -1 : 1;
     const vsAmz = R.curvesVsAlpha(p, slips.slice(0, 4).map((s) => s * sgn), 160, 15);
     charts.mz.set(vsAmz.map((c, i) => ({ name: `Sx = ${Math.round(c.Sx * 100)} %`, color: COL[i], x: c.A, y: c.Mz })),
-      [{ type: 'point', x: aA, y: op.Mz * Math.sign(values.alpha || 1), label: 'Operating point', fill: '#fbbf24' }]);
+      [{ type: 'point', x: aA, y: op.Mz * Math.sign(values.alpha || 1), label: 'Operating point', fill: PAL.warn }]);
 
     const used = Math.hypot(op.Fx, op.Fy) / op.Fz;
     UI.kpis(kpiEl, [
@@ -116,7 +116,7 @@
 
     const vp = UI.card(L.cards, 'Wheel and Road (per Fig. 2.1)', 'The wheel remains stationary while the road moves beneath it in slow motion at −v. ' +
       'During braking the wheel spins slower than pure rolling; under a slip angle the grid runs obliquely relative to the wheel. ' +
-      'Yellow: resultant horizontal force. Violet: aligning torque Mz about k*.', 'wide');
+      'Ochre: resultant horizontal force. Slate: aligning torque Mz about k*.', 'wide');
     const tools = el('span', 'card-tools');
     vp.previousSibling.appendChild(tools);
     UI.seg(tools, [['rad', 'Forces on wheel (2.1b)'], ['fahrbahn', 'on road (2.1c)']], 'rad', (m) => view.setMode(m));

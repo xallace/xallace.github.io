@@ -1,6 +1,11 @@
 /* Vehicle Dynamics Labs · shared app rules. Tokens and components come from /design/xallace-ui.css;
    only layout helpers live here (no new colours or fonts). */
 body { overflow-x: clip; }
+.brand-text .sub-tag { display: inline-block; white-space: nowrap; }
+@media (max-width: 640px) {
+  .header-left { flex-wrap: wrap; }
+  .brand-text .sub-tag { margin-left: 0; }
+}
 
 @media (min-width: 1061px) {
   .split-layout > .control-col {
@@ -51,7 +56,7 @@ body { overflow-x: clip; }
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.lab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--gap); }
+.lab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--gap); }
 .lab-card {
   display: flex; flex-direction: column; gap: 8px;
   border: 1px solid var(--border); border-top: 2px solid var(--accent-line);
@@ -77,3 +82,10 @@ body { overflow-x: clip; }
 .lab-card .lab-meta { display: flex; gap: 6px; flex-wrap: wrap; margin: 2px 16px 0; }
 .lab-card .lab-try { font-size: 0.8rem; color: var(--text-dim); }
 .hub-intro { max-width: 920px; margin: 0 0 18px; }
+.hub-section-head {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border-soft);
+}
+.hub-section-head .plate-heading { margin-bottom: 0; }
+.hub-section-head .pill-btn { margin-left: auto; }
+.hub-section-gap { margin-top: 26px; }

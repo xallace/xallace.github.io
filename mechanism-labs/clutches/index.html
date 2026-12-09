@@ -69,13 +69,32 @@
 
             <div class="plate-card">
               <div class="plate-card-head">
-                <span class="plate-fig-label" id="t-fig-label">FIG. 1 · CLAW (DOG) CLUTCH — SECTION SCHEMATIC</span>
+                <span class="plate-fig-label" id="t-fig-label">FIG. 1.1 · CLAW (DOG) CLUTCH — 3D VIEW</span>
                 <div class="plate-head-controls">
+                  <div class="seg-group" role="group" aria-label="Viewport mode">
+                    <button class="mini-btn active" id="btn-mode-3d" type="button" aria-pressed="true">3D</button>
+                    <button class="mini-btn" id="btn-mode-2d" type="button" aria-pressed="false">2D Section</button>
+                  </div>
+                  <button class="mini-btn active" id="btn-cutaway" type="button" aria-pressed="true">Cutaway</button>
+                  <button class="mini-btn" id="btn-explode" type="button" aria-pressed="false">Explode</button>
                   <button class="mini-btn active" id="btn-play" type="button" aria-pressed="true">Pause</button>
-                  <span class="plate-fig-note">driving left · driven right · torque path in ochre</span>
                 </div>
               </div>
-              <canvas class="plate-canvas mid" id="fig-types"></canvas>
+              <div class="stage-wrap">
+                <canvas class="plate-canvas mid stage-3d" id="fig-types-3d" tabindex="0" aria-label="Interactive 3D clutch view"></canvas>
+                <canvas class="plate-canvas mid hidden" id="fig-types" aria-label="2D ISO-128 clutch cross-section schematic"></canvas>
+                <div class="stage-legend" id="stage-3d-legend" aria-hidden="true">
+                  <span class="leg-item"><i class="leg-dot drive"></i>Driving</span>
+                  <span class="leg-item"><i class="leg-dot driven"></i>Driven</span>
+                  <span class="leg-item"><i class="leg-dot contact"></i>Contact</span>
+                </div>
+                <div class="orbit-controls" id="orbit-controls" role="group" aria-label="3D camera controls">
+                  <button class="mini-btn orbit-btn" id="btn-orbit-left" type="button" title="Orbit left" aria-label="Orbit left">⟲</button>
+                  <button class="mini-btn orbit-btn" id="btn-orbit-reset" type="button" title="Reset camera view" aria-label="Reset camera">Reset</button>
+                  <button class="mini-btn orbit-btn" id="btn-orbit-right" type="button" title="Orbit right" aria-label="Orbit right">⟳</button>
+                </div>
+              </div>
+              <div class="stage-hint" id="t-stage-hint">Drag to orbit · Scroll to zoom · Double-click to reset · Switch 3D / 2D Section, Cutaway, or Explode above</div>
             </div>
 
             <div class="panel-card type-notes-card">
@@ -450,6 +469,7 @@ P_slip = T_lim · ω_slip</div>
   </div>
 
   <script src="model.js"></script>
+  <script src="scene3d.js"></script>
   <script src="app.js"></script>
   <script src="/fonts/xallace-type.js" defer></script>
 </body>

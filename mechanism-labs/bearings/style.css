@@ -13,6 +13,112 @@ body { overflow-x: clip; }
 .plate-canvas.med { height: 340px; }
 .plate-canvas.short { height: 250px; }
 
+/* 3D / 2D fused stage & controls in Tab 1 */
+.view-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-card-solid);
+}
+.view-toggle .mini-btn {
+  border: none;
+  border-radius: 4px;
+  padding: 3px 9px;
+  background: transparent;
+  color: var(--text-muted);
+}
+.view-toggle .mini-btn:hover { color: var(--text-main); background: var(--bg-hover); }
+.view-toggle .mini-btn.active { background: var(--accent); color: var(--on-accent); }
+.view-toggle .mini-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.mini-btn.accent-btn {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  color: var(--accent);
+}
+.mini-btn.accent-btn:hover { border-color: var(--border-strong); }
+
+.plate-stage-wrap {
+  position: relative;
+  background: var(--draw-paper);
+}
+.stage-3d {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.stage-3d.dragging { cursor: grabbing; }
+
+.stage-orbit-bar {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-glass);
+}
+.orbit-btn {
+  padding: 3px 8px;
+  font-size: 0.72rem;
+  line-height: 1.25;
+}
+
+.plate-stage-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+  padding: 7px 14px;
+  border-top: 1px solid var(--border-soft);
+  background: var(--bg-panel);
+}
+.stage-hint {
+  font-family: var(--font-mono);
+  font-size: 0.70rem;
+  color: var(--text-dim);
+  line-height: 1.35;
+}
+.stage-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-family: var(--font-sub);
+  font-size: 0.71rem;
+  color: var(--text-muted);
+}
+.leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.leg-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.leg-dot.outer { background: var(--draw-ink); }
+.leg-dot.inner { background: var(--draw-dim); }
+.leg-dot.elem  { background: var(--accent); }
+.leg-dot.cage  { background: var(--st-warn); }
+
+.tilt-control {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-soft);
+}
+.tilt-control .slider-item { margin-bottom: 0; }
+
 /* Four-cell verdict strip for Kinematics / Contact */
 .verdict-strip.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
@@ -190,6 +296,18 @@ body { overflow-x: clip; }
   .plate-canvas.tall { height: 320px; }
   .plate-canvas.med { height: 270px; }
   .plate-canvas.short { height: 220px; }
+  .stage-orbit-bar {
+    position: static;
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    padding: 6px 10px;
+    border: none;
+    border-top: 1px solid var(--border-soft);
+    border-radius: 0;
+    background: var(--bg-panel);
+  }
+  .plate-stage-foot { padding: 7px 10px; }
   .verdict-strip.four { grid-template-columns: minmax(0, 1fr); }
   .type-grid { grid-template-columns: minmax(0, 1fr); }
   .field-grid { grid-template-columns: minmax(0, 1fr); }

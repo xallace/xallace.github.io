@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   const K = root.KfzDyn, E = K.einspur, DEG = K.core.DEG;
-  const { el, COL } = root.UI;
+  const { el, COL, PAL, CANVAS_FONT } = root.UI;
   const UI = root.UI;
 
   const values = Object.assign({}, E.DEFAULTS, { kind: 'rampe', amp: 35 * DEG, rate: 200 * DEG, freq: 0.5 });
@@ -42,12 +42,12 @@
 
     // Steady-state cornering gains vs. v (Table 21.3); above vcrit no steady-state cornering exists
     const G = V.map((v) => (isFinite(d.vkrit) && v >= d.vkrit ? { yawRate: NaN, beta: NaN } : E.gains(p, v)));
-    const annV = [{ type: 'vline', x: p.v * 3.6, color: '#fbbf24', label: 'v' }];
-    if (isFinite(d.vch)) annV.push({ type: 'vline', x: d.vch * 3.6, color: '#64748b', label: 'vch', row: 1 });
-    if (isFinite(d.vkrit)) annV.push({ type: 'vline', x: d.vkrit * 3.6, color: '#f87171', label: 'vcrit', row: 1 });
+    const annV = [{ type: 'vline', x: p.v * 3.6, color: PAL.warn, label: 'v' }];
+    if (isFinite(d.vch)) annV.push({ type: 'vline', x: d.vch * 3.6, color: PAL.dim, label: 'vch', row: 1 });
+    if (isFinite(d.vkrit)) annV.push({ type: 'vline', x: d.vkrit * 3.6, color: PAL.fail, label: 'vcrit', row: 1 });
     charts.gain.set([
       { name: 'ψ̇/δL [1/s]', color: COL[0], x: V.map((v) => v * 3.6), y: G.map((q) => cap(q.yawRate)) },
-      { name: 'neutral (vch → ∞)', color: '#64748b', dash: [5, 4], width: 1.2, x: V.map((v) => v * 3.6), y: V.map((v) => cap(v / (p.iL * p.l))) },
+      { name: 'neutral (vch → ∞)', color: PAL.dim, dash: [5, 4], width: 1.2, x: V.map((v) => v * 3.6), y: V.map((v) => cap(v / (p.iL * p.l))) },
       { name: 'β/δL [–]', color: COL[2], axis: 'right', x: V.map((v) => v * 3.6), y: G.map((q) => cap(q.beta)) },
     ], annV);
 
@@ -77,7 +77,7 @@
       { name: 'ψ̇ [°/s]', color: COL[0], x: sim.t, y: sim.yawRate.map((r) => r / DEG) },
       { name: 'ÿ [m/s²]', color: COL[1], x: sim.t, y: sim.latAcc },
       { name: 'β [°]', color: COL[2], x: sim.t, y: sim.beta.map((b) => b / DEG) },
-      { name: 'δL [°]', color: '#94a3b8', axis: 'right', dash: [5, 4], width: 1.3, x: sim.t, y: sim.dL.map((u) => u / DEG) },
+      { name: 'δL [°]', color: PAL.soft, axis: 'right', dash: [5, 4], width: 1.3, x: sim.t, y: sim.dL.map((u) => u / DEG) },
     ]);
     anim.load(sim, p);
 
@@ -124,7 +124,8 @@
       const W = canvas.clientWidth, H = canvas.clientHeight, dpr = root.devicePixelRatio || 1;
       if (canvas.width !== Math.round(W * dpr)) { canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = PAL.paper;
+      ctx.fillRect(0, 0, W, H);
       if (!sim) return;
       const i = Math.min(sim.t.length - 1, Math.max(0, Math.round(t / 0.01)));
       const Xc = sim.X[i], Yc = sim.Y[i], psi = sim.psi[i];
@@ -132,15 +133,15 @@
       const cx = W * 0.35, cy = H * 0.62;
       const sx = (X) => cx + (X - Xc) * s, sy = (Y) => cy - (Y - Yc) * s;
       // 5 m grid
-      ctx.strokeStyle = 'rgba(148,163,184,0.08)'; ctx.lineWidth = 1;
+      ctx.strokeStyle = PAL.grid; ctx.lineWidth = 1;
       const g0x = Math.floor((Xc - cx / s) / 5) * 5, g0y = Math.floor((Yc - (H - cy) / s) / 5) * 5;
       for (let X = g0x; sx(X) < W; X += 5) { ctx.beginPath(); ctx.moveTo(sx(X), 0); ctx.lineTo(sx(X), H); ctx.stroke(); }
       for (let Y = g0y; sy(Y) > 0; Y += 5) { ctx.beginPath(); ctx.moveTo(0, sy(Y)); ctx.lineTo(W, sy(Y)); ctx.stroke(); }
       // Trajectory: traveled and remaining
       ctx.lineWidth = 2;
-      ctx.strokeStyle = 'rgba(56,189,248,0.25)'; ctx.beginPath();
+      ctx.strokeStyle = PAL.dim; ctx.setLineDash([4, 4]); ctx.beginPath();
       for (let k = i; k < sim.X.length; k += 2) (k === i ? ctx.moveTo : ctx.lineTo).call(ctx, sx(sim.X[k]), sy(sim.Y[k]));
-      ctx.stroke();
+      ctx.stroke(); ctx.setLineDash([]);
       ctx.strokeStyle = COL[0]; ctx.beginPath();
       for (let k = 0; k <= i; k += 2) (k ? ctx.lineTo : ctx.moveTo).call(ctx, sx(sim.X[k]), sy(sim.Y[k]));
       ctx.stroke();
@@ -149,23 +150,29 @@
       const ang = -psi;
       const P = (fx, fy) => [sx(Xc + fx * Math.cos(psi) - fy * Math.sin(psi)), sy(Yc + fx * Math.sin(psi) + fy * Math.cos(psi))];
       const [bx, by] = P((lV - lH) / 2, 0);
-      rect(bx, by, ang, (p.l + 1.6) * s, 1.8 * s, 'rgba(56,189,248,0.16)', COL[0]);
+      rect(bx, by, ang, (p.l + 1.6) * s, 1.8 * s, PAL.infoBg, COL[0]);
       const dW = sim.dL[i] / p.iL;
       for (const [fx, steer] of [[lV, dW], [-lH, 0]]) {
-        for (const fy of [b / 2, -b / 2]) { const [wx, wy] = P(fx, fy); rect(wx, wy, ang - steer, 0.62 * s, 0.22 * s, '#cbd5e1'); }
+        for (const fy of [b / 2, -b / 2]) { const [wx, wy] = P(fx, fy); rect(wx, wy, ang - steer, 0.62 * s, 0.22 * s, PAL.soft); }
       }
       const [gx, gy] = P(0, 0);
-      ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(gx, gy, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = PAL.warn; ctx.beginPath(); ctx.arc(gx, gy, 3, 0, Math.PI * 2); ctx.fill();
       const cAng = psi + sim.beta[i], L = 3.2 * s;
-      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
+      ctx.strokeStyle = PAL.warn; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + L * Math.cos(cAng), gy - L * Math.sin(cAng)); ctx.stroke();
       // Telemetry text
-      ctx.fillStyle = '#94a3b8'; ctx.font = '11px ' + getComputedStyle(document.body).fontFamily;
-      ctx.fillText(`t = ${sim.t[i].toFixed(2)} s   δL = ${(sim.dL[i] / DEG).toFixed(1)}°   ψ̇ = ${(sim.yawRate[i] / DEG).toFixed(1)} °/s   ÿ = ${sim.latAcc[i].toFixed(2)} m/s²   β = ${(sim.beta[i] / DEG).toFixed(2)}°`, 10, 16);
-      ctx.fillText(`αV = ${(sim.aV[i] / DEG).toFixed(2)}°   αH = ${(sim.aH[i] / DEG).toFixed(2)}°   Grid 5 m, wheel steer to scale (δL/iL)`, 10, 32);
+      ctx.fillStyle = PAL.soft; ctx.font = '11px ' + CANVAS_FONT;
+      if (W < 540) {
+        ctx.fillText(`t = ${sim.t[i].toFixed(2)} s · δL = ${(sim.dL[i] / DEG).toFixed(1)}° · ψ̇ = ${(sim.yawRate[i] / DEG).toFixed(1)} °/s`, 10, 16);
+        ctx.fillText(`ÿ = ${sim.latAcc[i].toFixed(2)} m/s² · β = ${(sim.beta[i] / DEG).toFixed(2)}°`, 10, 31);
+        ctx.fillText(`αV = ${(sim.aV[i] / DEG).toFixed(2)}° · αH = ${(sim.aH[i] / DEG).toFixed(2)}° · Grid 5 m`, 10, 46);
+      } else {
+        ctx.fillText(`t = ${sim.t[i].toFixed(2)} s   δL = ${(sim.dL[i] / DEG).toFixed(1)}°   ψ̇ = ${(sim.yawRate[i] / DEG).toFixed(1)} °/s   ÿ = ${sim.latAcc[i].toFixed(2)} m/s²   β = ${(sim.beta[i] / DEG).toFixed(2)}°`, 10, 16);
+        ctx.fillText(`αV = ${(sim.aV[i] / DEG).toFixed(2)}°   αH = ${(sim.aH[i] / DEG).toFixed(2)}°   Grid 5 m, wheel steer to scale (δL/iL)`, 10, 32);
+      }
       // Time cursor
       const ann = (charts.time.annotations || []).filter((a) => a.tag !== 'cursor');
-      ann.push({ type: 'vline', x: sim.t[i], color: '#fbbf24', dash: [], tag: 'cursor' });
+      ann.push({ type: 'vline', x: sim.t[i], color: PAL.warn, dash: [], tag: 'cursor' });
       charts.time.annotations = ann;
       charts.time.draw();
     }
@@ -206,7 +213,7 @@
     L.aside.appendChild(el('p', 'note', 'Steering compliance enters via the effective front cornering stiffness c′αV per Eq. (20.27). ' +
       'For Vehicles 2 and 7, Tψ̇max and overshoot deviate by up to 15 % from Table 22.4 (see Verification).'));
 
-    const ca = UI.card(L.cards, 'Maneuver Top-Down View', 'CG trajectory from Eq. (20.16). Yellow: velocity vector; ' +
+    const ca = UI.card(L.cards, 'Maneuver Top-Down View', 'CG trajectory from Eq. (20.16). Ochre: velocity vector; ' +
       'the angle to the vehicle centerline is the sideslip angle β. Below: time histories, right axis steering wheel angle.', 'wide');
     const tools = el('span', 'card-tools');
     ca.previousSibling.appendChild(tools);

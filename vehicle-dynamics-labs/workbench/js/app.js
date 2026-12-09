@@ -8,7 +8,7 @@
     { id: 'bremsung', part: 'II', label: 'Braking' },
     { id: 'schwingung', part: 'III', label: 'Vibrations' },
     { id: 'fahrverhalten', part: 'IV', label: 'Handling' },
-    { id: 'pruefung', part: '✓', label: 'Verification & Sources' },
+    { id: 'pruefung', part: '✓', label: 'Verification' },
   ];
   const nav = document.getElementById('tabs');
   const host = document.getElementById('tab-host');
@@ -18,7 +18,10 @@
   for (const t of TABS) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.innerHTML = `<span class="part">${t.part}</span>${t.label}`;
+    b.className = 'tab-btn';
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', 'false');
+    b.textContent = `${t.part} · ${t.label}`;
     b.addEventListener('click', () => { location.hash = t.id; });
     nav.appendChild(b);
     const sec = document.createElement('section');
@@ -35,12 +38,14 @@
     if (current) {
       const old = window.KTabs[current];
       state[current].btn.classList.remove('active');
+      state[current].btn.setAttribute('aria-selected', 'false');
       state[current].sec.classList.remove('active');
       if (old && old.deactivate) old.deactivate();
     }
     current = id;
     const s = state[id];
     s.btn.classList.add('active');
+    s.btn.setAttribute('aria-selected', 'true');
     s.sec.classList.add('active');
     if (!s.ready && mod) {
       try { mod.init(s.sec); } catch (e) {

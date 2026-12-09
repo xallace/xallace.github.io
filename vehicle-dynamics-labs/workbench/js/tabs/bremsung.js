@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   const K = root.KfzDyn, B = K.bremsung;
-  const { el, COL } = root.UI;
+  const { el, COL, PAL } = root.UI;
   const UI = root.UI;
 
   // μh = 0.46 matching the example on p. 227 (zmax = 0.4, braking efficiency 0.87)
@@ -48,10 +48,10 @@
       x: bv, y: bv.map((x) => (mu * p.lVrel - mu * p.hRel * x) / (1 + mu * p.hRel)) });
     const ann = [];
     for (const z of [0.2, 0.4, 0.6, 0.8, 1.0]) {
-      ann.push({ type: 'segment', x0: z, y0: 0, x1: Math.max(0, z - BHmax), y1: Math.min(z, BHmax), color: 'rgba(148,163,184,0.35)', dash: [2, 4] });
-      ann.push({ type: 'text', x: z + 0.01, y: 0.015, label: `z = ${KFmt(z, 1)}`, color: '#64748b' });
+      ann.push({ type: 'segment', x0: z, y0: 0, x1: Math.max(0, z - BHmax), y1: Math.min(z, BHmax), color: PAL.dim, dash: [2, 4] });
+      ann.push({ type: 'text', x: z + 0.01, y: 0.015, label: `z = ${KFmt(z, 1)}`, color: PAL.dim });
     }
-    if (isFinite(lim.zmax)) ann.push({ type: 'point', x: p.phi * lim.zmax, y: (1 - p.phi) * lim.zmax, label: `zmax = ${KFmt(lim.zmax, 3)}`, fill: '#fbbf24' });
+    if (isFinite(lim.zmax)) ann.push({ type: 'point', x: p.phi * lim.zmax, y: (1 - p.phi) * lim.zmax, label: `zmax = ${KFmt(lim.zmax, 3)}`, fill: PAL.warn });
     if (zc > 0 && zc < 1.3) ann.push({ type: 'point', x: p.phi * zc, y: (1 - p.phi) * zc, label: `zcrit = ${KFmt(zc, 3)}`, fill: COL[0], align: 'right' });
     charts.dist.set(series, ann);
 
@@ -60,10 +60,10 @@
     charts.mu.set([
       { name: 'μV front', color: COL[5], x: Z, y: U.map((u) => u.muV) },
       { name: 'μH rear', color: COL[3], x: Z, y: U.map((u) => u.muH) },
-      { name: 'ideal μ = z', color: '#94a3b8', dash: [5, 4], width: 1.2, x: [0, 1.3], y: [0, 1.3] },
+      { name: 'ideal μ = z', color: PAL.soft, dash: [5, 4], width: 1.2, x: [0, 1.3], y: [0, 1.3] },
     ], [
-      { type: 'hline', y: mu, color: '#fbbf24', label: `μh = ${KFmt(mu, 2)}` },
-      ...(isFinite(lim.zmax) ? [{ type: 'vline', x: lim.zmax, color: '#fbbf24', label: `zmax = ${KFmt(lim.zmax, 3)}`, row: 1 }] : []),
+      { type: 'hline', y: mu, color: PAL.warn, label: `μh = ${KFmt(mu, 2)}` },
+      ...(isFinite(lim.zmax) ? [{ type: 'vline', x: lim.zmax, color: PAL.warn, label: `zmax = ${KFmt(lim.zmax, 3)}`, row: 1 }] : []),
     ]);
 
     // Stopping event
@@ -75,12 +75,12 @@
       { name: 'Deceleration [m/s²]', color: COL[5], x: S.t, y: S.a.map((a) => -a), dash: [4, 3], width: 1.5 },
       { name: 'Distance x [m]', color: COL[2], axis: 'right', x: S.t, y: S.x },
     ], [
-      { type: 'xband', x0: 0, x1: t1, color: 'rgba(56,189,248,0.07)' },
-      { type: 'xband', x0: t1, x1: t2, color: 'rgba(245,158,11,0.10)' },
-      { type: 'xband', x0: t2, x1: t3, color: 'rgba(244,114,182,0.10)' },
-      { type: 'vline', x: t1, color: '#475569', label: 'tr', row: 0 },
-      { type: 'vline', x: t2, color: '#475569', label: 'ta', row: 1 },
-      { type: 'vline', x: t3, color: '#475569', label: 'ts', row: 2 },
+      { type: 'xband', x0: 0, x1: t1, color: PAL.infoBg },
+      { type: 'xband', x0: t1, x1: t2, color: PAL.warnBg },
+      { type: 'xband', x0: t2, x1: t3, color: PAL.failBg },
+      { type: 'vline', x: t1, color: PAL.dim, label: 'tr', row: 0 },
+      { type: 'vline', x: t2, color: PAL.dim, label: 'ta', row: 1 },
+      { type: 'vline', x: t3, color: PAL.dim, label: 'ts', row: 2 },
     ]);
 
     // Stopping distance vs. initial speed for Table 9.1 reaction times
@@ -88,8 +88,8 @@
     charts.sv.set(K.data.reaktion.map((r, i) => ({
       name: `tr = ${KFmt(r.tr[0], 2)} s (${r.name})`, color: COL[i], x: VA.map((v) => v * 3.6),
       y: VA.map((v) => B.stopping({ ...p, vA: v, tr: r.tr[0] }).s),
-    })).concat([{ name: 'current setting', color: '#e2e8f0', width: 1.5, dash: [5, 4], x: VA.map((v) => v * 3.6), y: VA.map((v) => B.stopping({ ...p, vA: v }).s) }]),
-    [{ type: 'point', x: p.vA * 3.6, y: st.s, label: `${KFmt(st.s, 1)} m`, fill: '#fbbf24' }]);
+    })).concat([{ name: 'current setting', color: PAL.ink, width: 1.5, dash: [5, 4], x: VA.map((v) => v * 3.6), y: VA.map((v) => B.stopping({ ...p, vA: v }).s) }]),
+    [{ type: 'point', x: p.vA * 3.6, y: st.s, label: `${KFmt(st.s, 1)} m`, fill: PAL.warn }]);
 
     UI.kpis(kpiEl, [
       { label: 'Stopping distance', value: st.s, unit: 'm', digits: 1, sub: `incl. reaction + response ${KFmt(st.parts.s1, 1)} m` },
@@ -127,7 +127,7 @@
     charts.mu = new KChart(UI.card(Lyt.cards, 'Friction Utilization', 'Like Fig. 9.9b: required friction per axle vs. deceleration. ' +
       'Where μH exceeds μV, the rear axle locks first.'),
     { height: 320, xLabel: 'Deceleration z', yLabel: 'μ [–]', xShort: 'z', xMin: 0, xMax: 1.3, yMin: 0, yMax: 1.5 });
-    charts.stop = new KChart(UI.card(Lyt.cards, 'Stopping Event', 'Like Fig. 9.4: reaction (blue), response (amber), buildup (pink), then full deceleration.'),
+    charts.stop = new KChart(UI.card(Lyt.cards, 'Stopping Event', 'Like Fig. 9.4: reaction (cyan), response (ochre), buildup (vermilion), then full deceleration.'),
       { height: 280, xLabel: 't [s]', yLabel: 'v [km/h] · a [m/s²]', y2Label: 'x [m]', xShort: 't', xMin: 0 });
     charts.sv = new KChart(UI.card(Lyt.cards, 'Stopping Distance vs. Initial Speed', 'Mean reaction times from Table 9.1; remaining parameters as set.'),
       { height: 280, xLabel: 'vA [km/h]', yLabel: 's [m]', xShort: 'vA', xMin: 0 });

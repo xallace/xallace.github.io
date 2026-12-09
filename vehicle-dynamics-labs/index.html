@@ -6,7 +6,7 @@
   <link rel="stylesheet" href="/design/xallace-ui.css">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Vehicle Dynamics Labs</title>
-  <meta name="description" content="Interactive simulation labs on tyres, braking, ride and path following, built from the equations of Mitschke/Wallentowitz, Dynamik der Kraftfahrzeuge." />
+  <meta name="description" content="Unified 10-module vehicle dynamics laboratory built from Mitschke/Wallentowitz, Dynamik der Kraftfahrzeuge: 5 focused chapter labs and a 5-module full-system workbench, verified with 164 textbook checks." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%23111722%22/><circle cx=%2250%22 cy=%2250%22 r=%2228%22 fill=%22none%22 stroke=%22%237aa3c8%22 stroke-width=%228%22/><circle cx=%2250%22 cy=%2250%22 r=%228%22 fill=%22%237aa3c8%22/></svg>" />
   <link rel="stylesheet" href="shared/vdl.css" />
 </head>
@@ -19,39 +19,52 @@
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.4"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/></svg>
         </div>
         <div class="brand-text">
-          <h1>Vehicle Dynamics Labs <span class="sub-tag">STAGE 1</span></h1>
+          <h1>Vehicle Dynamics Labs <span class="sub-tag">10 MODULES · 164 CHECKS</span></h1>
           <p class="source-ref">Equations from Mitschke/Wallentowitz, Dynamik der Kraftfahrzeuge, 5th ed. 2014</p>
         </div>
       </div>
       <nav class="main-tabs" role="tablist" aria-label="Views">
-        <button class="tab-btn active" role="tab" aria-selected="true" data-view="labs">1 · Labs</button>
+        <button class="tab-btn active" role="tab" aria-selected="true" data-view="labs">1 · Labs &amp; Workbench</button>
         <button class="tab-btn" role="tab" aria-selected="false" data-view="about">2 · How the labs work</button>
       </nav>
     </header>
 
     <main class="workspace">
       <section class="view active" id="view-labs">
-        <p class="plate-prose hub-intro">Each lab takes one section of the book, turns its equations into a running model and lets you change the inputs. Each lab also has a tab that compares the model with the book's tables and figures. Differences from the book are listed openly rather than tuned away.</p>
+        <p class="plate-prose hub-intro">Ten interactive simulation modules built from the equations of Mitschke/Wallentowitz: five focused chapter labs exploring individual physical mechanisms in depth, plus a five-module full-system workbench covering tires, driving performance, braking, stochastic ride comfort, and single-track handling. Every module is verified against the book's tables and figures, with differences listed openly.</p>
+
+        <div class="hub-section-head">
+          <h2 class="plate-heading">Focused Chapter Labs</h2>
+          <span class="chip">5 LABS · 107 BOOK CHECKS</span>
+        </div>
         <div class="lab-grid" id="lab-grid"></div>
+
+        <div class="hub-section-head hub-section-gap">
+          <h2 class="plate-heading">Full-System Workbench</h2>
+          <span class="chip">5 TEXTBOOK MODULES · 57 BOOK CHECKS</span>
+          <a href="workbench/#pruefung" class="pill-btn">Verification &amp; Sources →</a>
+        </div>
+        <div class="lab-grid" id="workbench-grid"></div>
       </section>
 
       <section class="view" id="view-about">
         <article class="panel-card about-sheet">
           <h2 class="plate-heading large">How the labs work</h2>
           <ul class="plate-list">
-            <li>Every lab is a plain page with a separate model file. The same model file runs in the browser and in <code>tests/verify.mjs</code> under Node.</li>
+            <li>This unified lab combines <strong>5 focused chapter labs</strong> (107 textbook checks) and a <strong>5-module full-system workbench</strong> (57 textbook checks) — 10 interactive modules and 164 verified numerical checks in total.</li>
+            <li>Every module separates its physics model from the UI. The exact same simulation code runs in the browser and in <code>tests/verify.mjs</code> under Node.</li>
             <li>A check compares the model with a number printed in the book (a table value, a worked example or a reading from a figure, with about ±10 % reading error). A failed check fails the test run.</li>
-            <li>A <em>known deviation</em> is a difference from the book that remains after checking the model. It is shown in the lab with the numbers on both sides. The test run also fails if a deviation changes.</li>
+            <li>A <em>known deviation</em> is a difference from the book that remains after checking the model. It is shown openly in the verification tab with the numbers on both sides.</li>
             <li>Statements that could not be checked against the book carry a <span class="chip not-verified">not verified</span> mark.</li>
-            <li>Sign convention: z and y point up and left, the same as in the book unless a lab says otherwise.</li>
+            <li>Sign convention: z and y point up and left, matching the textbook unless a module states otherwise.</li>
           </ul>
-          <p class="plate-prose">Run every lab's checks at once: <code>node vehicle-dynamics-labs/tests/verify.mjs</code></p>
+          <p class="plate-prose">Run all 164 checks across every lab and the workbench at once: <code>node vehicle-dynamics-labs/tests/verify.mjs</code></p>
         </article>
         <article class="panel-card about-sheet">
           <h2 class="plate-heading large">Sources</h2>
           <ul class="plate-list">
-            <li>M. Mitschke, H. Wallentowitz: Dynamik der Kraftfahrzeuge, 5th ed., Springer Vieweg 2014. Section and page numbers in each lab refer to this edition.</li>
-            <li>Earlier companion app with the book's longitudinal and single-track models: <a href="https://xallace.github.io/kfz-dynamik/" target="_blank" rel="noopener noreferrer">KfzDyn</a>.</li>
+            <li>M. Mitschke, H. Wallentowitz: <i>Dynamik der Kraftfahrzeuge</i>, 5th ed., Springer Vieweg 2014. Section, equation, table, and page numbers in every module refer to this edition.</li>
+            <li>Workbench 3D and formula rendering use locally vendored three.js r128 and KaTeX 0.16.8 (MIT License).</li>
           </ul>
           <div class="sources-footer-box" style="margin-top:14px">Formulas are implemented from the book; text and figures are not reproduced.</div>
         </article>
@@ -59,7 +72,7 @@
     </main>
 
     <footer class="site-footer">
-      <span>All checks: <code>node tests/verify.mjs</code></span>
+      <span>All 164 checks: <code>node tests/verify.mjs</code></span>
       <span>Vehicle Dynamics Labs · <a href="https://xallace.github.io" target="_blank" rel="noopener noreferrer">xallace.github.io</a></span>
     </footer>
   </div>

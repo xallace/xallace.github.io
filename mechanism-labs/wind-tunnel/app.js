@@ -5,6 +5,7 @@
   'use strict';
 
   const M = window.WindTunnelModel;
+  const S3D = window.WindTunnel3D;
   const MONO = '"Iosevka Charon Mono", ui-monospace, monospace';
   const SUB = '"Iosevka Charon", ui-sans-serif, sans-serif';
   const STORAGE_KEY = 'wind-tunnel-lab-trials-v1';
@@ -202,6 +203,10 @@
     animPhase: 0,
     circuit: {
       type: 'closed',
+      mode: '3d',
+      cutaway: true,
+      camClosed: { yaw: -0.34, pitch: 0.58 },
+      camOpen: { yaw: -0.36, pitch: 0.28 },
       U: 40,
       CR: 9,
       ADR: 3,
@@ -211,6 +216,8 @@
       hoverPart: null
     },
     balance: {
+      mode: '3d',
+      cam: { yaw: -0.34, pitch: 0.24 },
       U: 30,
       alphaDeg: 5,
       xref: 0.25,
@@ -232,6 +239,8 @@
       Tdeg: 15
     },
     nozzle: {
+      mode: '3d',
+      cam: { yaw: -0.26, pitch: 0.22 },
       Ae: 1.6875,
       Ain: 2.5,
       branch: 'sup'
@@ -270,9 +279,118 @@
   playButtons.forEach(btn => btn.addEventListener('click', () => {
     state.playing = !state.playing;
     syncPlayButtons();
-    if (state.playing) lastTs = performance.now();
+    if (state.playing) {
+      lastTs = performance.now();
+      ensureRaf();
+    }
   }));
   syncPlayButtons();
+
+  /* ---------- reusable 3D orbit controls helper ---------- */
+  function attachOrbitControls(canvas, cfg) {
+    let drag = null;
+    const clampVal = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+    function applyYaw(delta) {
+      const cam = cfg.getCam();
+      const lim = cfg.yawLimits ? cfg.yawLimits() : null;
+      cam.yaw = lim ? clampVal(cam.yaw + delta, lim[0], lim[1]) : (cam.yaw + delta);
+      cfg.redraw();
+    }
+    function applyPitch(delta) {
+      const cam = cfg.getCam();
+      const lim = cfg.pitchLimits ? cfg.pitchLimits() : [-0.45, 0.85];
+      cam.pitch = clampVal(cam.pitch + delta, lim[0], lim[1]);
+      cfg.redraw();
+    }
+    function resetCamera() {
+      const cam = cfg.getCam();
+      const def = cfg.getDefault();
+      cam.yaw = def.yaw;
+      cam.pitch = def.pitch;
+      cfg.redraw();
+    }
+
+    canvas.addEventListener('pointerdown', ev => {
+      if (drag || ev.button !== 0) return;
+      const in3d = cfg.is3D();
+      if (in3d && cfg.inRegion && !cfg.inRegion(ev)) return;
+      drag = {
+        id: ev.pointerId,
+        x: ev.clientX,
+        y: ev.clientY,
+        startX: ev.clientX,
+        startY: ev.clientY,
+        moved: false,
+        canOrbit: in3d
+      };
+      if (in3d) {
+        canvas.classList.add('dragging');
+        try { canvas.setPointerCapture(ev.pointerId); } catch { /* ignore */ }
+      }
+    });
+
+    canvas.addEventListener('pointermove', ev => {
+      if (drag && drag.id === ev.pointerId) {
+        if (Math.hypot(ev.clientX - drag.startX, ev.clientY - drag.startY) > 4) drag.moved = true;
+        if (drag.moved && drag.canOrbit) {
+          applyYaw((ev.clientX - drag.x) * 0.008);
+          applyPitch((ev.clientY - drag.y) * 0.0065);
+        }
+        drag.x = ev.clientX;
+        drag.y = ev.clientY;
+        return;
+      }
+      if (cfg.onHover) cfg.onHover(ev);
+    });
+
+    function endDrag(ev, isCancel) {
+      if (!drag || (ev && drag.id !== ev.pointerId)) return;
+      const wasMoved = drag.moved;
+      drag = null;
+      canvas.classList.remove('dragging');
+      if (!isCancel && !wasMoved && cfg.onClick && ev) {
+        cfg.onClick(ev);
+      }
+    }
+    canvas.addEventListener('pointerup', ev => endDrag(ev, false));
+    canvas.addEventListener('pointercancel', ev => endDrag(ev, true));
+    canvas.addEventListener('lostpointercapture', () => {
+      drag = null;
+      canvas.classList.remove('dragging');
+    });
+
+    canvas.addEventListener('dblclick', ev => {
+      if (!cfg.is3D()) return;
+      if (cfg.inRegion && !cfg.inRegion(ev)) return;
+      resetCamera();
+    });
+
+    canvas.addEventListener('wheel', ev => {
+      if (!cfg.is3D()) return;
+      if (cfg.inRegion && !cfg.inRegion(ev)) return;
+      ev.preventDefault();
+      const raw = Math.abs(ev.deltaX) > Math.abs(ev.deltaY) ? ev.deltaX : ev.deltaY;
+      applyYaw(Math.sign(raw) * Math.min(0.14, Math.abs(raw) * 0.0014));
+    }, { passive: false });
+
+    canvas.addEventListener('keydown', ev => {
+      if (!cfg.is3D()) return;
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home'].includes(ev.key)) return;
+      ev.preventDefault();
+      if (ev.key === 'Home') resetCamera();
+      else if (ev.key === 'ArrowLeft') applyYaw(-0.14);
+      else if (ev.key === 'ArrowRight') applyYaw(0.14);
+      else if (ev.key === 'ArrowUp') applyPitch(-0.09);
+      else if (ev.key === 'ArrowDown') applyPitch(0.09);
+    });
+
+    if (cfg.btnLeft) cfg.btnLeft.addEventListener('click', () => applyYaw(-0.18));
+    if (cfg.btnRight) cfg.btnRight.addEventListener('click', () => applyYaw(0.18));
+    if (cfg.btnReset) cfg.btnReset.addEventListener('click', resetCamera);
+
+    return { resetCamera };
+  }
 
   /* =========================================================================
      TAB 1 · CIRCUIT
@@ -293,6 +411,7 @@
   ];
 
   let circuitHitZones = [];
+  let circuit3DHits = [];
   const circuitParticles = Array.from({ length: 36 }, (_, i) => ({
     s: (i / 36),
     lane: [-0.52, 0, 0.52][i % 3]
@@ -415,6 +534,33 @@
 
     document.getElementById('btn-cir-closed').classList.toggle('active', c.type === 'closed');
     document.getElementById('btn-cir-open').classList.toggle('active', c.type === 'open');
+    const is3d = c.mode === '3d';
+    const b3d = document.getElementById('btn-cir-3d');
+    const b2d = document.getElementById('btn-cir-2d');
+    const bCut = document.getElementById('btn-cir-cutaway');
+    const orb = document.getElementById('cir-orbit-tools');
+    if (b3d) { b3d.classList.toggle('active', is3d); b3d.setAttribute('aria-pressed', String(is3d)); }
+    if (b2d) { b2d.classList.toggle('active', !is3d); b2d.setAttribute('aria-pressed', String(!is3d)); }
+    if (bCut) {
+      bCut.classList.toggle('active', is3d && c.cutaway);
+      bCut.setAttribute('aria-pressed', String(c.cutaway));
+      bCut.disabled = !is3d;
+    }
+    if (orb) orb.classList.toggle('hidden-orbit', !is3d);
+    const figC = document.getElementById('fig-circuit');
+    if (figC) figC.classList.toggle('is-3d', is3d);
+    const lblC = document.getElementById('lbl-fig-circuit');
+    if (lblC) {
+      lblC.textContent = is3d
+        ? `FIG. 1 · WIND TUNNEL CIRCUIT (3D ${c.cutaway ? 'CUTAWAY' : 'SHELL'})`
+        : 'FIG. 1 · WIND TUNNEL CIRCUIT (2D SECTION)';
+    }
+    const hintC = document.getElementById('hint-circuit');
+    if (hintC) {
+      hintC.textContent = is3d
+        ? 'Drag to orbit · Scroll or buttons to rotate · Double-click to reset · Marker speed ∝ U(x)'
+        : 'Hover or click duct zones or part key below to inspect stations · Marker speed ∝ U(x)';
+    }
 
     setVerdict(
       'v-c-ma',
@@ -471,6 +617,18 @@
     const r = circuitMetrics();
     const activeId = c.hoverPart || c.selectedPart;
     circuitHitZones = [];
+    circuit3DHits = [];
+
+    if (c.mode === '3d' && S3D) {
+      const cam = c.type === 'closed' ? c.camClosed : c.camOpen;
+      const res = S3D.renderCircuit3D(ctx, { x: 0, y: 0, w, h }, c, r, state.animPhase, {
+        cutaway: c.cutaway,
+        yaw: cam.yaw,
+        pitch: cam.pitch
+      });
+      circuit3DHits = res && res.hitTargets ? res.hitTargets : [];
+      return;
+    }
 
     if (c.type === 'closed') {
       drawClosedCircuit(ctx, w, h, c, r, activeId);
@@ -1073,12 +1231,21 @@
     ctx.restore();
   }
 
-  // Canvas click/hover for Circuit Part Key
+  // Canvas click/hover & 3D orbit controls for Circuit
   const figCircuit = document.getElementById('fig-circuit');
   function findHitPart(ev) {
     const rect = figCircuit.getBoundingClientRect();
     const x = ev.clientX - rect.left;
     const y = ev.clientY - rect.top;
+    if (state.circuit.mode === '3d') {
+      for (let i = 0; i < circuit3DHits.length; i++) {
+        const h = circuit3DHits[i];
+        if ((Math.abs(x - h.x) <= h.r && Math.abs(y - h.y) <= 13) || Math.hypot(x - h.ax, y - h.ay) <= 12) {
+          return h.id;
+        }
+      }
+      return null;
+    }
     // Search in reverse so foreground parts (fan, test, settling) win over return duct
     for (let i = circuitHitZones.length - 1; i >= 0; i--) {
       const z = circuitHitZones[i];
@@ -1086,25 +1253,36 @@
     }
     return null;
   }
-  figCircuit.addEventListener('mousemove', ev => {
-    const hit = findHitPart(ev);
-    if (hit !== state.circuit.hoverPart) {
-      state.circuit.hoverPart = hit;
-      updatePartKeyUI();
-      drawCircuit();
+  attachOrbitControls(figCircuit, {
+    is3D: () => state.circuit.mode === '3d',
+    getCam: () => state.circuit.type === 'closed' ? state.circuit.camClosed : state.circuit.camOpen,
+    getDefault: () => state.circuit.type === 'closed' ? { yaw: -0.34, pitch: 0.58 } : { yaw: -0.36, pitch: 0.28 },
+    yawLimits: () => state.circuit.type === 'closed' ? null : [-0.98, 0.98],
+    pitchLimits: () => state.circuit.type === 'closed' ? [0.16, 1.24] : [-0.36, 0.78],
+    redraw: drawCircuit,
+    btnLeft: document.getElementById('btn-cir-rot-l'),
+    btnRight: document.getElementById('btn-cir-rot-r'),
+    btnReset: document.getElementById('btn-cir-rot-reset'),
+    onHover: ev => {
+      const hit = findHitPart(ev);
+      if (hit !== state.circuit.hoverPart) {
+        state.circuit.hoverPart = hit;
+        updatePartKeyUI();
+        drawCircuit();
+      }
+    },
+    onClick: ev => {
+      const hit = findHitPart(ev);
+      if (hit) {
+        state.circuit.selectedPart = hit;
+        updatePartKeyUI();
+        drawCircuit();
+      }
     }
   });
   figCircuit.addEventListener('mouseleave', () => {
     if (state.circuit.hoverPart) {
       state.circuit.hoverPart = null;
-      updatePartKeyUI();
-      drawCircuit();
-    }
-  });
-  figCircuit.addEventListener('click', ev => {
-    const hit = findHitPart(ev);
-    if (hit) {
-      state.circuit.selectedPart = hit;
       updatePartKeyUI();
       drawCircuit();
     }
@@ -1121,6 +1299,17 @@
   function clearPresetActive(containerId) {
     document.querySelectorAll(`#${containerId} .preset-btn`).forEach(b => b.classList.remove('active'));
   }
+  document.getElementById('btn-cir-3d').addEventListener('click', () => {
+    state.circuit.mode = '3d'; updateCircuitUI();
+  });
+  document.getElementById('btn-cir-2d').addEventListener('click', () => {
+    state.circuit.mode = '2d'; updateCircuitUI();
+  });
+  document.getElementById('btn-cir-cutaway').addEventListener('click', () => {
+    if (state.circuit.mode !== '3d') return;
+    state.circuit.cutaway = !state.circuit.cutaway;
+    updateCircuitUI();
+  });
   document.getElementById('btn-cir-closed').addEventListener('click', () => {
     state.circuit.type = 'closed'; clearPresetActive('circuit-presets'); updateCircuitUI();
   });
@@ -1338,6 +1527,24 @@
       `<tr><th>${k}</th><td>${v}</td></tr>`
     ).join('');
 
+    const is3d = b.mode === '3d';
+    const bb3d = document.getElementById('btn-bal-3d');
+    const bb2d = document.getElementById('btn-bal-2d');
+    const bOrb = document.getElementById('bal-orbit-tools');
+    if (bb3d) { bb3d.classList.toggle('active', is3d); bb3d.setAttribute('aria-pressed', String(is3d)); }
+    if (bb2d) { bb2d.classList.toggle('active', !is3d); bb2d.setAttribute('aria-pressed', String(!is3d)); }
+    if (bOrb) bOrb.classList.toggle('hidden-orbit', !is3d);
+    const figB = document.getElementById('fig-balance');
+    if (figB) figB.classList.toggle('is-3d', is3d);
+    const lblB = document.getElementById('lbl-fig-balance');
+    if (lblB) lblB.textContent = is3d ? 'FIG. 2 · THREE-COMPONENT BALANCE (3D RIG)' : 'FIG. 2 · THREE-COMPONENT BALANCE (2D SECTION)';
+    const hintB = document.getElementById('hint-balance');
+    if (hintB) {
+      hintB.textContent = is3d
+        ? 'Drag to orbit · Scroll or buttons to rotate · Double-click to reset · L, D invariant; M shifts with x_ref'
+        : '2D section view · L and D stay invariant while pitching moment M shifts linearly with x_ref';
+    }
+
     drawBalance();
   }
 
@@ -1349,6 +1556,11 @@
 
     const b = state.balance;
     const r = balanceMetrics();
+
+    if (b.mode === '3d' && S3D) {
+      S3D.renderBalance3D(ctx, { x: 0, y: 0, w, h }, b, r, state.animPhase, b.cam);
+      return;
+    }
 
     const wallTop = 26;
     const wallBot = h - 76;
@@ -1604,6 +1816,25 @@
     document.getElementById('in-b-c').value = state.balance.cMm;
     document.getElementById('in-b-b').value = state.balance.bMm;
   }
+
+  const figBalance = document.getElementById('fig-balance');
+  attachOrbitControls(figBalance, {
+    is3D: () => state.balance.mode === '3d',
+    getCam: () => state.balance.cam,
+    getDefault: () => ({ yaw: -0.34, pitch: 0.24 }),
+    yawLimits: () => [-1.05, 1.05],
+    pitchLimits: () => [-0.36, 0.72],
+    redraw: drawBalance,
+    btnLeft: document.getElementById('btn-bal-rot-l'),
+    btnRight: document.getElementById('btn-bal-rot-r'),
+    btnReset: document.getElementById('btn-bal-rot-reset')
+  });
+  document.getElementById('btn-bal-3d').addEventListener('click', () => {
+    state.balance.mode = '3d'; updateBalanceUI();
+  });
+  document.getElementById('btn-bal-2d').addEventListener('click', () => {
+    state.balance.mode = '2d'; updateBalanceUI();
+  });
 
   [
     ['in-b-U', 'U'],
@@ -1999,6 +2230,27 @@
     document.getElementById('o-n-Ain').textContent = fmt(n.Ain, 2);
     document.getElementById('btn-noz-sup').classList.toggle('active', n.branch === 'sup');
     document.getElementById('btn-noz-sub').classList.toggle('active', n.branch === 'sub');
+    const is3d = n.mode === '3d';
+    const bn3d = document.getElementById('btn-noz-3d');
+    const bn2d = document.getElementById('btn-noz-2d');
+    const nOrb = document.getElementById('noz-orbit-tools');
+    if (bn3d) { bn3d.classList.toggle('active', is3d); bn3d.setAttribute('aria-pressed', String(is3d)); }
+    if (bn2d) { bn2d.classList.toggle('active', !is3d); bn2d.setAttribute('aria-pressed', String(!is3d)); }
+    if (nOrb) nOrb.classList.toggle('hidden-orbit', !is3d);
+    const figN = document.getElementById('fig-nozzle');
+    if (figN) figN.classList.toggle('is-3d', is3d);
+    const lblN = document.getElementById('lbl-fig-nozzle');
+    if (lblN) {
+      lblN.textContent = is3d
+        ? 'FIG. 4 · CONVERGENT–DIVERGENT NOZZLE (3D + QUASI-1D PLOT, γ = 1.4)'
+        : 'FIG. 4 · CONVERGENT–DIVERGENT NOZZLE (2D CONTOUR + PLOT, γ = 1.4)';
+    }
+    const hintN = document.getElementById('hint-nozzle');
+    if (hintN) {
+      hintN.textContent = is3d
+        ? 'Drag upper 3D nozzle to orbit · Scroll or buttons to rotate · Double-click to reset'
+        : '2D contour aligned with M(x) and p(x)/p₀ profiles across sonic throat x/L = 0.40';
+    }
 
     setVerdict('v-n-M', 'info', fmt(exit.M, 3), `Throat M* = 1.000 at x/L = 0.40`);
     setVerdict('v-n-p', 'info', fmt(exit.p, 4), `Throat p*/p₀ = ${fmt(throat.p, 4)}`);
@@ -2037,117 +2289,132 @@
     const padL = 56, padR = 56;
     const pw = w - padL - padR;
     const xPx = x => padL + x * pw;
+    const xtPx = xPx(r.xt);
+    const is3d = n.mode === '3d' && !!S3D;
 
-    // Upper panel: nozzle geometry
-    const topY0 = 26;
-    const topH = Math.round(h * 0.36);
-    const nozMidY = topY0 + topH * 0.52;
-    const maxA = Math.max(n.Ain, n.Ae, 2.0);
-    const maxR = Math.sqrt(maxA);
-    const scaleR = (topH * 0.40) / maxR;
-    const halfHAt = A => Math.max(10, Math.sqrt(A) * scaleR);
+    // Upper panel: either interactive 3D cutaway nozzle or 2D hatched contour
+    const topY0 = is3d ? 4 : 26;
+    const topH = Math.round(h * (is3d ? 0.43 : 0.36));
+    const wallPad = is3d ? 8 : 14;
 
-    // Hatched outer wall blocks above & below nozzle
-    const wallPad = 14;
-    drawHatchClip(ctx, () => {
+    if (is3d) {
+      S3D.renderNozzle3D(ctx, { x: 6, y: topY0, w: w - 12, h: topH }, n, r, state.animPhase, n.cam);
+      // Clean divider hairline between upper 3D nozzle and lower quantitative plot
+      ctx.save();
+      ctx.strokeStyle = T.borderSoft;
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(xPx(0), topY0);
-      ctx.lineTo(xPx(1), topY0);
-      for (let i = r.pts.length - 1; i >= 0; i--) {
-        const q = r.pts[i];
-        ctx.lineTo(xPx(q.x), nozMidY - halfHAt(q.A));
-      }
-      ctx.closePath();
-    }, { x: padL, y: topY0, w: pw, h: topH * 0.52 }, 7);
+      ctx.moveTo(12, topY0 + topH + 3.5);
+      ctx.lineTo(w - 12, topY0 + topH + 3.5);
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      const nozMidY = topY0 + topH * 0.52;
+      const maxA = Math.max(n.Ain, n.Ae, 2.0);
+      const maxR = Math.sqrt(maxA);
+      const scaleR = (topH * 0.40) / maxR;
+      const halfHAt = A => Math.max(10, Math.sqrt(A) * scaleR);
 
-    drawHatchClip(ctx, () => {
+      // Hatched outer wall blocks above & below nozzle
+      drawHatchClip(ctx, () => {
+        ctx.beginPath();
+        ctx.moveTo(xPx(0), topY0);
+        ctx.lineTo(xPx(1), topY0);
+        for (let i = r.pts.length - 1; i >= 0; i--) {
+          const q = r.pts[i];
+          ctx.lineTo(xPx(q.x), nozMidY - halfHAt(q.A));
+        }
+        ctx.closePath();
+      }, { x: padL, y: topY0, w: pw, h: topH * 0.52 }, 7);
+
+      drawHatchClip(ctx, () => {
+        ctx.beginPath();
+        ctx.moveTo(xPx(0), topY0 + topH);
+        ctx.lineTo(xPx(1), topY0 + topH);
+        for (let i = r.pts.length - 1; i >= 0; i--) {
+          const q = r.pts[i];
+          ctx.lineTo(xPx(q.x), nozMidY + halfHAt(q.A));
+        }
+        ctx.closePath();
+      }, { x: padL, y: nozMidY, w: pw, h: topH * 0.52 }, 7);
+
+      // Nozzle interior fill + solid outlines
+      ctx.save();
       ctx.beginPath();
-      ctx.moveTo(xPx(0), topY0 + topH);
-      ctx.lineTo(xPx(1), topY0 + topH);
+      r.pts.forEach((q, i) => {
+        const xx = xPx(q.x), yy = nozMidY - halfHAt(q.A);
+        if (i === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+      });
       for (let i = r.pts.length - 1; i >= 0; i--) {
         const q = r.pts[i];
         ctx.lineTo(xPx(q.x), nozMidY + halfHAt(q.A));
       }
       ctx.closePath();
-    }, { x: padL, y: nozMidY, w: pw, h: topH * 0.52 }, 7);
+      ctx.fillStyle = T.paper;
+      ctx.fill();
 
-    // Nozzle interior fill + solid outlines
-    ctx.save();
-    ctx.beginPath();
-    r.pts.forEach((q, i) => {
-      const xx = xPx(q.x), yy = nozMidY - halfHAt(q.A);
-      if (i === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
-    });
-    for (let i = r.pts.length - 1; i >= 0; i--) {
-      const q = r.pts[i];
-      ctx.lineTo(xPx(q.x), nozMidY + halfHAt(q.A));
-    }
-    ctx.closePath();
-    ctx.fillStyle = T.paper;
-    ctx.fill();
-
-    ctx.strokeStyle = T.ink;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    r.pts.forEach((q, i) => {
-      const xx = xPx(q.x), yy = nozMidY - halfHAt(q.A);
-      if (i === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
-    });
-    ctx.stroke();
-    ctx.beginPath();
-    r.pts.forEach((q, i) => {
-      const xx = xPx(q.x), yy = nozMidY + halfHAt(q.A);
-      if (i === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
-    });
-    ctx.stroke();
-    ctx.restore();
-
-    drawCenterLine(ctx, padL - 10, nozMidY, padL + pw + 10, nozMidY);
-
-    // Animated particles inside nozzle (speed proportional to u/a0 = M * sqrt(T/T0))
-    const cumT = [0];
-    for (let i = 1; i < r.pts.length; i++) {
-      const dx = r.pts[i].x - r.pts[i - 1].x;
-      const v0 = r.pts[i - 1].M * Math.sqrt(r.pts[i - 1].T);
-      const v1 = r.pts[i].M * Math.sqrt(r.pts[i].T);
-      cumT.push(cumT[i - 1] + dx / Math.max(0.08, 0.5 * (v0 + v1)));
-    }
-    const totT = cumT[cumT.length - 1] || 1;
-    const shift = state.animPhase * 0.24;
-    ctx.save();
-    nozzleParticles.forEach(p => {
-      const t = (((p.s + shift) % 1) + 1) % 1 * totT;
-      let lo = 0, hi = cumT.length - 1;
-      while (hi - lo > 1) {
-        const mid = (lo + hi) >> 1;
-        if (cumT[mid] <= t) lo = mid; else hi = mid;
-      }
-      const a = (t - cumT[lo]) / ((cumT[hi] - cumT[lo]) || 1);
-      const q0 = r.pts[lo], q1 = r.pts[hi];
-      const x = q0.x + (q1.x - q0.x) * a;
-      const A = q0.A + (q1.A - q0.A) * a;
-      const Mloc = q0.M + (q1.M - q0.M) * a;
-      const px = xPx(x);
-      const py = nozMidY + p.lane * halfHAt(A) * 0.72;
-      const len = 6 + Math.min(18, Mloc * 6);
-      ctx.strokeStyle = Mloc >= 1 ? T.accent : T.inkSoft;
-      ctx.lineWidth = Mloc >= 1 ? 1.8 : 1.3;
+      ctx.strokeStyle = T.ink;
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(px - len * 0.5, py);
-      ctx.lineTo(px + len * 0.5, py);
-      ctx.moveTo(px + len * 0.5 - 3.5, py - 2.4);
-      ctx.lineTo(px + len * 0.5, py);
-      ctx.lineTo(px + len * 0.5 - 3.5, py + 2.4);
+      r.pts.forEach((q, i) => {
+        const xx = xPx(q.x), yy = nozMidY - halfHAt(q.A);
+        if (i === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+      });
       ctx.stroke();
-    });
-    ctx.restore();
+      ctx.beginPath();
+      r.pts.forEach((q, i) => {
+        const xx = xPx(q.x), yy = nozMidY + halfHAt(q.A);
+        if (i === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+      });
+      ctx.stroke();
+      ctx.restore();
 
-    // Nozzle station labels
-    const compactNoz = w < 500;
-    const xtPx = xPx(r.xt);
-    drawLabelPatch(ctx, compactNoz ? `A_in=${fmt(n.Ain, 1)}` : `A_in/A* = ${fmt(n.Ain, 2)}`, padL + 2, topY0 - 10, { size: compactNoz ? 9.5 : 10, align: 'left', color: T.inkSoft });
-    drawLabelPatch(ctx, compactNoz ? `A* (M=1)` : `THROAT A* (M = 1)`, xtPx, topY0 - 10, { size: compactNoz ? 9.5 : 10, color: T.accent });
-    drawLabelPatch(ctx, compactNoz ? `A_e=${fmt(n.Ae, 2)}` : `A_e/A* = ${fmt(n.Ae, 3)}`, padL + pw - 2, topY0 - 10, { size: compactNoz ? 9.5 : 10, align: 'right', color: T.inkSoft });
+      drawCenterLine(ctx, padL - 10, nozMidY, padL + pw + 10, nozMidY);
+
+      // Animated particles inside nozzle (speed proportional to u/a0 = M * sqrt(T/T0))
+      const cumT = [0];
+      for (let i = 1; i < r.pts.length; i++) {
+        const dx = r.pts[i].x - r.pts[i - 1].x;
+        const v0 = r.pts[i - 1].M * Math.sqrt(r.pts[i - 1].T);
+        const v1 = r.pts[i].M * Math.sqrt(r.pts[i].T);
+        cumT.push(cumT[i - 1] + dx / Math.max(0.08, 0.5 * (v0 + v1)));
+      }
+      const totT = cumT[cumT.length - 1] || 1;
+      const shift = state.animPhase * 0.24;
+      ctx.save();
+      nozzleParticles.forEach(p => {
+        const t = (((p.s + shift) % 1) + 1) % 1 * totT;
+        let lo = 0, hi = cumT.length - 1;
+        while (hi - lo > 1) {
+          const mid = (lo + hi) >> 1;
+          if (cumT[mid] <= t) lo = mid; else hi = mid;
+        }
+        const a = (t - cumT[lo]) / ((cumT[hi] - cumT[lo]) || 1);
+        const q0 = r.pts[lo], q1 = r.pts[hi];
+        const x = q0.x + (q1.x - q0.x) * a;
+        const A = q0.A + (q1.A - q0.A) * a;
+        const Mloc = q0.M + (q1.M - q0.M) * a;
+        const px = xPx(x);
+        const py = nozMidY + p.lane * halfHAt(A) * 0.72;
+        const len = 6 + Math.min(18, Mloc * 6);
+        ctx.strokeStyle = Mloc >= 1 ? T.accent : T.inkSoft;
+        ctx.lineWidth = Mloc >= 1 ? 1.8 : 1.3;
+        ctx.beginPath();
+        ctx.moveTo(px - len * 0.5, py);
+        ctx.lineTo(px + len * 0.5, py);
+        ctx.moveTo(px + len * 0.5 - 3.5, py - 2.4);
+        ctx.lineTo(px + len * 0.5, py);
+        ctx.lineTo(px + len * 0.5 - 3.5, py + 2.4);
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      // Nozzle station labels
+      const compactNoz = w < 500;
+      drawLabelPatch(ctx, compactNoz ? `A_in=${fmt(n.Ain, 1)}` : `A_in/A* = ${fmt(n.Ain, 2)}`, padL + 2, topY0 - 10, { size: compactNoz ? 9.5 : 10, align: 'left', color: T.inkSoft });
+      drawLabelPatch(ctx, compactNoz ? `A* (M=1)` : `THROAT A* (M = 1)`, xtPx, topY0 - 10, { size: compactNoz ? 9.5 : 10, color: T.accent });
+      drawLabelPatch(ctx, compactNoz ? `A_e=${fmt(n.Ae, 2)}` : `A_e/A* = ${fmt(n.Ae, 3)}`, padL + pw - 2, topY0 - 10, { size: compactNoz ? 9.5 : 10, align: 'right', color: T.inkSoft });
+    }
 
     // Lower panel: M(x) (left axis, --accent) & p(x)/p0 (right axis, --st-warn)
     const botY0 = topY0 + topH + wallPad + 22;
@@ -2196,13 +2463,13 @@
     ctx.lineWidth = 1.4;
     ctx.strokeRect(padL, botY0, pw, botH);
 
-    // Continuous dashed vertical throat line linking upper contour & lower plot
+    // Continuous dashed vertical throat line (spans contour+plot in 2D, plot only in 3D)
     ctx.save();
     ctx.setLineDash([5, 4]);
     ctx.strokeStyle = T.accentLine;
     ctx.lineWidth = 1.3;
     ctx.beginPath();
-    ctx.moveTo(xtPx, topY0);
+    ctx.moveTo(xtPx, is3d ? botY0 : topY0);
     ctx.lineTo(xtPx, botY0 + botH);
     ctx.stroke();
     // Horizontal M = 1 reference line
@@ -2296,6 +2563,28 @@
     document.getElementById('in-n-Ae').value = state.nozzle.Ae;
     document.getElementById('in-n-Ain').value = state.nozzle.Ain;
   }
+  const figNozzle = document.getElementById('fig-nozzle');
+  attachOrbitControls(figNozzle, {
+    is3D: () => state.nozzle.mode === '3d',
+    inRegion: ev => {
+      const r = figNozzle.getBoundingClientRect();
+      return (ev.clientY - r.top) <= r.height * 0.48;
+    },
+    getCam: () => state.nozzle.cam,
+    getDefault: () => ({ yaw: -0.26, pitch: 0.22 }),
+    yawLimits: () => [-0.95, 0.95],
+    pitchLimits: () => [-0.34, 0.72],
+    redraw: drawNozzle,
+    btnLeft: document.getElementById('btn-noz-rot-l'),
+    btnRight: document.getElementById('btn-noz-rot-r'),
+    btnReset: document.getElementById('btn-noz-rot-reset')
+  });
+  document.getElementById('btn-noz-3d').addEventListener('click', () => {
+    state.nozzle.mode = '3d'; updateNozzleUI();
+  });
+  document.getElementById('btn-noz-2d').addEventListener('click', () => {
+    state.nozzle.mode = '2d'; updateNozzleUI();
+  });
   document.getElementById('btn-noz-sup').addEventListener('click', () => {
     state.nozzle.branch = 'sup'; clearPresetActive('nozzle-presets'); updateNozzleUI();
   });
@@ -2330,7 +2619,9 @@
   window.addEventListener('resize', renderActive);
 
   let lastTs = performance.now();
+  let rafId = 0;
   function tick(ts) {
+    rafId = 0;
     const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
     lastTs = ts;
     if (state.playing && !document.hidden) {
@@ -2338,11 +2629,21 @@
       if (state.view === 'circuit') drawCircuit();
       else if (state.view === 'balance') drawBalance();
       else if (state.view === 'nozzle') drawNozzle();
+      rafId = requestAnimationFrame(tick);
     }
-    requestAnimationFrame(tick);
+  }
+  function ensureRaf() {
+    if (!rafId && state.playing && !document.hidden) {
+      lastTs = performance.now();
+      rafId = requestAnimationFrame(tick);
+    }
   }
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) lastTs = performance.now();
+    if (document.hidden) {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    } else {
+      ensureRaf();
+    }
   });
 
   /* ---------- init ---------- */
@@ -2361,11 +2662,26 @@
   syncNozzleInputs();
   updateNozzleUI();
 
-  // Optional URL hash support (?tab=balance etc.) for direct deep-linking & verification
-  const qTab = new URLSearchParams(window.location.search).get('tab');
+  // Optional URL params (?tab=balance&mode=2d&circuit=open etc.) for direct deep-linking & verification
+  const qParams = new URLSearchParams(window.location.search);
+  const qMode = qParams.get('mode');
+  if (qMode === '2d' || qMode === '3d') {
+    state.circuit.mode = qMode;
+    state.balance.mode = qMode;
+    state.nozzle.mode = qMode;
+    updateCircuitUI();
+    updateBalanceUI();
+    updateNozzleUI();
+  }
+  const qCir = qParams.get('circuit');
+  if (qCir === 'open' || qCir === 'closed') {
+    state.circuit.type = qCir;
+    updateCircuitUI();
+  }
+  const qTab = qParams.get('tab');
   if (qTab && ['circuit', 'balance', 'similarity', 'nozzle', 'about'].includes(qTab)) {
     switchView(qTab);
   }
 
-  requestAnimationFrame(tick);
+  ensureRaf();
 })();

@@ -1,14 +1,18 @@
 /* KChart – lightweight Canvas plotting component for textbook diagrams.
    Lines and points, linear/logarithmic axes, optional right y-axis,
-   annotations (lines, points, shaded bands, text), crosshair readout, toggleable legend. */
+   annotations (lines, points, shaded bands, text), crosshair readout, toggleable legend.
+   Reads all colours from Design Freeze v1.0 CSS custom properties; canvas text uses Iosevka Charon Mono. */
 (function (root) {
   'use strict';
+
+  const CANVAS_MONO = '"Iosevka Charon Mono", ui-monospace, monospace';
 
   const fmtNum = (v, digits) => {
     if (!isFinite(v)) return '–';
     const a = Math.abs(v);
     const d = digits !== undefined ? digits : a >= 1000 ? 0 : a >= 100 ? 1 : a >= 10 ? 2 : a >= 1 ? 2 : a >= 0.01 ? 3 : 4;
-    return v.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: d });
+    const s = v.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: d });
+    return s.replace(/^-/, '−');
   };
 
   function niceStep(span, target) {
@@ -70,6 +74,7 @@
       this.canvas.addEventListener('touchend', () => { this.mouse = null; this.draw(); });
       this.ro = new ResizeObserver(() => this.draw());
       this.ro.observe(this.wrap);
+      root.addEventListener('resize', () => this.draw());
     }
 
     _local(e) {
@@ -150,16 +155,22 @@
       }
       const ctx = this.canvas.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, W, H);
 
       const col = {
-        grid: cssVar('--chart-grid', 'rgba(255,255,255,0.07)'), axis: cssVar('--chart-axis', 'rgba(255,255,255,0.35)'),
-        text: cssVar('--text-secondary', '#94a3b8'), strong: cssVar('--text-primary', '#e2e8f0'),
-        cross: cssVar('--chart-cross', 'rgba(255,255,255,0.35)'),
+        paper: cssVar('--draw-paper', '#0a101a'),
+        grid: cssVar('--draw-grid', 'rgba(233, 237, 245, 0.065)'),
+        axis: cssVar('--draw-dim', '#7f8b9f'),
+        text: cssVar('--draw-ink-soft', '#a8b3c5'),
+        strong: cssVar('--draw-ink', '#e9edf5'),
+        cross: cssVar('--draw-ink-soft', '#a8b3c5'),
       };
+      ctx.fillStyle = col.paper;
+      ctx.fillRect(0, 0, W, H);
+
       const hasRight = this.series.some((s) => s.axis === 'right');
       const m = { l: 58, r: hasRight ? 58 : 16, t: 12, b: 40 };
       const pw = W - m.l - m.r, ph = H - m.t - m.b;
+      if (pw <= 10 || ph <= 10) return;
       const xr = this._range('x'), yr = this._range('y'), y2r = hasRight ? this._range('y2') : null;
       const map = (r, v, a, b) => {
         if (r.log) return a + (Math.log10(v) - Math.log10(r.lo)) / (Math.log10(r.hi) - Math.log10(r.lo)) * (b - a);
@@ -174,7 +185,7 @@
       };
       this._geom = { X, Y, Y2, m, pw, ph };
 
-      ctx.font = '11px ' + cssVar('--font-mono', 'monospace');
+      ctx.font = '11px ' + CANVAS_MONO;
       // Grid and axes
       const xt = xr.log ? logTicks(xr.lo, xr.hi) : linTicks(xr.lo, xr.hi, Math.max(3, Math.floor(pw / 80)));
       const yt = yr.log ? logTicks(yr.lo, yr.hi) : linTicks(yr.lo, yr.hi, Math.max(3, Math.floor(ph / 45)));
@@ -204,9 +215,9 @@
       ctx.strokeRect(m.l + 0.5, m.t + 0.5, pw, ph);
 
       // Axis labels
-      ctx.fillStyle = col.text; ctx.font = '12px ' + cssVar('--font-sans', 'sans-serif');
+      ctx.fillStyle = col.text; ctx.font = '11px ' + CANVAS_MONO;
       ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-      ctx.fillText(this.opts.xLabel, m.l + pw / 2, H - 2);
+      ctx.fillText(this.opts.xLabel, m.l + pw / 2, H - 3);
       ctx.save(); ctx.translate(12, m.t + ph / 2); ctx.rotate(-Math.PI / 2); ctx.textBaseline = 'middle';
       ctx.fillText(this.opts.yLabel, 0, 0); ctx.restore();
       if (y2r && this.opts.y2Label) {
@@ -257,21 +268,34 @@
       }
 
       // Line and point annotations
-      ctx.font = '11px ' + cssVar('--font-sans', 'sans-serif');
+      ctx.font = '10.5px ' + CANVAS_MONO;
       for (const a of this.annotations) {
         ctx.strokeStyle = a.color || col.axis; ctx.fillStyle = a.color || col.text;
         ctx.setLineDash(a.dash || [4, 4]); ctx.lineWidth = a.width || 1;
         if (a.type === 'vline') {
           const px = X(a.x); ctx.beginPath(); ctx.moveTo(px, m.t); ctx.lineTo(px, m.t + ph); ctx.stroke();
           if (a.label) {
-            // Place label to the left of the line if it would overflow the right edge
-            const left = px + 4 + ctx.measureText(a.label).width > m.l + pw;
-            ctx.setLineDash([]); ctx.textAlign = left ? 'right' : 'left'; ctx.textBaseline = 'top';
-            ctx.fillText(a.label, px + (left ? -4 : 4), m.t + 4 + (a.row || 0) * 14);
+            const tw = ctx.measureText(a.label).width;
+            const left = px + 4 + tw > m.l + pw;
+            const lx = px + (left ? -4 : 4), ly = m.t + 4 + (a.row || 0) * 15;
+            ctx.setLineDash([]);
+            ctx.fillStyle = col.paper;
+            ctx.fillRect(left ? lx - tw - 2 : lx - 2, ly - 1, tw + 4, 13);
+            ctx.fillStyle = a.color || col.text;
+            ctx.textAlign = left ? 'right' : 'left'; ctx.textBaseline = 'top';
+            ctx.fillText(a.label, lx, ly);
           }
         } else if (a.type === 'hline') {
           const py = (a.axis === 'right' ? Y2 : Y)(a.y); ctx.beginPath(); ctx.moveTo(m.l, py); ctx.lineTo(m.l + pw, py); ctx.stroke();
-          if (a.label) { ctx.setLineDash([]); ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillText(a.label, m.l + pw - 4, py - 2); }
+          if (a.label) {
+            const tw = ctx.measureText(a.label).width;
+            ctx.setLineDash([]);
+            ctx.fillStyle = col.paper;
+            ctx.fillRect(m.l + pw - tw - 6, py - 14, tw + 4, 13);
+            ctx.fillStyle = a.color || col.text;
+            ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+            ctx.fillText(a.label, m.l + pw - 4, py - 2);
+          }
         } else if (a.type === 'segment') {
           ctx.beginPath(); ctx.moveTo(X(a.x0), Y(a.y0)); ctx.lineTo(X(a.x1), Y(a.y1)); ctx.stroke();
           if (a.label) { ctx.setLineDash([]); ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(a.label, X(a.x1) + 3, Y(a.y1) - 1); }
@@ -280,14 +304,16 @@
           const px = X(a.x), py = (a.axis === 'right' ? Y2 : Y)(a.y);
           ctx.beginPath(); ctx.arc(px, py, a.r || 5, 0, Math.PI * 2);
           ctx.fillStyle = a.fill || a.color || col.strong; ctx.fill();
-          ctx.lineWidth = 2; ctx.strokeStyle = cssVar('--bg-primary', '#000'); ctx.stroke();
+          ctx.lineWidth = 2; ctx.strokeStyle = col.paper; ctx.stroke();
           if (a.label) {
-            // Place below point if near top, and left if near right edge
             const w = ctx.measureText(a.label).width;
             const right = a.align === 'right' || (a.align !== 'left' && px + 8 + w > m.l + pw);
             const below = py - 18 < m.t;
+            const lx = px + (right ? -8 : 8), ly = below ? py + 4 : py - 4;
+            ctx.fillStyle = col.paper;
+            ctx.fillRect(right ? lx - w - 2 : lx - 2, below ? ly - 1 : ly - 12, w + 4, 13);
             ctx.fillStyle = a.color || col.strong; ctx.textAlign = right ? 'right' : 'left'; ctx.textBaseline = below ? 'top' : 'bottom';
-            ctx.fillText(a.label, px + (right ? -8 : 8), below ? py + 4 : py - 4);
+            ctx.fillText(a.label, lx, ly);
           }
         } else if (a.type === 'text') {
           ctx.setLineDash([]); ctx.textAlign = a.align || 'left'; ctx.textBaseline = 'middle';

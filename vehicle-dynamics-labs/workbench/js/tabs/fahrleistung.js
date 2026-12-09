@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   const K = root.KfzDyn, L = K.laengs, g = K.core.G;
-  const { el, COL } = root.UI;
+  const { el, COL, PAL } = root.UI;
   const UI = root.UI;
 
   const D = L.DEFAULTS;
@@ -55,17 +55,17 @@
     const grades = [...new Set([0, 0.1, 0.2, 0.3, p.p])].sort((a, b) => a - b);
     for (const q of grades) {
       const cur = Math.abs(q - p.p) < 1e-9;
-      const style = { color: cur ? '#e2e8f0' : '#64748b', dash: cur ? [] : [5, 4], width: cur ? 1.8 : 1.2 };
+      const style = { color: cur ? PAL.ink : PAL.dim, dash: cur ? [] : [5, 4], width: cur ? 1.8 : 1.2 };
       const name = `Demand p = ${Math.round(q * 1000) / 10} %`;
       zSeries.push({ name, ...style, x: Vd.map((v) => v * 3.6), y: Vd.map((v) => L.demand(p, v, q) / 1000) });
       pSeries.push({ name, ...style, x: Vd.map((v) => v * 3.6), y: Vd.map((v) => L.demand(p, v, q) * v / 1000) });
     }
 
     const vm = L.vmax(p);
-    const ann = vm.gear >= 0 ? [{ type: 'vline', x: vm.v * 3.6, color: '#fbbf24', label: `vmax ${Math.round(vm.v * 3.6)} km/h` }] : [];
+    const ann = vm.gear >= 0 ? [{ type: 'vline', x: vm.v * 3.6, color: PAL.warn, label: `vmax ${Math.round(vm.v * 3.6)} km/h` }] : [];
     charts.z.set(zSeries, ann);
     charts.p.set(pSeries, ann);
-    charts.a.set(aSeries, [{ type: 'hline', y: 0, color: '#94a3b8', dash: [] }]);
+    charts.a.set(aSeries, [{ type: 'hline', y: 0, color: PAL.soft, dash: [] }]);
 
     // Engine map
     const N = K.core.linspace(p.nMin, p.nMax, 160);
@@ -81,11 +81,11 @@
     const at100 = L.accelerationRun(p, 100 / 3.6, 0.01);
     const t1000 = L.timeForDistance(p, 1000);
     const shifts = [];
-    for (let i = 1; i < run.gear.length; i++) if (run.gear[i] !== run.gear[i - 1]) shifts.push({ type: 'vline', x: run.t[i], color: '#475569', label: `G${run.gear[i] + 1}`, row: 0 });
+    for (let i = 1; i < run.gear.length; i++) if (run.gear[i] !== run.gear[i - 1]) shifts.push({ type: 'vline', x: run.t[i], color: PAL.dim, label: `G${run.gear[i] + 1}`, row: 0 });
     charts.run.set([
       { name: 'v [km/h]', color: COL[0], x: run.t, y: run.v.map((v) => v * 3.6) },
       { name: 'x [m]', color: COL[2], axis: 'right', x: run.t, y: run.x },
-    ], shifts.concat(at100.reached ? [{ type: 'point', x: at100.tEnd, y: 100, label: `100 km/h in ${KFmt(at100.tEnd, 1)} s`, fill: '#fbbf24' }] : []));
+    ], shifts.concat(at100.reached ? [{ type: 'point', x: at100.tEnd, y: 100, label: `100 km/h in ${KFmt(at100.tEnd, 1)} s`, fill: PAL.warn }] : []));
 
     const grade = L.gradeability(p);
     UI.kpis(kpiEl, [

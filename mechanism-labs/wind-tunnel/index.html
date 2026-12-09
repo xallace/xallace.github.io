@@ -68,15 +68,27 @@
 
             <div class="plate-card">
               <div class="plate-card-head">
-                <span class="plate-fig-label">FIG. 1 · WIND TUNNEL CIRCUIT, SIDE VIEW</span>
+                <span class="plate-fig-label" id="lbl-fig-circuit">FIG. 1 · WIND TUNNEL CIRCUIT (3D CUTAWAY)</span>
                 <div class="plate-head-controls">
-                  <button class="mini-btn active" id="btn-cir-closed" type="button">Closed-return</button>
-                  <button class="mini-btn" id="btn-cir-open" type="button">Open-circuit</button>
+                  <div class="btn-seg" role="group" aria-label="Circuit view mode">
+                    <button class="mini-btn active" id="btn-cir-3d" type="button" aria-pressed="true">3D</button>
+                    <button class="mini-btn" id="btn-cir-2d" type="button" aria-pressed="false">2D Section</button>
+                  </div>
+                  <button class="mini-btn active" id="btn-cir-cutaway" type="button" aria-pressed="true">Cutaway</button>
+                  <div class="btn-seg" role="group" aria-label="Circuit layout">
+                    <button class="mini-btn active" id="btn-cir-closed" type="button">Closed-return</button>
+                    <button class="mini-btn" id="btn-cir-open" type="button">Open-circuit</button>
+                  </div>
                   <button class="mini-btn" id="btn-cir-play" type="button" aria-pressed="true">Pause</button>
-                  <span class="plate-fig-note">marker speed ∝ U(x)</span>
+                  <div class="btn-seg orbit-group" id="cir-orbit-tools" role="group" aria-label="Circuit 3D camera">
+                    <button class="mini-btn icon-btn" id="btn-cir-rot-l" type="button" title="Rotate left" aria-label="Rotate circuit left">⟲</button>
+                    <button class="mini-btn" id="btn-cir-rot-reset" type="button" title="Reset camera">Reset</button>
+                    <button class="mini-btn icon-btn" id="btn-cir-rot-r" type="button" title="Rotate right" aria-label="Rotate circuit right">⟳</button>
+                  </div>
                 </div>
               </div>
-              <canvas class="plate-canvas circuit-canvas" id="fig-circuit"></canvas>
+              <canvas class="plate-canvas circuit-canvas is-3d" id="fig-circuit" tabindex="0" aria-label="Interactive 3D and 2D wind tunnel circuit schematic"></canvas>
+              <div class="stage-hint-bar" id="hint-circuit">Drag to orbit · Scroll or buttons to rotate · Double-click to reset · Marker speed ∝ U(x)</div>
             </div>
 
             <div class="panel-card part-key-card">
@@ -164,13 +176,22 @@
 
             <div class="plate-card">
               <div class="plate-card-head">
-                <span class="plate-fig-label">FIG. 2 · THREE-COMPONENT BALANCE &amp; AIRFOIL FORCES</span>
+                <span class="plate-fig-label" id="lbl-fig-balance">FIG. 2 · THREE-COMPONENT BALANCE (3D RIG)</span>
                 <div class="plate-head-controls">
+                  <div class="btn-seg" role="group" aria-label="Balance view mode">
+                    <button class="mini-btn active" id="btn-bal-3d" type="button" aria-pressed="true">3D</button>
+                    <button class="mini-btn" id="btn-bal-2d" type="button" aria-pressed="false">2D Section</button>
+                  </div>
                   <button class="mini-btn" id="btn-bal-play" type="button" aria-pressed="true">Pause</button>
-                  <span class="plate-fig-note">L, D invariant · M shifts with x_ref</span>
+                  <div class="btn-seg orbit-group" id="bal-orbit-tools" role="group" aria-label="Balance 3D camera">
+                    <button class="mini-btn icon-btn" id="btn-bal-rot-l" type="button" title="Rotate left" aria-label="Rotate balance left">⟲</button>
+                    <button class="mini-btn" id="btn-bal-rot-reset" type="button" title="Reset camera">Reset</button>
+                    <button class="mini-btn icon-btn" id="btn-bal-rot-r" type="button" title="Rotate right" aria-label="Rotate balance right">⟳</button>
+                  </div>
                 </div>
               </div>
-              <canvas class="plate-canvas balance-canvas" id="fig-balance"></canvas>
+              <canvas class="plate-canvas balance-canvas is-3d" id="fig-balance" tabindex="0" aria-label="Interactive 3D and 2D three-component balance rig"></canvas>
+              <div class="stage-hint-bar" id="hint-balance">Drag to orbit · Scroll or buttons to rotate · Double-click to reset · L, D invariant; M shifts with x_ref</div>
             </div>
 
             <div class="panel-card notebook-card">
@@ -353,14 +374,26 @@
 
             <div class="plate-card">
               <div class="plate-card-head">
-                <span class="plate-fig-label">FIG. 4 · CONVERGENT–DIVERGENT NOZZLE (QUASI-1D ISENTROPIC, γ = 1.4)</span>
+                <span class="plate-fig-label" id="lbl-fig-nozzle">FIG. 4 · CONVERGENT–DIVERGENT NOZZLE (3D + QUASI-1D PLOT, γ = 1.4)</span>
                 <div class="plate-head-controls">
-                  <button class="mini-btn active" id="btn-noz-sup" type="button">Supersonic</button>
-                  <button class="mini-btn" id="btn-noz-sub" type="button">Subsonic</button>
+                  <div class="btn-seg" role="group" aria-label="Nozzle view mode">
+                    <button class="mini-btn active" id="btn-noz-3d" type="button" aria-pressed="true">3D</button>
+                    <button class="mini-btn" id="btn-noz-2d" type="button" aria-pressed="false">2D Contour</button>
+                  </div>
+                  <div class="btn-seg" role="group" aria-label="Nozzle flow branch">
+                    <button class="mini-btn active" id="btn-noz-sup" type="button">Supersonic</button>
+                    <button class="mini-btn" id="btn-noz-sub" type="button">Subsonic</button>
+                  </div>
                   <button class="mini-btn" id="btn-noz-play" type="button" aria-pressed="true">Pause</button>
+                  <div class="btn-seg orbit-group" id="noz-orbit-tools" role="group" aria-label="Nozzle 3D camera">
+                    <button class="mini-btn icon-btn" id="btn-noz-rot-l" type="button" title="Rotate left" aria-label="Rotate nozzle left">⟲</button>
+                    <button class="mini-btn" id="btn-noz-rot-reset" type="button" title="Reset camera">Reset</button>
+                    <button class="mini-btn icon-btn" id="btn-noz-rot-r" type="button" title="Rotate right" aria-label="Rotate nozzle right">⟳</button>
+                  </div>
                 </div>
               </div>
-              <canvas class="plate-canvas nozzle-canvas" id="fig-nozzle"></canvas>
+              <canvas class="plate-canvas nozzle-canvas is-3d" id="fig-nozzle" tabindex="0" aria-label="Interactive 3D and 2D convergent-divergent nozzle with Mach and pressure plots"></canvas>
+              <div class="stage-hint-bar" id="hint-nozzle">Drag upper 3D nozzle to orbit · Scroll or buttons to rotate · Double-click to reset</div>
             </div>
           </div>
 
@@ -441,6 +474,7 @@
   </div>
 
   <script src="model.js"></script>
+  <script src="scene3d.js"></script>
   <script src="app.js"></script>
   <script src="/fonts/xallace-type.js" defer></script>
 </body>

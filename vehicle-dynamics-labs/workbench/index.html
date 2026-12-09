@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="slate">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="/fonts/xallace-type.css">
+  <link rel="stylesheet" href="/design/xallace-ui.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vehicle Dynamics Workbench · Vehicle Dynamics Labs</title>
+  <meta name="description" content="Full-system simulation workbench from Mitschke/Wallentowitz, Dynamik der Kraftfahrzeuge: 3D tires, driving performance, braking, stochastic vibrations, and single-track handling." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%23111722%22/><circle cx=%2250%22 cy=%2250%22 r=%2228%22 fill=%22none%22 stroke=%22%237aa3c8%22 stroke-width=%228%22/><circle cx=%2250%22 cy=%2250%22 r=%228%22 fill=%22%237aa3c8%22/></svg>" />
+  <link rel="stylesheet" href="vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="header-left">
+        <a href="https://xallace.github.io/#simulations" class="pill-btn back-chip" title="Back to xallace.github.io">← Portfolio</a>
+        <a href="../" class="pill-btn" title="Back to Vehicle Dynamics Labs">Vehicle Dynamics Labs</a>
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.4"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/></svg>
+        </div>
+        <div class="brand-text">
+          <h1>Vehicle Dynamics Workbench <span class="sub-tag">MITSCHKE/WALLENTOWITZ</span></h1>
+          <p class="source-ref">Full-system models · 5th ed. 2014 · 57 textbook checks</p>
+        </div>
+      </div>
+      <nav class="main-tabs" id="tabs" role="tablist" aria-label="Workbench modules"></nav>
+    </header>
+
+    <main class="workspace" id="tab-host"></main>
+
+    <footer class="site-footer">
+      <span>Model checks: <code>node tests/verify.mjs</code> · Source: Mitschke/Wallentowitz, <i>Dynamik der Kraftfahrzeuge</i>, 5th ed. 2014</span>
+      <span>Vehicle Dynamics Labs · <a href="https://xallace.github.io" target="_blank" rel="noopener noreferrer">xallace.github.io</a></span>
+    </footer>
+  </div>
+
+  <script src="vendor/three/three.min.js"></script>
+  <script src="vendor/three/OrbitControls.js"></script>
+  <script src="vendor/katex/katex.min.js"></script>
+
+  <script src="js/engine/core.js"></script>
+  <script src="js/engine/reifen.js"></script>
+  <script src="js/engine/laengs.js"></script>
+  <script src="js/engine/bremsung.js"></script>
+  <script src="js/engine/schwingung.js"></script>
+  <script src="js/engine/einspur.js"></script>
+  <script src="js/engine/data.js"></script>
+  <script src="js/engine/pruefung.js"></script>
+
+  <script src="js/ui/chart.js"></script>
+  <script src="js/ui/controls.js"></script>
+  <script src="js/ui/reifen3d.js"></script>
+
+  <script src="js/tabs/reifen.js"></script>
+  <script src="js/tabs/fahrleistung.js"></script>
+  <script src="js/tabs/bremsung.js"></script>
+  <script src="js/tabs/schwingung.js"></script>
+  <script src="js/tabs/fahrverhalten.js"></script>
+  <script src="js/tabs/pruefung.js"></script>
+  <script src="js/app.js"></script>
+  <script src="/fonts/xallace-type.js" defer></script>
+</body>
+</html>

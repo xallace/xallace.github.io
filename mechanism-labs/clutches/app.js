@@ -44,6 +44,12 @@
     playing: !reducedMotion,
     // Tab 1 · Types
     typeId: 'claw',
+    typesMode: '3d',
+    cutaway: true,
+    exploded: false,
+    camYaw: 1.12,
+    camPitch: 0.24,
+    camZoom: 1.0,
     tEngaged: true,
     tRpm1: 600,
     tLoad: 60,
@@ -56,6 +62,7 @@
     animEngage: 1,
     animLift: 0,
     animShear: 0,
+    animExplode: 0,
     slipPhase: 0,
     // Tab 2 · Friction torque
     friction: {
@@ -1703,6 +1710,105 @@
     ).join('');
   }
 
+  /* ---------- Tab 1 · 3D WebGL Stage & Fallback Controller ---------- */
+
+  let renderer3D = null;
+  let webglAvailable = false;
+
+  function initRenderer3D() {
+    const cv3d = $('fig-types-3d');
+    if (cv3d && window.Clutch3D) {
+      renderer3D = window.Clutch3D.createRenderer(cv3d);
+    }
+    webglAvailable = Boolean(renderer3D);
+    if (!webglAvailable) {
+      state.typesMode = '2d';
+    }
+  }
+
+  function resetCamera(redraw = true) {
+    if (window.Clutch3D) {
+      const p = window.Clutch3D.homePoseFor(state.typeId);
+      state.camYaw = p.yaw;
+      state.camPitch = p.pitch;
+      state.camZoom = p.zoom;
+    } else {
+      state.camYaw = 1.12;
+      state.camPitch = 0.24;
+      state.camZoom = 1.0;
+    }
+    if (redraw) drawTypesStage();
+  }
+
+  function syncTypesModeUI() {
+    const is3D = state.typesMode === '3d' && webglAvailable;
+    const meta = M.CLUTCH_TYPES.find(t => t.id === state.typeId) || M.CLUTCH_TYPES[0];
+    const idx = M.CLUTCH_TYPES.findIndex(t => t.id === meta.id) + 1;
+
+    $('fig-types-3d').classList.toggle('hidden', !is3D);
+    $('fig-types').classList.toggle('hidden', is3D);
+    $('stage-3d-legend').classList.toggle('hidden', !is3D);
+    $('orbit-controls').classList.toggle('hidden', !is3D);
+    $('btn-cutaway').classList.toggle('hidden', !is3D);
+    $('btn-explode').classList.toggle('hidden', !is3D);
+
+    $('btn-mode-3d').disabled = !webglAvailable;
+    $('btn-mode-3d').classList.toggle('active', is3D);
+    $('btn-mode-3d').setAttribute('aria-pressed', String(is3D));
+    $('btn-mode-2d').classList.toggle('active', !is3D);
+    $('btn-mode-2d').setAttribute('aria-pressed', String(!is3D));
+
+    $('btn-cutaway').classList.toggle('active', state.cutaway);
+    $('btn-cutaway').setAttribute('aria-pressed', String(state.cutaway));
+    $('btn-explode').classList.toggle('active', state.exploded);
+    $('btn-explode').setAttribute('aria-pressed', String(state.exploded));
+
+    $('t-fig-label').textContent = is3D
+      ? `FIG. 1.${idx} · ${meta.name.toUpperCase()} — 3D VIEW`
+      : `FIG. 1.${idx} · ${meta.name.toUpperCase()} — 2D SECTION SCHEMATIC`;
+
+    $('t-stage-hint').textContent = is3D
+      ? 'Drag to orbit · Scroll to zoom · Double-click to reset · Switch 3D / 2D Section, Cutaway, or Explode above'
+      : ('ISO-128 section schematic · driving left · driven right · torque path in ochre' +
+         (webglAvailable ? '' : ' · 3D WebGL unavailable'));
+  }
+
+  function drawTypesStage() {
+    if (state.typesMode === '3d' && renderer3D) {
+      const cv3d = $('fig-types-3d');
+      if (!cv3d || !cv3d.offsetParent) return;
+      const res = M.evaluateType(state.typeId, {
+        engaged: state.tEngaged,
+        rpm1: state.tRpm1,
+        loadTorque: state.tLoad,
+        capacity: state.tCap,
+        overrun: state.tOverrun,
+        pinIntact: state.tPinIntact
+      });
+      const ok = renderer3D.draw({
+        typeId: state.typeId,
+        yaw: state.camYaw,
+        pitch: state.camPitch,
+        zoom: state.camZoom,
+        cut: state.cutaway,
+        separate: state.animExplode,
+        angleA: state.theta1,
+        angleB: state.theta2,
+        sim: {
+          engaged: res.engaged,
+          powerPath: res.powerPath,
+          status: res.status,
+          sheared: Boolean(res.sheared),
+          engage: state.animEngage,
+          shoeLift: state.animLift,
+          preloadFrac: (state.tCap - 20) / 220
+        }
+      });
+      if (ok) return;
+    }
+    drawTypesCanvas();
+  }
+
   /* ---------- Tab 1 · Types UI ---------- */
 
   function buildTypeSelector() {
@@ -1725,8 +1831,20 @@
     state.tCap = meta.defaults.capacity;
     state.tOverrun = Boolean(meta.defaults.overrun);
     state.tPinIntact = true;
-    state.animEngage = state.tEngaged ? 1 : 0;
-    state.animShear = 0;
+    state.theta1 = 0;
+    state.theta2 = 0;
+    const initRes = M.evaluateType(meta.id, {
+      engaged: state.tEngaged,
+      rpm1: state.tRpm1,
+      loadTorque: state.tLoad,
+      capacity: state.tCap,
+      overrun: state.tOverrun,
+      pinIntact: state.tPinIntact
+    });
+    state.animEngage = initRes.engaged ? 1 : 0;
+    state.animLift = initRes.shoeLift ?? 0;
+    state.animShear = initRes.sheared ? 1 : 0;
+    resetCamera(false);
 
     $('type-selector').querySelectorAll('.type-btn').forEach(b => b.classList.toggle('active', b.dataset.type === meta.id));
 
@@ -1763,12 +1881,11 @@
     else $('lbl-t-cap').textContent = 'Friction torque capacity';
 
     // Update prose & chips
-    const idx = M.CLUTCH_TYPES.findIndex(t => t.id === meta.id) + 1;
-    $('t-fig-label').textContent = `FIG. 1.${idx} · ${meta.name.toUpperCase()} — SECTION SCHEMATIC`;
     $('t-name').textContent = meta.name;
     $('t-chips').innerHTML = meta.chips.map(c => `<span class="chip ${c.kind}">${c.text}</span>`).join('');
     $('t-summary').textContent = meta.summary;
     $('t-notes').innerHTML = meta.notes.map(n => `<li>${n}</li>`).join('');
+    syncTypesModeUI();
 
     updateTypes();
   }
@@ -1825,8 +1942,9 @@
       state.animEngage = res.engaged ? 1 : 0;
       state.animLift = res.shoeLift ?? 0;
       state.animShear = res.sheared ? 1 : 0;
+      state.animExplode = state.exploded ? 1 : 0;
     }
-    drawTypesCanvas();
+    drawTypesStage();
   }
 
   /* ---------- Tab 2 · Friction Torque UI ---------- */
@@ -2180,7 +2298,7 @@
   }
 
   function redrawCurrent() {
-    if (state.view === 'types') drawTypesCanvas();
+    if (state.view === 'types') drawTypesStage();
     else if (state.view === 'friction') drawFrictionCanvas();
     else if (state.view === 'engagement') drawEngagementCanvas();
     else if (state.view === 'auto') drawAutoCanvas();
@@ -2191,6 +2309,96 @@
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => setView(btn.dataset.view));
   });
+
+  // Tab 1 viewport & 3D controls
+  $('btn-mode-3d').addEventListener('click', () => {
+    if (!webglAvailable) return;
+    state.typesMode = '3d';
+    syncTypesModeUI();
+    drawTypesStage();
+  });
+  $('btn-mode-2d').addEventListener('click', () => {
+    state.typesMode = '2d';
+    syncTypesModeUI();
+    drawTypesStage();
+  });
+  $('btn-cutaway').addEventListener('click', () => {
+    state.cutaway = !state.cutaway;
+    syncTypesModeUI();
+    drawTypesStage();
+  });
+  $('btn-explode').addEventListener('click', () => {
+    state.exploded = !state.exploded;
+    if (reducedMotion || !state.playing) state.animExplode = state.exploded ? 1 : 0;
+    syncTypesModeUI();
+    drawTypesStage();
+  });
+
+  $('btn-orbit-left').addEventListener('click', () => { state.camYaw -= 0.28; drawTypesStage(); });
+  $('btn-orbit-right').addEventListener('click', () => { state.camYaw += 0.28; drawTypesStage(); });
+  $('btn-orbit-reset').addEventListener('click', () => resetCamera(true));
+
+  // Direct drag-to-orbit, wheel-to-zoom, double-click reset & keyboard orbit on 3D canvas
+  (function wireCanvas3D() {
+    const cv = $('fig-types-3d');
+    if (!cv) return;
+    let drag = null;
+    cv.addEventListener('pointerdown', e => {
+      if (drag || e.button !== 0) return;
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      cv.setPointerCapture(e.pointerId);
+      cv.classList.add('dragging');
+    });
+    cv.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      state.camYaw += (e.clientX - drag.x) * 0.009;
+      state.camPitch = Math.max(-1.42, Math.min(1.42, state.camPitch + (e.clientY - drag.y) * 0.009));
+      drag.x = e.clientX;
+      drag.y = e.clientY;
+      drawTypesStage();
+    });
+    const endDrag = () => { drag = null; cv.classList.remove('dragging'); };
+    cv.addEventListener('pointerup', endDrag);
+    cv.addEventListener('lostpointercapture', endDrag);
+    cv.addEventListener('pointercancel', endDrag);
+
+    cv.addEventListener('wheel', e => {
+      e.preventDefault();
+      const factor = Math.exp(-e.deltaY * 0.0012);
+      state.camZoom = Math.max(0.60, Math.min(1.75, state.camZoom * factor));
+      drawTypesStage();
+    }, { passive: false });
+
+    cv.addEventListener('dblclick', () => resetCamera(true));
+
+    cv.addEventListener('keydown', e => {
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', '0', '+', '=', '-', '_'].includes(e.key)) return;
+      e.preventDefault();
+      if (e.key === 'ArrowLeft') state.camYaw -= 0.16;
+      else if (e.key === 'ArrowRight') state.camYaw += 0.16;
+      else if (e.key === 'ArrowUp') state.camPitch = Math.max(-1.42, state.camPitch - 0.14);
+      else if (e.key === 'ArrowDown') state.camPitch = Math.min(1.42, state.camPitch + 0.14);
+      else if (e.key === '+' || e.key === '=') state.camZoom = Math.min(1.75, state.camZoom * 1.1);
+      else if (e.key === '-' || e.key === '_') state.camZoom = Math.max(0.60, state.camZoom / 1.1);
+      else resetCamera(false);
+      drawTypesStage();
+    });
+
+    cv.addEventListener('webglcontextlost', e => {
+      e.preventDefault();
+      renderer3D = null;
+      webglAvailable = false;
+      state.typesMode = '2d';
+      syncTypesModeUI();
+      drawTypesStage();
+    });
+    cv.addEventListener('webglcontextrestored', () => {
+      initRenderer3D();
+      if (webglAvailable) state.typesMode = '3d';
+      syncTypesModeUI();
+      drawTypesStage();
+    });
+  })();
 
   // Tab 1 controls
   $('btn-play').addEventListener('click', () => {
@@ -2236,6 +2444,7 @@
     state.tLoad = Math.min(220, state.tCap + 40);
     $('in-t-load').value = state.tLoad;
     state.tPinIntact = false;
+    if (!state.playing) state.theta1 += 0.35;
     updateTypes();
   });
 
@@ -2342,29 +2551,37 @@
   function tick(ts) {
     const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
     lastTs = ts;
-    if (state.playing && !document.hidden && state.view === 'types') {
-      const res = M.evaluateType(state.typeId, {
-        engaged: state.tEngaged,
-        rpm1: state.tRpm1,
-        loadTorque: state.tLoad,
-        capacity: state.tCap,
-        overrun: state.tOverrun,
-        pinIntact: state.tPinIntact
-      });
-      // Visual angular speed proportional to real omega (600 rpm => ~1.0 rev/s visual)
-      const visScale = (2 * Math.PI) / M.rpmToRad(600);
-      state.theta1 = (state.theta1 + res.omega1 * visScale * dt) % (200 * Math.PI);
-      state.theta2 = (state.theta2 + res.omega2 * visScale * dt) % (200 * Math.PI);
-      state.slipPhase += dt;
+    if (!document.hidden && state.view === 'types') {
+      const targetExplode = state.exploded ? 1 : 0;
+      if (state.playing) {
+        const res = M.evaluateType(state.typeId, {
+          engaged: state.tEngaged,
+          rpm1: state.tRpm1,
+          loadTorque: state.tLoad,
+          capacity: state.tCap,
+          overrun: state.tOverrun,
+          pinIntact: state.tPinIntact
+        });
+        // Visual angular speed proportional to real omega (600 rpm => ~1.0 rev/s visual)
+        const visScale = (2 * Math.PI) / M.rpmToRad(600);
+        state.theta1 = (state.theta1 + res.omega1 * visScale * dt) % (200 * Math.PI);
+        state.theta2 = (state.theta2 + res.omega2 * visScale * dt) % (200 * Math.PI);
+        state.slipPhase += dt;
 
-      const targetEng = res.engaged ? 1 : 0;
-      state.animEngage += (targetEng - state.animEngage) * Math.min(1, dt * 10);
-      const targetLift = res.shoeLift ?? 0;
-      state.animLift += (targetLift - state.animLift) * Math.min(1, dt * 8);
-      const targetShear = res.sheared ? 1 : 0;
-      state.animShear += (targetShear - state.animShear) * Math.min(1, dt * 12);
+        const targetEng = res.engaged ? 1 : 0;
+        state.animEngage += (targetEng - state.animEngage) * Math.min(1, dt * 10);
+        const targetLift = res.shoeLift ?? 0;
+        state.animLift += (targetLift - state.animLift) * Math.min(1, dt * 8);
+        const targetShear = res.sheared ? 1 : 0;
+        state.animShear += (targetShear - state.animShear) * Math.min(1, dt * 12);
+        state.animExplode += (targetExplode - state.animExplode) * Math.min(1, dt * 9);
 
-      drawTypesCanvas();
+        drawTypesStage();
+      } else if (!reducedMotion && Math.abs(targetExplode - state.animExplode) > 0.002) {
+        state.animExplode += (targetExplode - state.animExplode) * Math.min(1, dt * 10);
+        if (Math.abs(targetExplode - state.animExplode) <= 0.002) state.animExplode = targetExplode;
+        drawTypesStage();
+      }
     }
     requestAnimationFrame(tick);
   }
@@ -2373,6 +2590,10 @@
     if (!document.hidden) lastTs = performance.now();
   });
   window.addEventListener('resize', redrawCurrent);
+  if (typeof ResizeObserver !== 'undefined') {
+    const stageWrap = document.querySelector('.stage-wrap');
+    if (stageWrap) new ResizeObserver(() => { if (state.view === 'types') drawTypesStage(); }).observe(stageWrap);
+  }
 
   /* ---------- Bootstrap ---------- */
   if (reducedMotion) {
@@ -2381,6 +2602,7 @@
     $('btn-play').setAttribute('aria-pressed', 'false');
   }
 
+  initRenderer3D();
   buildTypeSelector();
   selectType('claw');
   syncFrictionInputs();
@@ -2390,13 +2612,28 @@
   syncAutoInputs();
   updateAuto();
 
-  // Optional URL query deep-links (?tab=friction&type=freewheel&mode=shearpin)
+  // Optional URL query deep-links (?tab=friction&type=freewheel&mode=shearpin&view=2d&cut=1&explode=1&play=0)
   const qs = new URLSearchParams(window.location.search);
   if (qs.get('type')) selectType(qs.get('type'));
+  if (qs.get('view') === '2d') { state.typesMode = '2d'; syncTypesModeUI(); }
+  else if (qs.get('view') === '3d' && webglAvailable) { state.typesMode = '3d'; syncTypesModeUI(); }
+  if (qs.get('cut') === '0' || qs.get('cut') === '1') { state.cutaway = qs.get('cut') === '1'; syncTypesModeUI(); }
+  if (qs.get('explode') === '0' || qs.get('explode') === '1') {
+    state.exploded = qs.get('explode') === '1';
+    state.animExplode = state.exploded ? 1 : 0;
+    syncTypesModeUI();
+  }
+  if (qs.get('play') === '0') {
+    state.playing = false;
+    $('btn-play').textContent = 'Play';
+    $('btn-play').classList.remove('active');
+    $('btn-play').setAttribute('aria-pressed', 'false');
+  }
   if (qs.get('mode') && ['centrifugal', 'shearpin', 'slip'].includes(qs.get('mode'))) {
     setAutoMode(qs.get('mode'));
   }
   if (qs.get('tab')) setView(qs.get('tab'));
+  else drawTypesStage();
 
   requestAnimationFrame(tick);
 })();

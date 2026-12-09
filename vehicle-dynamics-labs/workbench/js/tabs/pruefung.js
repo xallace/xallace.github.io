@@ -42,7 +42,7 @@
     head.appendChild(el('h2', '', 'Verification & Sources'));
     head.appendChild(el('p', '', 'Every module is checked against textbook numerical examples. “OK” means within the tolerance implied ' +
       'by plot-reading precision of the reference. “INFO” flags known deviations with explanations. The exact same suite runs ' +
-      'outside the browser via <code>node tests/verify.js</code>.'));
+      'outside the browser via <code>node tests/verify.mjs</code>.'));
     sec.appendChild(head);
     const main = el('div', 'main');
     sec.appendChild(main);
@@ -50,12 +50,16 @@
     main.appendChild(summaryEl);
     const card = el('section', 'card');
     card.appendChild(el('h3', 'card-title', 'Comparison with Textbook'));
+    const cardBody = el('div', 'card-body');
     tableHost = el('div', 'table-wrap', '<p class="note">Computing…</p>');
-    card.appendChild(tableHost);
+    cardBody.appendChild(tableHost);
+    card.appendChild(cardBody);
     main.appendChild(card);
 
     const prose = el('section', 'card');
-    prose.innerHTML = `<div class="prose">
+    prose.appendChild(el('h3', 'card-title', 'Notes, Assumptions & Sources'));
+    const proseBody = el('div', 'card-body');
+    proseBody.innerHTML = `<div class="prose">
       <h4>Discrepancies in the Textbook</h4>
       <ul>
         <li><b>Stopping time, p. 218:</b> printed value is 4.4 s. Eq. (9.19a) with the example numbers (tr = 0.64 s, ta = 0.05 s,
@@ -95,6 +99,7 @@
         <li>three.js r128 (MIT License), KaTeX 0.16.8 (MIT License), both bundled locally under <code>vendor/</code>.</li>
       </ul>
     </div>`;
+    prose.appendChild(proseBody);
     main.appendChild(prose);
   }
 

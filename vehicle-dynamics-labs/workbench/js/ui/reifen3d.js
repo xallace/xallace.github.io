@@ -2,18 +2,20 @@
    Road-fixed frame i*, j*, k* at contact-patch center, wheel-fixed frame i_R, j_R, k_R,
    camber angle γ, heading angle ψ + δ relative to i0, slip angle α between i* and v,
    forces Fx, Fy, Fz and aligning torque Mz acting on the wheel (Fig. 2.1b) or on the road (Fig. 2.1c).
-   The road moves beneath the wheel in slow motion; slip and slip angle appear as mismatched
-   circumferential vs. road speed and oblique grid motion.
+   Design Freeze v1.0 §7: background --draw-paper, dimmed lights, no sRGB outputEncoding, colours from CSS tokens.
    Axes: book (i, j, k) → three.js (x, z = −j, y = k). */
 (function (root) {
   'use strict';
 
   const SLOWMO = 0.06;          // slow-motion factor for animation
   const F_SCALE = 0.11 / 1000;  // arrow length in m per N
-  const COL = { i: 0xf87171, j: 0x34d399, k: 0x38bdf8, iR: 0xfca5a5, jR: 0x6ee7b7, kR: 0x7dd3fc,
-    v: 0xf59e0b, F: 0xe2e8f0, M: 0xa78bfa, zero: 0x94a3b8 };
 
   const B = (i, j, k) => new root.THREE.Vector3(i, k, -j);
+
+  function tok(name, fallback) {
+    const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return v || fallback;
+  }
 
   function hasWebGL() {
     try {
@@ -29,7 +31,27 @@
       return { update() {}, setMode() {}, start() {}, stop() {} };
     }
 
-    const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
+    const cPaper = tok('--draw-paper', '#0a101a');
+    const cPanel = tok('--bg-panel', '#0f151f');
+    const cCard = tok('--bg-card-solid', '#111722');
+    const cInk = tok('--draw-ink', '#e9edf5');
+    const cSoft = tok('--draw-ink-soft', '#a8b3c5');
+    const cDim = tok('--draw-dim', '#7f8b9f');
+    const cCyan = tok('--ac-cyan', '#56a8e4');
+    const cEmerald = tok('--ac-emerald', '#58b691');
+    const cOchre = tok('--ac-ochre', '#ed864b');
+    const cSlate = tok('--ac-slate', '#7aa3c8');
+    const cVermilion = tok('--ac-vermilion', '#ff7d61');
+    const cFail = tok('--st-fail', '#ff695d');
+
+    const tc = (css) => new T.Color(css);
+    const COL = {
+      i: tc(cFail), j: tc(cEmerald), k: tc(cCyan),
+      iR: tc(cVermilion), jR: tc(cEmerald), kR: tc(cSlate),
+      v: tc(cOchre), F: tc(cInk), M: tc(cSlate), zero: tc(cDim),
+    };
+
+    const renderer = new T.WebGLRenderer({ antialias: true, alpha: false });
     renderer.setPixelRatio(Math.min(root.devicePixelRatio || 1, 2));
     container.appendChild(renderer.domElement);
     const labelLayer = document.createElement('div');
@@ -37,10 +59,11 @@
     container.appendChild(labelLayer);
     const hint = document.createElement('div');
     hint.className = 'vp-hint';
-    hint.textContent = 'Drag: orbit · Scroll: zoom · Right-drag: pan';
+    hint.textContent = 'DRAG: ORBIT · SCROLL: ZOOM · RIGHT-DRAG: PAN';
     container.appendChild(hint);
 
     const scene = new T.Scene();
+    scene.background = tc(cPaper);
     const camera = new T.PerspectiveCamera(38, 1, 0.01, 60);
     camera.position.set(0.95, 0.62, 1.0);
     const controls = new T.OrbitControls(camera, renderer.domElement);
@@ -51,18 +74,22 @@
     controls.maxDistance = 6;
     controls.maxPolarAngle = Math.PI * 0.495;
 
-    scene.add(new T.HemisphereLight(0xcfe6ff, 0x0b1220, 0.85));
-    const sun = new T.DirectionalLight(0xffffff, 0.75);
+    // Dimmed lights per DESIGN.md §7
+    scene.add(new T.HemisphereLight(tc(cInk), tc(cPaper), 0.65));
+    const sun = new T.DirectionalLight(tc(cInk), 0.55);
     sun.position.set(2, 3, 1.5);
     scene.add(sun);
 
     // Road surface with scrolling grid
     const CELL = 0.2;
-    const road = new T.Mesh(new T.PlaneGeometry(8, 8), new T.MeshBasicMaterial({ color: 0x0c1322, transparent: true, opacity: 0.85 }));
+    const road = new T.Mesh(
+      new T.PlaneGeometry(8, 8),
+      new T.MeshBasicMaterial({ color: tc(cPanel), transparent: true, opacity: 0.72 })
+    );
     road.rotation.x = -Math.PI / 2;
     road.position.y = -0.001;
     scene.add(road);
-    const grid = new T.GridHelper(8, 40, 0x334155, 0x1e293b);
+    const grid = new T.GridHelper(8, 40, tc(cDim), tc(cCard));
     scene.add(grid);
 
     // Inertial frame i0, j0, k0 (fixed)
@@ -70,7 +97,8 @@
     const inertial = new T.Group();
     inertial.position.copy(origin0);
     scene.add(inertial);
-    const arrow = (dir, len, color, head = 0.045, width = 0.025) => new T.ArrowHelper(dir.clone().normalize(), new T.Vector3(), len, color, head, width);
+    const arrow = (dir, len, color, head = 0.045, width = 0.025) =>
+      new T.ArrowHelper(dir.clone().normalize(), new T.Vector3(), len, color.getHex(), head, width);
     inertial.add(arrow(B(1, 0, 0), 0.25, COL.zero), arrow(B(0, 1, 0), 0.25, COL.zero), arrow(B(0, 0, 1), 0.25, COL.zero));
 
     // Heading ψ + δ: rotates wheel and road-fixed frame around k*
@@ -80,7 +108,7 @@
     heading.add(axI, axJ, axK);
 
     // Contact patch
-    const patchMat = new T.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.35, side: T.DoubleSide });
+    const patchMat = new T.MeshBasicMaterial({ color: tc(cOchre), transparent: true, opacity: 0.32, side: T.DoubleSide });
     const patch = new T.Mesh(new T.PlaneGeometry(1, 1), patchMat);
     patch.rotation.x = -Math.PI / 2;
     patch.position.y = 0.002;
@@ -104,16 +132,25 @@
       wheelMeshes.forEach((m) => { spin.remove(m); m.geometry.dispose(); });
       wheelMeshes = [];
       const tubeR = 0.065, width = 0.205;
-      const tire = new T.Mesh(new T.TorusGeometry(R0 - tubeR, tubeR, 20, 72),
-        new T.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.9, metalness: 0.05, transparent: true, opacity: 0.82 }));
+      const tireGeo = new T.TorusGeometry(R0 - tubeR, tubeR, 20, 72);
+      const tire = new T.Mesh(tireGeo,
+        new T.MeshStandardMaterial({ color: tc(cCard), roughness: 0.88, metalness: 0.08, transparent: true, opacity: 0.88 }));
       tire.scale.z = width / 2 / tubeR;
+
       const rimR = R0 - 2 * tubeR + 0.01;
-      const rim = new T.Mesh(new T.CylinderGeometry(rimR, rimR, width * 0.72, 48, 1, true),
-        new T.MeshStandardMaterial({ color: 0x64748b, roughness: 0.4, metalness: 0.6, side: T.DoubleSide, transparent: true, opacity: 0.55 }));
+      const rimGeo = new T.CylinderGeometry(rimR, rimR, width * 0.72, 48, 1, true);
+      const rim = new T.Mesh(rimGeo,
+        new T.MeshStandardMaterial({ color: tc(cDim), roughness: 0.45, metalness: 0.5, side: T.DoubleSide, transparent: true, opacity: 0.62 }));
       rim.rotation.x = Math.PI / 2;
-      const spokeMat = new T.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.4, metalness: 0.6 });
-      const markMat = new T.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.5, metalness: 0.2, emissive: 0x3a2500 });
-      const parts = [tire, rim];
+      const rimEdges = new T.LineSegments(
+        new T.EdgesGeometry(rimGeo, 25),
+        new T.LineBasicMaterial({ color: tc(cSoft), transparent: true, opacity: 0.55 })
+      );
+      rimEdges.rotation.x = Math.PI / 2;
+
+      const spokeMat = new T.MeshStandardMaterial({ color: tc(cSoft), roughness: 0.45, metalness: 0.5 });
+      const markMat = new T.MeshStandardMaterial({ color: tc(cOchre), roughness: 0.5, metalness: 0.15 });
+      const parts = [tire, rim, rimEdges];
       for (let k = 0; k < 5; k++) {
         const s = new T.Mesh(new T.BoxGeometry(rimR, 0.022, 0.03), k === 0 ? markMat : spokeMat);
         const a = k * 2 * Math.PI / 5;
@@ -138,7 +175,7 @@
     heading.add(arcA, arcG);
     inertial.add(arcH);
     const fx = arrow(B(1, 0, 0), 0.1, COL.F), fy = arrow(B(0, 1, 0), 0.1, COL.F), fz = arrow(B(0, 0, 1), 0.1, COL.F);
-    const fres = arrow(B(1, 0, 0), 0.1, 0xfbbf24, 0.04, 0.025);
+    const fres = arrow(B(1, 0, 0), 0.1, COL.v, 0.04, 0.025);
     [fx, fy, fz, fres].forEach((a) => heading.add(a));
     const mzLine = new T.Line(new T.BufferGeometry(), lineMat(COL.M));
     const mzHead = new T.Mesh(new T.ConeGeometry(0.018, 0.05, 12), new T.MeshBasicMaterial({ color: COL.M }));
@@ -156,24 +193,23 @@
       labels.push(L);
       return L;
     }
-    const hex = (n) => '#' + n.toString(16).padStart(6, '0');
     const wpos = (obj, local) => obj.localToWorld(local.clone());
     const lab = {
-      i0: label('i<sub>0</sub>', '#94a3b8', () => wpos(inertial, B(0.29, 0, 0))),
-      j0: label('j<sub>0</sub>', '#94a3b8', () => wpos(inertial, B(0, 0.29, 0))),
-      i: label('i*', hex(COL.i), () => wpos(heading, B(0.67, 0, 0))),
-      j: label('j*', hex(COL.j), () => wpos(heading, B(0, 0.47, 0))),
-      k: label('k*', hex(COL.k), () => wpos(heading, B(0, 0, 0.83))),
-      kR: label('k<sub>R</sub>', hex(COL.kR), () => wpos(camberG, B(0, 0, 0.54))),
-      jR: label('j<sub>R</sub>', hex(COL.jR), () => wpos(hub, B(0, 0.36, 0))),
-      v: label('v', hex(COL.v), () => wpos(heading, state.vTip)),
-      a: label('α', hex(COL.v), () => wpos(heading, state.aMid)),
-      g: label('γ', hex(COL.kR), () => wpos(heading, state.gMid)),
-      h: label('ψ+δ', '#94a3b8', () => wpos(inertial, state.hMid)),
-      Fx: label('', '#e2e8f0', () => wpos(heading, state.fxTip)),
-      Fy: label('', '#e2e8f0', () => wpos(heading, state.fyTip)),
-      Fz: label('', '#e2e8f0', () => wpos(heading, state.fzTip)),
-      Mz: label('', hex(COL.M), () => wpos(heading, state.mzTip)),
+      i0: label('i<sub>0</sub>', cDim, () => wpos(inertial, B(0.29, 0, 0))),
+      j0: label('j<sub>0</sub>', cDim, () => wpos(inertial, B(0, 0.29, 0))),
+      i: label('i*', cFail, () => wpos(heading, B(0.67, 0, 0))),
+      j: label('j*', cEmerald, () => wpos(heading, B(0, 0.47, 0))),
+      k: label('k*', cCyan, () => wpos(heading, B(0, 0, 0.83))),
+      kR: label('k<sub>R</sub>', cSlate, () => wpos(camberG, B(0, 0, 0.54))),
+      jR: label('j<sub>R</sub>', cEmerald, () => wpos(hub, B(0, 0.36, 0))),
+      v: label('v', cOchre, () => wpos(heading, state.vTip)),
+      a: label('α', cOchre, () => wpos(heading, state.aMid)),
+      g: label('γ', cSlate, () => wpos(heading, state.gMid)),
+      h: label('ψ+δ', cDim, () => wpos(inertial, state.hMid)),
+      Fx: label('', cInk, () => wpos(heading, state.fxTip)),
+      Fy: label('', cInk, () => wpos(heading, state.fyTip)),
+      Fz: label('', cInk, () => wpos(heading, state.fzTip)),
+      Mz: label('', cSlate, () => wpos(heading, state.mzTip)),
     };
 
     const state = { mode: 'rad', s: null, phi: 0, roadX: 0, roadZ: 0, running: false, raf: 0, last: 0,
@@ -198,7 +234,7 @@
       return pts;
     }
 
-    const fmtKN = (v) => (v / 1000).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtKN = (v) => (v / 1000).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/^-/, '−');
 
     function update(s) {
       state.s = s;
@@ -260,7 +296,7 @@
         mzLine.visible = mzHead.visible = false;
         lab.Mz.el.style.display = 'none';
       }
-      lab.Mz.el.innerHTML = `${pre}M<sub>z</sub> ${Math.round(s.Mz)} Nm`;
+      lab.Mz.el.innerHTML = `${pre}M<sub>z</sub> ${Math.round(s.Mz).toString().replace(/^-/, '−')} Nm`;
       if (!state.running) render();
     }
 
