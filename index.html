@@ -1878,15 +1878,15 @@
           <li class="thread-stage is-featured" style="--stage-accent: #58b691;">
             <div class="thread-stage-head">
               <span class="thread-step-no">STAGE 04</span>
-              <span class="thread-step-badge">Stage 1 · Telemetry PHM</span>
+              <span class="thread-step-badge">Stage 1 + Stage 2 · PHM</span>
             </div>
             <h3 class="thread-stage-title">Probabilistic RUL &amp; Telemetry ML</h3>
             <p class="thread-stage-desc">
-              5-model Conv1d-GRU deep ensemble predicting right-censored Weibull survival curves <code>S(τ | x₁:ₜ)</code> with KMeans operating-regime normalization (<code>k=6</code>) and cumulative wear proxies.
+              Stage 1: 5-model Conv1d-GRU Weibull survival ensemble on <code>FD004</code> (<code>k=6</code> regime scaling). Stage 2: 95-event <code>CARE</code> wind SCADA sim-to-real transfer &amp; healthy-only PCA/Autoencoder NBM.
             </p>
             <div class="thread-headline-kpi">
-              <span class="kpi-main">−71.0% NASA PHM Score · 13.96 RMSE on FD004</span>
-              <span class="kpi-sub">C-index 0.9059 · Brier@30c 0.0264 (−50.8%) · 96.4% Cov. (53.63c width)</span>
+              <span class="kpi-main">−71.0% FD004 PHM · 0.900 / 0.648 / 0.793 Wind NBM AUROC</span>
+              <span class="kpi-sub">13.96 RMSE · Brier@30c 0.0264 · 95 CARE Events (0 Fault Labels)</span>
             </div>
             <ul class="thread-link-list">
               <li>
@@ -1899,12 +1899,12 @@
           </li>
         </ol>
 
-        <!-- Stage 4 Spotlight: Verified NASA C-MAPSS FD004 Evidence Panel -->
+        <!-- Stage 4 Spotlight: Verified NASA C-MAPSS FD004 + CARE Wind SCADA Evidence Panel -->
         <div class="phm-spotlight">
           <div class="phm-spotlight-head">
             <div>
-              <div class="phm-kicker">STAGE 4 SPOTLIGHT · NASA C-MAPSS FD004 PROVENANCE-AUDITED ABLATION (249 TRAIN / 248 TEST · 6 REGIMES · 2 FAULT MODES · CAPPED ≤ 130c &amp; UNCAPPED)</div>
-              <h3 class="phm-spotlight-title">probabilistic-rul-phm — Calibrated Survival Curves &amp; Operating-Regime Ablation</h3>
+              <div class="phm-kicker">STAGE 4 SPOTLIGHT · STAGE 1 NASA FD004 PROVENANCE-AUDITED ABLATION + STAGE 2 CARE WIND SCADA (95 EVENTS, FARMS A/B/C)</div>
+              <h3 class="phm-spotlight-title">probabilistic-rul-phm — Calibrated Survival Curves &amp; Real-World Wind SCADA NBM</h3>
             </div>
             <div class="phm-spotlight-actions">
               <span class="phm-live-pill">Open Source · MIT</span>
@@ -1917,24 +1917,24 @@
 
           <div class="phm-kpi-row">
             <div class="phm-kpi-card">
-              <span class="phm-kpi-label">NASA PHM SCORE (↓)</span>
+              <span class="phm-kpi-label">STAGE 1 · FD004 PHM SCORE (↓)</span>
               <span class="phm-kpi-val">1132.1 <small>vs 3903.1</small></span>
-              <span class="phm-kpi-delta">−71.0% (k=6 vs k=1)</span>
+              <span class="phm-kpi-delta">−71.0% · 13.96 c RMSE (−34.1%)</span>
             </div>
             <div class="phm-kpi-card">
-              <span class="phm-kpi-label">MEDIAN RUL RMSE (↓)</span>
-              <span class="phm-kpi-val">13.96 c <small>vs 21.18 c</small></span>
-              <span class="phm-kpi-delta">−34.1% · MAE 9.74 c (−37.6%)</span>
-            </div>
-            <div class="phm-kpi-card">
-              <span class="phm-kpi-label">CONCORDANCE INDEX (↑)</span>
-              <span class="phm-kpi-val">0.9059 <small>vs 0.8479</small></span>
-              <span class="phm-kpi-delta">+0.0580 · 96.4% Cov. (53.63c width)</span>
-            </div>
-            <div class="phm-kpi-card">
-              <span class="phm-kpi-label">BRIER @ 30 CYCLES (↓)</span>
+              <span class="phm-kpi-label">STAGE 1 · BRIER @ 30c (↓)</span>
               <span class="phm-kpi-val">0.0264 <small>vs 0.0537</small></span>
-              <span class="phm-kpi-delta">−50.8% · Val/Test 0.0198/0.0075</span>
+              <span class="phm-kpi-delta">−50.8% · C-index 0.9059 · 53.63c width</span>
+            </div>
+            <div class="phm-kpi-card">
+              <span class="phm-kpi-label">STAGE 2a · SUPERVISED BOUNDARY</span>
+              <span class="phm-kpi-val">0.625 / 0.315 / 0.341</span>
+              <span class="phm-kpi-delta">Farms A/B/C Event-AUROC (95 events)</span>
+            </div>
+            <div class="phm-kpi-card">
+              <span class="phm-kpi-label">STAGE 2b · UNSUPERVISED NBM (↑)</span>
+              <span class="phm-kpi-val">0.900 / 0.648 / 0.793</span>
+              <span class="phm-kpi-delta">PCA/AE Event-AUROC · 0 fault labels</span>
             </div>
           </div>
 
@@ -1944,7 +1944,7 @@
                 <img src="assets/phm/diagnostics_FD004_k6.png" alt="NASA C-MAPSS FD004 k=6 v2 three-panel diagnostics: 248 sorted test engines with 90% prediction intervals (96.4% coverage, 53.63c mean width), equal-count calibration curve (Val ECE 0.0145, Test ECE 0.0054), and Unit #1 survival curve S(tau) with decision threshold 1 - p* = 0.90" loading="lazy" />
               </a>
               <figcaption>
-                <strong>Regime-Aware (<code>k=6</code>, v2) Diagnostics on Held-Out FD004:</strong> Sorted final-cycle predictions across 248 engines (<code>96.4%</code> 90% PI coverage, <code>53.63c</code> mean width), equal-count calibration (<code>Test Brier = 0.0075</code>, <code>ECE = 0.0054</code>), and Unit #1 survival curve <code>S(τ)</code> with preventive threshold <code>p* = C_PM / C_unplanned = 0.10</code> (<code>80/248</code> engines flagged).
+                <strong>Stage 1 · Regime-Aware (<code>k=6</code>, v2) Diagnostics on Held-Out FD004:</strong> Sorted final-cycle predictions across 248 engines (<code>96.4%</code> 90% PI coverage, <code>53.63c</code> mean width), equal-count calibration at <code>P(RUL ≤ 30c)</code> (<code>Test Brier = 0.0075</code>, <code>ECE = 0.0054</code>), and Unit #1 survival curve <code>S(τ)</code> with preventive threshold <code>p* = C_PM / C_unplanned = 0.10</code> (<code>80/248</code> engines flagged).
               </figcaption>
             </figure>
             <figure class="phm-figure">
@@ -1952,7 +1952,15 @@
                 <img src="assets/phm/ablation_FD004_k1_vs_k6_chart.png" alt="NASA C-MAPSS FD004 ablation summary chart comparing global scaling k=1 against regime-aware scaling k=6 v2 across RMSE, MAE, NASA PHM Score, C-index, 90% coverage, and Brier score" loading="lazy" />
               </a>
               <figcaption>
-                <strong>Controlled Ablation (<code>k=1</code> vs. <code>k=6</code>, v2):</strong> Under capped test RUL (<code>≤ 130c</code>), regime scaling cuts NASA PHM score by <strong>−71.0%</strong> and Brier@30c by <strong>−50.8%</strong>. Against uncapped official test RUL (<code>[6, 195]c</code>), training-cap saturation yields <code>RMSE 24.93c</code> / <code>PHM 3836.4</code> / <code>78.2%</code> cov., while near-failure risk (<code>Brier@30c = 0.0264</code>) is invariant. Stage 2 transfers this backbone to wind-turbine SCADA (<em>CARE to Compare</em>, Zenodo <code>10958775</code>).
+                <strong>Stage 1 · Controlled Ablation (<code>k=1</code> vs. <code>k=6</code>, v2):</strong> Under capped test RUL (<code>≤ 130c</code>), regime scaling cuts NASA PHM score by <strong>−71.0%</strong> and Brier@30c by <strong>−50.8%</strong> (independently CPU-reproduced from scratch: <code>−33.5%</code> RMSE, <code>−65.6%</code> PHM, <code>−51.3%</code> 30c Brier). Against uncapped official test RUL (<code>[6, 195]c</code>), training-cap saturation yields <code>RMSE 24.93c</code> / <code>PHM 3836.4</code> / <code>78.2%</code> cov., while near-failure risk (<code>Brier@30c = 0.0264</code>) is invariant.
+              </figcaption>
+            </figure>
+            <figure class="phm-figure phm-figure-wide">
+              <a href="assets/phm/diagnostics_stage2b_nbm_all_farms.png" target="_blank" rel="noopener noreferrer" title="Open full-resolution Stage 2b CARE Wind SCADA NBM diagnostic figure">
+                <img src="assets/phm/diagnostics_stage2b_nbm_all_farms.png" alt="Stage 2b CARE Wind SCADA diagnostics across 95 events on Wind Farms A, B, and C: event-level AUROC comparing Stage 2a supervised ConvGRU against Stage 2b unsupervised PCA and Autoencoder NBMs (0.900 / 0.648 / 0.793), Offshore Farm C Event 55 residual z-score spiking at fault onset, and Farm C 58-event normal vs fault boxplot separation" loading="lazy" />
+              </a>
+              <figcaption>
+                <strong>Stage 2 · Real-World Wind Turbine SCADA (<em>CARE to Compare v6</em>, Zenodo <code>15846963</code>, 95 Events):</strong> Stage 2a 4-fold leakage-free OOF CV (pure SCADA, zero clock features) maps the supervised sim-to-real boundary — Farm A reaches <code>0.6480</code> 7d Win-AUROC (<code>+0.0591</code> over <code>k=1</code>) / <code>0.6250</code> Event-AUROC, whereas high-dimensional offshore Farms B (<code>63</code> sensors) &amp; C (<code>238</code> sensors) collapse to <code>0.3148</code> &amp; <code>0.3405</code>. Stage 2b resolves this with healthy-only unsupervised PCA &amp; Denoising Autoencoder Normal-Behavior Models (<strong>zero fault labels</strong>), recovering <strong><code>0.900</code> / <code>0.648</code> / <code>0.793</code></strong> full-window Event-AUROC across Farms A / B / C (capturing fault onset, while strictly pre-onset <code>t ≤ event_start</code> AUROC stays near chance at <code>0.37–0.56</code>).
               </figcaption>
             </figure>
           </div>
