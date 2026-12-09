@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="ochre">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="/fonts/xallace-type.css">
+  <link rel="stylesheet" href="/design/xallace-ui.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clutch Lab · Mechanism Labs</title>
+  <meta name="description" content="Interactive engineering lab covering nine clutch and coupling principles, plate and cone friction torque, two-inertia slip engagement heat, and centrifugal, shear-pin, and slip overload devices." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%23111722%22/><path d=%22M14 50 H38 M62 50 H86 M38 22 V78 M46 28 V72 M62 22 V78 M54 28 V72%22 fill=%22none%22 stroke=%22%23ed864b%22 stroke-width=%227%22 stroke-linecap=%22round%22/></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="header-left">
+        <div class="nav-chips">
+          <a href="https://xallace.github.io/#simulations" class="pill-btn back-chip" title="Back to the portfolio">← Portfolio</a>
+          <a href="../" class="pill-btn" title="All Mechanism Labs">Mechanism Labs</a>
+        </div>
+        <div class="brand-row">
+          <div class="brand-badge" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+              <line x1="2" y1="12" x2="8" y2="12"/>
+              <line x1="16" y1="12" x2="22" y2="12"/>
+              <line x1="8" y1="5" x2="8" y2="19"/>
+              <line x1="11" y1="7" x2="11" y2="17"/>
+              <line x1="13" y1="7" x2="13" y2="17"/>
+              <line x1="16" y1="5" x2="16" y2="19"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1>Clutch Lab <span class="sub-tag">DRIVETRAINS</span></h1>
+            <p class="source-ref">Positive, friction, overrunning &amp; overload couplings · torque, slip heat &amp; actuation</p>
+          </div>
+        </div>
+      </div>
+      <nav class="main-tabs" role="tablist" aria-label="Clutch Lab sections">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-view="types">1 · Types</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="friction">2 · Friction torque</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="engagement">3 · Engagement</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="auto">4 · Automatic &amp; overload</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="about">5 · About</button>
+      </nav>
+    </header>
+
+    <main class="workspace">
+      <!-- ==================== 1 · TYPES ==================== -->
+      <section class="view active" id="view-types">
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="verdict-strip">
+              <div class="verdict-cell pass" id="t-v-state">
+                <span class="v-kicker">COUPLING STATE</span>
+                <div class="v-value">LOCKED</div>
+                <span class="v-sub"></span>
+              </div>
+              <div class="verdict-cell info" id="t-v-speed">
+                <span class="v-kicker">SHAFTS ω₁ / ω₂</span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+              <div class="verdict-cell info" id="t-v-torque">
+                <span class="v-kicker">TRANSMITTED TORQUE</span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+            </div>
+
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label" id="t-fig-label">FIG. 1 · CLAW (DOG) CLUTCH — SECTION SCHEMATIC</span>
+                <div class="plate-head-controls">
+                  <button class="mini-btn active" id="btn-play" type="button" aria-pressed="true">Pause</button>
+                  <span class="plate-fig-note">driving left · driven right · torque path in ochre</span>
+                </div>
+              </div>
+              <canvas class="plate-canvas mid" id="fig-types"></canvas>
+            </div>
+
+            <div class="panel-card type-notes-card">
+              <div class="type-notes-head">
+                <h2 class="plate-heading" id="t-name">Claw (dog) clutch</h2>
+                <div class="chip-row" id="t-chips"></div>
+              </div>
+              <p class="plate-prose" id="t-summary"></p>
+              <ul class="plate-list" id="t-notes"></ul>
+            </div>
+          </div>
+
+          <aside class="control-col">
+            <div class="panel-card">
+              <div class="control-section">
+                <div class="section-label">Clutch &amp; coupling principle (9)</div>
+                <div class="type-grid" id="type-selector"></div>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Operating controls</div>
+                <div class="action-row" id="t-actuation-row">
+                  <button class="pill-btn solid" id="btn-engage" type="button">Engaged</button>
+                  <button class="pill-btn" id="btn-release" type="button">Released</button>
+                </div>
+                <div class="action-row hidden" id="t-freewheel-row">
+                  <button class="pill-btn solid" id="btn-fw-fwd" type="button">Forward (+ω₁)</button>
+                  <button class="pill-btn" id="btn-fw-rev" type="button">Reverse (−ω₁)</button>
+                  <button class="pill-btn" id="btn-fw-ovr" type="button">Overrun (ω₂ &gt; ω₁)</button>
+                </div>
+                <div class="action-row hidden" id="t-shearpin-row">
+                  <button class="pill-btn accent" id="btn-replace-pin" type="button">Replace shear pin</button>
+                  <button class="pill-btn" id="btn-spike-load" type="button">Apply overload spike</button>
+                </div>
+
+                <div class="slider-item">
+                  <div class="slider-head"><span>Input speed n₁</span><strong id="o-t-rpm"></strong></div>
+                  <input type="range" id="in-t-rpm" min="-1500" max="2400" step="25" aria-label="Input speed">
+                </div>
+                <div class="slider-item" id="row-t-load">
+                  <div class="slider-head"><span>Load torque T_L</span><strong id="o-t-load"></strong></div>
+                  <input type="range" id="in-t-load" min="0" max="220" step="5" aria-label="Load torque">
+                </div>
+                <div class="slider-item" id="row-t-cap">
+                  <div class="slider-head"><span id="lbl-t-cap">Clutch torque capacity</span><strong id="o-t-cap"></strong></div>
+                  <input type="range" id="in-t-cap" min="20" max="240" step="5" aria-label="Clutch capacity">
+                </div>
+                <p class="slider-note" id="t-control-note"></p>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Kinematic readout</div>
+                <div class="table-scroll"><table class="spec-table" id="tbl-types"></table></div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== 2 · FRICTION TORQUE ==================== -->
+      <section class="view" id="view-friction">
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="verdict-strip">
+              <div class="verdict-cell pass" id="f-v-cap">
+                <span class="v-kicker">TORQUE CAPACITY (UW)</span>
+                <div class="v-value">PASS</div>
+                <span class="v-sub"></span>
+              </div>
+              <div class="verdict-cell pass" id="f-v-press">
+                <span class="v-kicker">PEAK PRESSURE p_max</span>
+                <div class="v-value">PASS</div>
+                <span class="v-sub"></span>
+              </div>
+              <div class="verdict-cell info" id="f-v-comp">
+                <span class="v-kicker">UP VS. UW RATIO</span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+            </div>
+
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label" id="f-fig-label">FIG. 2 · ANNULAR PLATE &amp; RADIAL PRESSURE DISTRIBUTION p(r)</span>
+                <span class="plate-fig-note">uniform wear (p·r = const) vs. uniform pressure (p = const)</span>
+              </div>
+              <canvas class="plate-canvas tall" id="fig-friction"></canvas>
+            </div>
+
+            <div class="issue-stack" id="f-issues"></div>
+          </div>
+
+          <aside class="control-col">
+            <div class="panel-card">
+              <div class="control-section">
+                <div class="section-label">Presets</div>
+                <div class="preset-grid" id="f-presets">
+                  <button class="preset-btn active" data-fpreset="0" type="button">Dry single-plate</button>
+                  <button class="preset-btn" data-fpreset="1" type="button">Wet multi-plate (z=6)</button>
+                  <button class="preset-btn" data-fpreset="2" type="button">Cone clutch (12°)</button>
+                  <button class="preset-btn" data-fpreset="3" type="button">Overstressed disc</button>
+                </div>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Geometry &amp; friction</div>
+                <div class="action-row">
+                  <button class="pill-btn solid" id="btn-ftype-plate" type="button">Plate / multi-plate</button>
+                  <button class="pill-btn" id="btn-ftype-cone" type="button">Cone clutch</button>
+                </div>
+
+                <div class="slider-item"><div class="slider-head"><span>Friction coefficient μ</span><strong id="o-f-mu"></strong></div><input type="range" id="in-f-mu" min="0.06" max="0.55" step="0.01" aria-label="Friction coefficient"></div>
+                <div class="slider-item"><div class="slider-head"><span>Axial clamping force F</span><strong id="o-f-F"></strong></div><input type="range" id="in-f-F" min="200" max="20000" step="100" aria-label="Axial force"></div>
+                <div class="slider-item"><div class="slider-head"><span>Inner radius rᵢ</span><strong id="o-f-ri"></strong></div><input type="range" id="in-f-ri" min="25" max="160" step="1" aria-label="Inner radius"></div>
+                <div class="slider-item"><div class="slider-head"><span>Outer radius rₒ</span><strong id="o-f-ro"></strong></div><input type="range" id="in-f-ro" min="40" max="220" step="1" aria-label="Outer radius"></div>
+                <div class="slider-item"><div class="slider-head"><span>Active friction faces z</span><strong id="o-f-z"></strong></div><input type="range" id="in-f-z" min="1" max="12" step="1" aria-label="Active friction faces"></div>
+                <div class="slider-item hidden" id="row-f-alpha"><div class="slider-head"><span>Cone half-angle α</span><strong id="o-f-alpha"></strong></div><input type="range" id="in-f-alpha" min="8" max="30" step="0.5" aria-label="Cone half-angle"></div>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Demand &amp; limits</div>
+                <div class="slider-item"><div class="slider-head"><span>Demand torque T_demand</span><strong id="o-f-Td"></strong></div><input type="range" id="in-f-Td" min="20" max="1200" step="10" aria-label="Demand torque"></div>
+                <div class="slider-item"><div class="slider-head"><span>Service factor K</span><strong id="o-f-K"></strong></div><input type="range" id="in-f-K" min="1.0" max="3.0" step="0.1" aria-label="Service factor"></div>
+                <div class="slider-item"><div class="slider-head"><span>Allowable pressure p_allow</span><strong id="o-f-pallow"></strong></div><input type="range" id="in-f-pallow" min="0.10" max="2.50" step="0.05" aria-label="Allowable pressure"></div>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Calculated values</div>
+                <div class="table-scroll"><table class="spec-table" id="tbl-friction"></table></div>
+                <div class="formula" id="f-formula"></div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== 3 · ENGAGEMENT ==================== -->
+      <section class="view" id="view-engagement">
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="verdict-strip four">
+              <div class="verdict-cell pass" id="e-v-lock">
+                <span class="v-kicker">LOCK-UP</span>
+                <div class="v-value">PASS</div>
+                <span class="v-sub"></span>
+              </div>
+              <div class="verdict-cell pass" id="e-v-temp">
+                <span class="v-kicker">TEMP. RISE ΔT</span>
+                <div class="v-value">PASS</div>
+                <span class="v-sub"></span>
+              </div>
+              <div class="verdict-cell info" id="e-v-heat">
+                <span class="v-kicker">SLIP HEAT E</span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+              <div class="verdict-cell info" id="e-v-power">
+                <span class="v-kicker">PEAK SLIP POWER</span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+            </div>
+
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 3 · ENGAGEMENT TRANSIENT — ω₁(t), ω₂(t) &amp; SLIP POWER P_slip(t)</span>
+                <span class="plate-fig-note">constant driver speed ω₁ = const · adiabatic plate thermal mass m·c</span>
+              </div>
+              <canvas class="plate-canvas tall" id="fig-engagement"></canvas>
+            </div>
+
+            <div class="issue-stack" id="e-issues"></div>
+          </div>
+
+          <aside class="control-col">
+            <div class="panel-card">
+              <div class="control-section">
+                <div class="section-label">Presets</div>
+                <div class="preset-grid" id="e-presets">
+                  <button class="preset-btn active" data-epreset="0" type="button">Step start (t_r = 0)</button>
+                  <button class="preset-btn" data-epreset="1" type="button">Soft ramp (t_r = 0.4 s)</button>
+                  <button class="preset-btn" data-epreset="2" type="button">Heavy flywheel</button>
+                  <button class="preset-btn" data-epreset="3" type="button">Stall (T_c ≤ T_L)</button>
+                </div>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Drivetrain &amp; clutch</div>
+                <div class="slider-item"><div class="slider-head"><span>Driver speed n₁ (constant)</span><strong id="o-e-n1"></strong></div><input type="range" id="in-e-n1" min="200" max="3000" step="50" aria-label="Driver speed"></div>
+                <div class="slider-item"><div class="slider-head"><span>Driven inertia J₂</span><strong id="o-e-J2"></strong></div><input type="range" id="in-e-J2" min="0.05" max="5.00" step="0.05" aria-label="Driven inertia"></div>
+                <div class="slider-item"><div class="slider-head"><span>Clutch slip torque T_c</span><strong id="o-e-Tc"></strong></div><input type="range" id="in-e-Tc" min="20" max="500" step="5" aria-label="Clutch slip torque"></div>
+                <div class="slider-item"><div class="slider-head"><span>Constant load torque T_L</span><strong id="o-e-TL"></strong></div><input type="range" id="in-e-TL" min="0" max="250" step="5" aria-label="Load torque"></div>
+                <div class="slider-item"><div class="slider-head"><span>Torque ramp time t_r</span><strong id="o-e-tr"></strong></div><input type="range" id="in-e-tr" min="0" max="1.00" step="0.02" aria-label="Torque ramp time"></div>
+                <p class="slider-note">Model assumption: the prime mover maintains constant angular speed ω₁ throughout engagement while J₂ starts from rest (ω₂₀ = 0).</p>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Thermal capacity</div>
+                <div class="slider-item"><div class="slider-head"><span>Plate thermal mass m</span><strong id="o-e-m"></strong></div><input type="range" id="in-e-m" min="0.5" max="20.0" step="0.5" aria-label="Plate mass"></div>
+                <div class="slider-item"><div class="slider-head"><span>Specific heat c</span><strong id="o-e-c"></strong></div><input type="range" id="in-e-c" min="350" max="900" step="10" aria-label="Specific heat capacity"></div>
+                <div class="slider-item"><div class="slider-head"><span>Allowable rise ΔT_limit</span><strong id="o-e-dTlim"></strong></div><input type="range" id="in-e-dTlim" min="10" max="120" step="5" aria-label="Allowable temperature rise"></div>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Energy balance &amp; analytic check</div>
+                <div class="table-scroll"><table class="spec-table" id="tbl-engagement"></table></div>
+                <div class="formula">t_s = J₂·ω₁ / (T_c − T_L)     [t_r = 0]
+E   = ½·J₂·ω₁² · T_c / (T_c − T_L)
+ΔT  = E / (m · c)</div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== 4 · AUTOMATIC & OVERLOAD ==================== -->
+      <section class="view" id="view-auto">
+        <div class="submode-bar" role="tablist" aria-label="Automatic and overload clutch modes">
+          <button class="pill-btn solid" id="btn-auto-cent" role="tab" aria-selected="true" data-automode="centrifugal" type="button">4A · Centrifugal clutch</button>
+          <button class="pill-btn" id="btn-auto-pin" role="tab" aria-selected="false" data-automode="shearpin" type="button">4B · Shear-pin coupling</button>
+          <button class="pill-btn" id="btn-auto-slip" role="tab" aria-selected="false" data-automode="slip" type="button">4C · Friction slip clutch</button>
+        </div>
+
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="verdict-strip">
+              <div class="verdict-cell pass" id="a-v-1">
+                <span class="v-kicker"></span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+              <div class="verdict-cell info" id="a-v-2">
+                <span class="v-kicker"></span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+              <div class="verdict-cell info" id="a-v-3">
+                <span class="v-kicker"></span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+            </div>
+
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label" id="a-fig-label">FIG. 4A · CENTRIFUGAL SHOE CLUTCH — TORQUE VS. SPEED</span>
+                <span class="plate-fig-note" id="a-fig-note">quadratic rise above ωₑ = √(F_spring / (m·r_g))</span>
+              </div>
+              <canvas class="plate-canvas tall" id="fig-auto"></canvas>
+            </div>
+
+            <div class="issue-stack" id="a-issues"></div>
+          </div>
+
+          <aside class="control-col">
+            <div class="panel-card">
+              <!-- 4A · Centrifugal controls -->
+              <div id="ctrl-centrifugal">
+                <div class="control-section">
+                  <div class="section-label">Centrifugal shoe parameters</div>
+                  <div class="slider-item"><div class="slider-head"><span>Number of shoes n</span><strong id="o-ac-n"></strong></div><input type="range" id="in-ac-n" min="2" max="8" step="1" aria-label="Number of shoes"></div>
+                  <div class="slider-item"><div class="slider-head"><span>Friction coefficient μ</span><strong id="o-ac-mu"></strong></div><input type="range" id="in-ac-mu" min="0.15" max="0.55" step="0.01" aria-label="Shoe friction coefficient"></div>
+                  <div class="slider-item"><div class="slider-head"><span>Drum inner radius r_d</span><strong id="o-ac-rd"></strong></div><input type="range" id="in-ac-rd" min="40" max="180" step="2" aria-label="Drum inner radius"></div>
+                  <div class="slider-item"><div class="slider-head"><span>Shoe mass m (each)</span><strong id="o-ac-m"></strong></div><input type="range" id="in-ac-m" min="0.05" max="1.50" step="0.05" aria-label="Shoe mass"></div>
+                  <div class="slider-item"><div class="slider-head"><span>Shoe CG radius r_g</span><strong id="o-ac-rg"></strong></div><input type="range" id="in-ac-rg" min="25" max="150" step="1" aria-label="Shoe CG radius"></div>
+                  <div class="slider-item"><div class="slider-head"><span>Spring preload F_spring</span><strong id="o-ac-Fs"></strong></div><input type="range" id="in-ac-Fs" min="0" max="1200" step="10" aria-label="Spring preload"></div>
+                </div>
+                <div class="control-section">
+                  <div class="section-label">Operating point</div>
+                  <div class="slider-item"><div class="slider-head"><span>Operating speed n_run</span><strong id="o-ac-nrun"></strong></div><input type="range" id="in-ac-nrun" min="0" max="3000" step="25" aria-label="Operating speed"></div>
+                  <div class="slider-item"><div class="slider-head"><span>Load torque T_load</span><strong id="o-ac-Tload"></strong></div><input type="range" id="in-ac-Tload" min="5" max="300" step="5" aria-label="Load torque"></div>
+                </div>
+                <div class="control-section">
+                  <div class="section-label">Results</div>
+                  <div class="table-scroll"><table class="spec-table" id="tbl-ac"></table></div>
+                  <div class="formula">ωₑ = √(F_spring / (m · r_g))
+T(ω) = n · μ · r_d · (m · r_g · ω² − F_spring)</div>
+                </div>
+              </div>
+
+              <!-- 4B · Shear-pin controls -->
+              <div id="ctrl-shearpin" class="hidden">
+                <div class="control-section">
+                  <div class="section-label">Pin material presets</div>
+                  <div class="preset-grid" id="sp-presets">
+                    <button class="preset-btn active" data-spmat="320" type="button">Steel (320 MPa)</button>
+                    <button class="preset-btn" data-spmat="140" type="button">Brass (140 MPa)</button>
+                    <button class="preset-btn" data-spmat="180" type="button">Aluminium (180 MPa)</button>
+                    <button class="preset-btn" data-spmat="480" type="button">Alloy steel (480 MPa)</button>
+                  </div>
+                </div>
+                <div class="control-section">
+                  <div class="section-label">Shear-pin geometry</div>
+                  <div class="slider-item"><div class="slider-head"><span>Ultimate shear strength τ_u</span><strong id="o-sp-tau"></strong></div><input type="range" id="in-sp-tau" min="80" max="600" step="10" aria-label="Ultimate shear strength"></div>
+                  <div class="slider-item"><div class="slider-head"><span>Pin neck diameter d</span><strong id="o-sp-d"></strong></div><input type="range" id="in-sp-d" min="2.0" max="22.0" step="0.2" aria-label="Pin neck diameter"></div>
+                  <div class="slider-item"><div class="slider-head"><span>Pitch-circle radius R</span><strong id="o-sp-R"></strong></div><input type="range" id="in-sp-R" min="25" max="180" step="1" aria-label="Pitch radius"></div>
+                  <div class="slider-item"><div class="slider-head"><span>Total shear planes n_planes</span><strong id="o-sp-np"></strong></div><input type="range" id="in-sp-np" min="1" max="8" step="1" aria-label="Number of shear planes"></div>
+                  <div class="slider-item"><div class="slider-head"><span>Target breaking torque T_target</span><strong id="o-sp-Tt"></strong></div><input type="range" id="in-sp-Tt" min="20" max="3000" step="10" aria-label="Target breaking torque"></div>
+                  <div class="action-row">
+                    <button class="pill-btn accent" id="btn-sp-match" type="button">Set d = d_req</button>
+                  </div>
+                </div>
+                <div class="control-section">
+                  <div class="section-label">Results</div>
+                  <div class="table-scroll"><table class="spec-table" id="tbl-sp"></table></div>
+                  <div class="formula">T_break = τ_u · (π d² / 4) · R · n_planes
+d_req   = √(4 · T_target / (π · τ_u · R · n_planes))</div>
+                </div>
+              </div>
+
+              <!-- 4C · Friction slip clutch controls -->
+              <div id="ctrl-slip" class="hidden">
+                <div class="control-section">
+                  <div class="section-label">Torque-limiter spring &amp; faces</div>
+                  <div class="slider-item"><div class="slider-head"><span>Friction coefficient μ</span><strong id="o-sl-mu"></strong></div><input type="range" id="in-sl-mu" min="0.10" max="0.50" step="0.01" aria-label="Slip friction coefficient"></div>
+                  <div class="slider-item"><div class="slider-head"><span>Spring clamping force F</span><strong id="o-sl-F"></strong></div><input type="range" id="in-sl-F" min="200" max="12000" step="100" aria-label="Spring clamping force"></div>
+                  <div class="slider-item"><div class="slider-head"><span>Active friction faces z</span><strong id="o-sl-z"></strong></div><input type="range" id="in-sl-z" min="1" max="8" step="1" aria-label="Slip active faces"></div>
+                  <div class="slider-item"><div class="slider-head"><span>Inner radius rᵢ</span><strong id="o-sl-ri"></strong></div><input type="range" id="in-sl-ri" min="20" max="120" step="1" aria-label="Slip inner radius"></div>
+                  <div class="slider-item"><div class="slider-head"><span>Outer radius rₒ</span><strong id="o-sl-ro"></strong></div><input type="range" id="in-sl-ro" min="35" max="180" step="1" aria-label="Slip outer radius"></div>
+                </div>
+                <div class="control-section">
+                  <div class="section-label">Protection window</div>
+                  <div class="slider-item"><div class="slider-head"><span>Normal drive torque T_nom</span><strong id="o-sl-Tnom"></strong></div><input type="range" id="in-sl-Tnom" min="10" max="400" step="5" aria-label="Normal torque"></div>
+                  <div class="slider-item"><div class="slider-head"><span>Drivetrain limit T_max</span><strong id="o-sl-Tmax"></strong></div><input type="range" id="in-sl-Tmax" min="20" max="600" step="5" aria-label="Drivetrain torque limit"></div>
+                  <div class="slider-item"><div class="slider-head"><span>Shaft speed during jam n_slip</span><strong id="o-sl-nslip"></strong></div><input type="range" id="in-sl-nslip" min="100" max="2400" step="50" aria-label="Slip speed"></div>
+                </div>
+                <div class="control-section">
+                  <div class="section-label">Results</div>
+                  <div class="table-scroll"><table class="spec-table" id="tbl-sl"></table></div>
+                  <div class="formula">T_lim  = μ · F · z · (rₒ + rᵢ) / 2
+P_slip = T_lim · ω_slip</div>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== 5 · ABOUT ==================== -->
+      <section class="view" id="view-about">
+        <article class="panel-card about-sheet">
+          <h2 class="plate-heading large">About Clutch Lab</h2>
+          <p class="plate-prose">Clutch Lab is a teaching model for exploring mechanical shaft clutches and overload couplings: how positive, friction, one-way, centrifugal, and torque-limiting principles route power, how contact-pressure assumptions alter torque capacity, and how engagement slip converts shaft work into thermal energy.</p>
+
+          <h3 class="plate-subhead">Scope &amp; simplifications</h3>
+          <ul class="plate-list">
+            <li><strong>Teaching model, not for clutch sizing:</strong> real clutch selection requires manufacturer catalogue ratings, dynamic/static friction scatter, fade curves, thermal cycling limits, torsional vibration checks, and fatigue factors.</li>
+            <li><strong>Constant friction coefficient:</strong> kinetic and static friction are modelled with a single nominal μ; stick-slip transitions, velocity dependence, oil-film squeeze in wet clutches, and thermal fade are omitted.</li>
+            <li><strong>Cone clutch torque formula:</strong> steady engaged torque uses <code>T = μ · F · z · r_m / sin α</code> (neglecting axial wedging friction during engagement); the engaging axial force <code>F_engage = N·(sin α + μ cos α)</code> and self-locking check <code>α ≤ arctan μ</code> are reported alongside for reference.</li>
+            <li><strong>Two-inertia engagement model:</strong> the driver runs at constant angular speed ω₁ (stiff prime mover), the driven inertia J₂ accelerates from rest against a constant load torque T_L, and all slip heat is stored adiabatically in plate mass m·c with no convective cooling during the short slip interval.</li>
+            <li><strong>Centrifugal &amp; shear-pin models:</strong> centrifugal shoes are treated as point masses at r_g without lever servo-action; shear pins are evaluated in pure uniform shear without bending or notch-concentration scatter (real pin strength varies noticeably with notch geometry and heat treatment).</li>
+            <li><strong>Schematic drawing conventions:</strong> the interactive cross-sections follow general ISO 128 technical drawing line-type conventions (solid outlines, dash-dot centre lines, hatched sections; full standard text <span class="chip not-verified">not verified</span>).</li>
+          </ul>
+
+          <div class="sources-footer-box" style="margin-top:16px">
+            <strong>Verified sources</strong> — Formulas are implemented from these references; text and figures are not reproduced.
+            <ul class="plate-list" style="margin-top:8px">
+              <li><strong>Decker, K.-H. (2013)</strong>: <em>Maschinenelemente — Funktion, Gestaltung und Berechnung</em>, 18th ed. (Carl Hanser Verlag). §20.6–§20.9, pp. 521–539: positive &amp; friction clutch constructions; plate torque for z faces under arithmetic mean radius Eq. (20.25) and uniform-pressure mean radius Eqs. (20.26)–(20.27), pp. 531–532; engagement dynamics, slip work, and thermal energy balance Eqs. (20.28)–(20.41), pp. 532–536; centrifugal, slip, and shear-pin couplings, pp. 536–539.</li>
+              <li><strong>Wittel, H., Muhs, D., Jannasch, D., &amp; Voßiek, J. (2011)</strong>: <em>Roloff/Matek Maschinenelemente — Normung, Berechnung, Gestaltung</em>, 20th ed. (Vieweg+Teubner). §13.2.6, pp. 424–426: engagement slip time Eq. (13.19) and single-engagement slip work Eq. (13.20); §13.4, pp. 439–451: claw, plate, cone, multi-plate, electromagnetic, shear-pin, friction slip, centrifugal, and roller freewheel clutches.</li>
+              <li><strong>Mott, R. L. (2022)</strong>: <em>Machine Elements in Mechanical Design</em>, 4th ed. Ch. 22: energy absorption §22-8, pp. 846–847 Eq. (22-7); plate-type clutch uniform-wear torque §22-11, pp. 851–853 Eq. (22-8); cone clutch geometry and axial engagement force §22-13, pp. 854–855 Eq. (22-13).</li>
+              <li><strong>Haberhauer, H., &amp; Bodenstein, F. (2007)</strong>: <em>Maschinenelemente</em> (Springer). §4.4, p. 380: systematic clutch classification; §4.4.5.3, pp. 417–418: speed-actuated centrifugal clutches.</li>
+            </ul>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Model checks: <code>node tests/verify.mjs</code> · tests the app's own formulas, not conformity with any standard</span>
+      <span>Clutch Lab · <a href="https://xallace.github.io" target="_blank" rel="noopener noreferrer">xallace.github.io</a></span>
+    </footer>
+  </div>
+
+  <script src="model.js"></script>
+  <script src="app.js"></script>
+  <script src="/fonts/xallace-type.js" defer></script>
+</body>
+</html>

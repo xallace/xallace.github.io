@@ -1,0 +1,197 @@
+/* Wind Tunnel Lab · app-specific layout rules only.
+   Tokens and base components come from /design/xallace-ui.css (design freeze v1.0). */
+
+body { overflow-x: clip; }
+
+.about-sheet { max-width: 880px; margin: 0 auto; }
+
+.verdict-strip.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+@media (min-width: 1061px) {
+  .control-col { position: sticky; top: 16px; }
+}
+
+@media (max-width: 1060px) {
+  .verdict-strip.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .header-left { flex-wrap: wrap; }
+  .brand-text { flex: 1 1 200px; }
+  .verdict-strip.four { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Canvas heights per engineering plate */
+.plate-canvas.circuit-canvas { height: 400px; cursor: pointer; }
+.plate-canvas.balance-canvas { height: 390px; }
+.plate-canvas.sim-canvas { height: 420px; }
+.plate-canvas.nozzle-canvas { height: 470px; }
+
+@media (max-width: 640px) {
+  .plate-canvas.circuit-canvas { height: 300px; }
+  .plate-canvas.balance-canvas { height: 310px; }
+  .plate-canvas.sim-canvas { height: 320px; }
+  .plate-canvas.nozzle-canvas { height: 370px; }
+}
+
+/* Circuit interactive part key */
+.part-key-card { margin-bottom: 12px; }
+.part-key-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 640px) {
+  .part-key-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.part-key-btn {
+  appearance: none;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+  color: var(--text-main);
+  padding: 7px 10px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+.part-key-btn:hover,
+.part-key-btn.active {
+  border-color: var(--border-strong);
+  background: var(--accent-soft);
+}
+.part-key-btn .pk-num {
+  font-family: var(--font-small);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+.part-key-btn .pk-name {
+  font-family: var(--font-sub);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+.part-detail-box {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-soft);
+  border-left: 3px solid var(--accent);
+  background: var(--bg-panel);
+  font-size: 0.8rem;
+  line-height: 1.48;
+  color: var(--text-muted);
+}
+.part-detail-box strong {
+  font-family: var(--font-sub);
+  color: var(--text-main);
+}
+.part-detail-meta {
+  display: inline-block;
+  margin-left: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--accent);
+}
+
+/* Balance trial notebook & comparison */
+.notebook-card { margin-bottom: 12px; }
+.notebook-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.notebook-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.notebook-table th,
+.notebook-table td {
+  padding: 5px 6px;
+  white-space: nowrap;
+}
+.notebook-table thead th {
+  font-family: var(--font-sub);
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+}
+.notebook-table thead th:nth-child(1),
+.notebook-table thead th:nth-child(2),
+.notebook-table thead th:nth-child(3) {
+  text-align: center;
+}
+.notebook-table tbody td:nth-child(1),
+.notebook-table tbody td:nth-child(2),
+.notebook-table tbody td:nth-child(3) {
+  text-align: center;
+}
+.notebook-table tbody tr.sel-a { background: var(--accent-soft); }
+.notebook-table tbody tr.sel-b { background: var(--ok-bg); }
+.notebook-table input[type="radio"] { accent-color: var(--accent); cursor: pointer; }
+
+.compare-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-soft);
+  background: var(--bg-panel);
+}
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 6px;
+}
+@media (max-width: 640px) {
+  .compare-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.compare-cell {
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  padding: 6px 9px;
+  background: var(--bg-card-solid);
+}
+.compare-cell .cc-k {
+  display: block;
+  font-family: var(--font-small);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+}
+.compare-cell .cc-v {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-top: 2px;
+}
+.compare-cell .cc-s {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+/* Nozzle multi-column station table */
+.nozzle-table thead th {
+  font-family: var(--font-sub);
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  text-align: right;
+  padding: 4px 5px;
+  border-bottom: 1px solid var(--border);
+}
+.nozzle-table thead th:first-child { text-align: left; padding-left: 0; }
+.nozzle-table tbody td { padding: 5px 5px; }
+.nozzle-table tbody th { padding: 5px 6px 5px 0; }

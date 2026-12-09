@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="cyan">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="/fonts/xallace-type.css">
+  <link rel="stylesheet" href="/design/xallace-ui.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wind Tunnel Lab · aerodynamic testing and nozzle flow</title>
+  <meta name="description" content="Interactive wind tunnel engineering lab: open and closed-return circuits, three-component force balance, Reynolds-Mach similarity, and quasi-1D compressible nozzle flow." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%23111722%22/><path d=%22M12 24 L36 38 L64 38 L88 26 M12 76 L36 62 L64 62 L88 74%22 fill=%22none%22 stroke=%22%2356a8e4%22 stroke-width=%226%22 stroke-linecap=%22round%22/><path d=%22M20 50 L80 50%22 fill=%22none%22 stroke=%22%23e9edf5%22 stroke-width=%224%22 stroke-dasharray=%2210 6%22/></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="header-left">
+        <a href="https://xallace.github.io/#simulations" class="pill-btn back-chip" title="Back to the portfolio">← Portfolio</a>
+        <a href="../" class="pill-btn" title="Mechanism Labs overview">Mechanism Labs</a>
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 5l6 4h8l6-3"/>
+            <path d="M2 19l6-4h8l6 3"/>
+            <path d="M4 12h15"/>
+            <path d="M16 9.5L19.5 12 16 14.5"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Wind Tunnel Lab <span class="sub-tag">AERODYNAMICS</span></h1>
+          <p class="source-ref">Circuits · 3-component balance · Re–Ma similarity · quasi-1D nozzle</p>
+        </div>
+      </div>
+      <nav class="main-tabs" role="tablist" aria-label="Views">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-view="circuit">1 · Circuit</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="balance">2 · Balance</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="similarity">3 · Similarity</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="nozzle">4 · Nozzle</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="about">5 · About</button>
+      </nav>
+    </header>
+
+    <main class="workspace">
+      <!-- ==================== 1 · CIRCUIT ==================== -->
+      <section class="view active" id="view-circuit">
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="verdict-strip four">
+              <div class="verdict-cell pass" id="v-c-ma">
+                <span class="v-kicker">INCOMPRESSIBLE</span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+              <div class="verdict-cell info" id="v-c-q">
+                <span class="v-kicker">DYNAMIC PRESSURE q</span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+              <div class="verdict-cell info" id="v-c-re">
+                <span class="v-kicker">UNIT REYNOLDS</span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+              <div class="verdict-cell info" id="v-c-pwr">
+                <span class="v-kicker">FAN POWER (EST.)</span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+            </div>
+
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 1 · WIND TUNNEL CIRCUIT, SIDE VIEW</span>
+                <div class="plate-head-controls">
+                  <button class="mini-btn active" id="btn-cir-closed" type="button">Closed-return</button>
+                  <button class="mini-btn" id="btn-cir-open" type="button">Open-circuit</button>
+                  <button class="mini-btn" id="btn-cir-play" type="button" aria-pressed="true">Pause</button>
+                  <span class="plate-fig-note">marker speed ∝ U(x)</span>
+                </div>
+              </div>
+              <canvas class="plate-canvas circuit-canvas" id="fig-circuit"></canvas>
+            </div>
+
+            <div class="panel-card part-key-card">
+              <div class="section-label">Part key — hover or click to highlight on schematic</div>
+              <div class="part-key-grid" id="part-key-grid"></div>
+              <div class="part-detail-box" id="part-detail-box"></div>
+            </div>
+          </div>
+
+          <aside class="control-col">
+            <div class="panel-card">
+              <div class="control-section">
+                <div class="section-label">Presets</div>
+                <div class="preset-grid" id="circuit-presets">
+                  <button class="preset-btn active" type="button" data-preset="0">Closed low-speed</button>
+                  <button class="preset-btn" type="button" data-preset="1">Open Eiffel rig</button>
+                  <button class="preset-btn" type="button" data-preset="2">High-speed Ma check</button>
+                </div>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Flow &amp; duct geometry</div>
+                <div class="slider-item">
+                  <div class="slider-head"><span>Test-section speed U</span><strong id="o-c-U"></strong></div>
+                  <input type="range" id="in-c-U" min="5" max="130" step="1" aria-label="Test-section speed">
+                </div>
+                <div class="slider-item">
+                  <div class="slider-head"><span>Contraction ratio CR = A₁/A₂</span><strong id="o-c-CR"></strong></div>
+                  <input type="range" id="in-c-CR" min="2" max="16" step="0.5" aria-label="Contraction ratio">
+                </div>
+                <div class="slider-item">
+                  <div class="slider-head"><span>Diffuser area ratio ADR = A₃/A₂</span><strong id="o-c-ADR"></strong></div>
+                  <input type="range" id="in-c-ADR" min="1.5" max="6" step="0.25" aria-label="Diffuser area ratio">
+                </div>
+                <div class="slider-item">
+                  <div class="slider-head"><span>Air temperature T</span><strong id="o-c-T"></strong></div>
+                  <input type="range" id="in-c-T" min="-10" max="40" step="1" aria-label="Air temperature">
+                </div>
+                <div class="slider-item">
+                  <div class="slider-head"><span>Test-section area Aₜ</span><strong id="o-c-At"></strong></div>
+                  <input type="range" id="in-c-At" min="0.1" max="4.0" step="0.1" aria-label="Test-section area">
+                </div>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Station &amp; loss breakdown</div>
+                <div class="table-scroll">
+                  <table class="spec-table" id="tbl-circuit"></table>
+                </div>
+                <p class="slider-note" style="margin-top:8px">
+                  Assumed illustrative losses: K<sub>base</sub> = 0.10 (closed) / 0.05 (open), K<sub>screens</sub> = 2.0 at settling speed, plus exhaust loss 1/ADR² when open. Fan/motor efficiency excluded.
+                </p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== 2 · BALANCE ==================== -->
+      <section class="view" id="view-balance">
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="verdict-strip four">
+              <div class="verdict-cell info" id="v-b-L">
+                <span class="v-kicker">LIFT L</span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+              <div class="verdict-cell info" id="v-b-D">
+                <span class="v-kicker">DRAG D</span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+              <div class="verdict-cell info" id="v-b-M">
+                <span class="v-kicker">MOMENT M(x_ref)</span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+              <div class="verdict-cell pass" id="v-b-stall">
+                <span class="v-kicker">FLOW STATE</span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+            </div>
+
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 2 · THREE-COMPONENT BALANCE &amp; AIRFOIL FORCES</span>
+                <div class="plate-head-controls">
+                  <button class="mini-btn" id="btn-bal-play" type="button" aria-pressed="true">Pause</button>
+                  <span class="plate-fig-note">L, D invariant · M shifts with x_ref</span>
+                </div>
+              </div>
+              <canvas class="plate-canvas balance-canvas" id="fig-balance"></canvas>
+            </div>
+
+            <div class="panel-card notebook-card">
+              <div class="notebook-head">
+                <div>
+                  <div class="section-label" style="margin-bottom:2px">Trial notebook</div>
+                  <p class="slider-note" style="margin:0">Select any two trials (A and B) to compare ΔL, ΔD, ΔM and ratios.</p>
+                </div>
+                <div class="notebook-actions">
+                  <button class="pill-btn solid" id="btn-bal-record" type="button">Record trial</button>
+                  <button class="pill-btn" id="btn-bal-csv" type="button">Export CSV</button>
+                  <button class="pill-btn" id="btn-bal-clear" type="button">Clear</button>
+                </div>
+              </div>
+              <div class="table-scroll" style="margin-top:10px">
+                <table class="spec-table notebook-table" id="tbl-notebook"></table>
+              </div>
+              <div class="compare-box" id="bal-compare-box"></div>
+            </div>
+          </div>
+
+          <aside class="control-col">
+            <div class="panel-card">
+              <div class="control-section">
+                <div class="section-label">Presets</div>
+                <div class="preset-grid" id="balance-presets">
+                  <button class="preset-btn active" type="button" data-preset="0">Quarter-chord (M = 0)</button>
+                  <button class="preset-btn" type="button" data-preset="1">Aft pivot (+M)</button>
+                  <button class="preset-btn" type="button" data-preset="2">Leading edge (−M)</button>
+                  <button class="preset-btn" type="button" data-preset="3">Post-stall cap</button>
+                </div>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Test-section &amp; wing inputs</div>
+                <div class="slider-item">
+                  <div class="slider-head"><span>Airspeed U</span><strong id="o-b-U"></strong></div>
+                  <input type="range" id="in-b-U" min="5" max="80" step="1" aria-label="Balance airspeed">
+                </div>
+                <div class="slider-item">
+                  <div class="slider-head"><span>Angle of attack α</span><strong id="o-b-alpha"></strong></div>
+                  <input type="range" id="in-b-alpha" min="-12" max="22" step="0.5" aria-label="Angle of attack">
+                </div>
+                <div class="slider-item">
+                  <div class="slider-head"><span>Balance reference x_ref / c</span><strong id="o-b-xref"></strong></div>
+                  <input type="range" id="in-b-xref" min="0" max="1" step="0.01" aria-label="Balance reference point">
+                </div>
+                <div class="slider-item">
+                  <div class="slider-head"><span>Chord c</span><strong id="o-b-c"></strong></div>
+                  <input type="range" id="in-b-c" min="50" max="500" step="10" aria-label="Wing chord">
+                </div>
+                <div class="slider-item">
+                  <div class="slider-head"><span>Span b</span><strong id="o-b-b"></strong></div>
+                  <input type="range" id="in-b-b" min="200" max="2000" step="50" aria-label="Wing span">
+                </div>
+                <p class="slider-note">Symmetric section (aerodynamic centre at 0.25c, C<sub>m,c/4</sub> = 0). Moving x_ref changes the lever arm (x_ref − 0.25c) and moment M without altering L or D.</p>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Aerodynamic coefficients</div>
+                <div class="table-scroll">
+                  <table class="spec-table" id="tbl-balance"></table>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== 3 · SIMILARITY ==================== -->
+      <section class="view" id="view-similarity">
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="verdict-strip four">
+              <div class="verdict-cell fail" id="v-s-re">
+                <span class="v-kicker">REYNOLDS MATCH</span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+              <div class="verdict-cell fail" id="v-s-ma">
+                <span class="v-kicker">MACH AT Re MATCH</span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+              <div class="verdict-cell info" id="v-s-kmin">
+                <span class="v-kicker">MIN FACTOR k_min</span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+              <div class="verdict-cell info" id="v-s-ksame">
+                <span class="v-kicker">EXACT Re + Ma</span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+            </div>
+
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 3 · REYNOLDS RATIO VS MODEL MACH NUMBER</span>
+                <span class="plate-fig-note">ambient air (k = 1) vs pressurised tunnel</span>
+              </div>
+              <canvas class="plate-canvas sim-canvas" id="fig-similarity"></canvas>
+            </div>
+          </div>
+
+          <aside class="control-col">
+            <div class="panel-card">
+              <div class="control-section">
+                <div class="section-label">Presets</div>
+                <div class="preset-grid" id="sim-presets">
+                  <button class="preset-btn active" type="button" data-preset="0">1:10 ambient (conflict)</button>
+                  <button class="preset-btn" type="button" data-preset="1">1:10 pressurised (k = 4)</button>
+                  <button class="preset-btn" type="button" data-preset="2">1:10 exact match (k = 10)</button>
+                  <button class="preset-btn" type="button" data-preset="3">1:5 vehicle (k = 2)</button>
+                </div>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Scale &amp; tunnel pressure</div>
+                <div class="slider-item">
+                  <div class="slider-head"><span>Model scale 1 : n</span><strong id="o-s-n"></strong></div>
+                  <input type="range" id="in-s-n" min="1" max="25" step="1" aria-label="Model scale factor">
+                </div>
+                <div class="slider-item">
+                  <div class="slider-head"><span>Prototype speed U_p</span><strong id="o-s-Up"></strong></div>
+                  <input type="range" id="in-s-Up" min="5" max="90" step="1" aria-label="Prototype speed">
+                </div>
+                <div class="slider-item">
+                  <div class="slider-head"><span>Prototype length L_p</span><strong id="o-s-Lp"></strong></div>
+                  <input type="range" id="in-s-Lp" min="0.5" max="20" step="0.5" aria-label="Prototype length">
+                </div>
+                <div class="slider-item">
+                  <div class="slider-head"><span>Pressure multiplier k = p_m / p_atm</span><strong id="o-s-k"></strong></div>
+                  <input type="range" id="in-s-k" min="1" max="25" step="0.5" aria-label="Tunnel pressure multiplier">
+                </div>
+                <div class="slider-item">
+                  <div class="slider-head"><span>Air temperature T</span><strong id="o-s-T"></strong></div>
+                  <input type="range" id="in-s-T" min="-10" max="40" step="1" aria-label="Similarity air temperature">
+                </div>
+                <p class="slider-note">In ambient air (k = 1), matching Re on a 1:n model demands U_m = n·U_p, quickly breaching the Ma = 0.30 incompressible limit. Pressurising raises density by k at nearly constant μ, lowering U_req to n·U_p / k.</p>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Prototype vs model</div>
+                <div class="table-scroll">
+                  <table class="spec-table" id="tbl-similarity"></table>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== 4 · NOZZLE ==================== -->
+      <section class="view" id="view-nozzle">
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="verdict-strip four">
+              <div class="verdict-cell info" id="v-n-M">
+                <span class="v-kicker">EXIT MACH M_e</span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+              <div class="verdict-cell info" id="v-n-p">
+                <span class="v-kicker">EXIT p_e / p₀</span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+              <div class="verdict-cell info" id="v-n-T">
+                <span class="v-kicker">EXIT T_e / T₀</span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+              <div class="verdict-cell pass" id="v-n-br">
+                <span class="v-kicker">BRANCH</span>
+                <div class="v-value"></div>
+                <span class="v-sub"></span>
+              </div>
+            </div>
+
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 4 · CONVERGENT–DIVERGENT NOZZLE (QUASI-1D ISENTROPIC, γ = 1.4)</span>
+                <div class="plate-head-controls">
+                  <button class="mini-btn active" id="btn-noz-sup" type="button">Supersonic</button>
+                  <button class="mini-btn" id="btn-noz-sub" type="button">Subsonic</button>
+                  <button class="mini-btn" id="btn-noz-play" type="button" aria-pressed="true">Pause</button>
+                </div>
+              </div>
+              <canvas class="plate-canvas nozzle-canvas" id="fig-nozzle"></canvas>
+            </div>
+          </div>
+
+          <aside class="control-col">
+            <div class="panel-card">
+              <div class="control-section">
+                <div class="section-label">Presets</div>
+                <div class="preset-grid" id="nozzle-presets">
+                  <button class="preset-btn active" type="button" data-preset="0">M = 2 (Ae/A* = 1.6875)</button>
+                  <button class="preset-btn" type="button" data-preset="1">M = 1.5 (1.176)</button>
+                  <button class="preset-btn" type="button" data-preset="2">M = 3.0 (4.235)</button>
+                  <button class="preset-btn" type="button" data-preset="3">Subsonic (1.6875)</button>
+                </div>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Nozzle geometry</div>
+                <div class="slider-item">
+                  <div class="slider-head"><span>Exit area ratio A_e / A*</span><strong id="o-n-Ae"></strong></div>
+                  <input type="range" id="in-n-Ae" min="1.00" max="6.00" step="0.0025" aria-label="Exit area ratio">
+                </div>
+                <div class="slider-item">
+                  <div class="slider-head"><span>Inlet area ratio A_in / A*</span><strong id="o-n-Ain"></strong></div>
+                  <input type="range" id="in-n-Ain" min="1.20" max="5.00" step="0.05" aria-label="Inlet area ratio">
+                </div>
+                <p class="slider-note">Choked sonic throat (M = 1) at x/L = 0.40. Beyond the throat, the same area ratio A_e/A* admits two isentropic solutions: supersonic expansion (low back pressure) or subsonic deceleration (high back pressure).</p>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Station summary (γ = 1.4)</div>
+                <div class="table-scroll">
+                  <table class="spec-table nozzle-table" id="tbl-nozzle"></table>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== 5 · ABOUT ==================== -->
+      <section class="view" id="view-about">
+        <article class="panel-card about-sheet">
+          <h2 class="plate-heading large">About Wind Tunnel Lab</h2>
+          <p class="plate-prose">
+            This interactive lab explores four foundational topics in experimental aerodynamics: open and closed-return subsonic wind tunnel circuits, three-component force and pitching-moment balance measurement, the Reynolds–Mach similarity conflict on scale models, and quasi-one-dimensional isentropic compressible flow through a convergent–divergent nozzle.
+          </p>
+
+          <div class="issue-stack" style="margin-bottom:14px">
+            <div class="issue-item warn">
+              <strong>Scope &amp; limit:</strong> This is an educational teaching model, not for wind-tunnel sizing, structural design, or test-facility calibration.
+            </div>
+          </div>
+
+          <h3 class="plate-subhead">Model assumptions &amp; simplifications</h3>
+          <ul class="plate-list">
+            <li><strong>Circuit (Tab 1):</strong> One-dimensional incompressible continuity (<code>A₁U₁ = A₂U₂ = A₃U₃</code>) and ideal Bernoulli pressure drop across the contraction; total-pressure loss coefficients (<code>K_base = 0.10</code> closed, <code>0.05</code> open; <code>K_screens = 2.0</code> at settling speed) are illustrative lab assumptions, and fan/motor efficiencies, wall boundary-layer growth, and model blockage are omitted.</li>
+            <li><strong>Balance (Tab 2):</strong> Symmetric thin-airfoil lift slope (<code>a₀ = 2π/rad</code>) corrected by elliptic Prandtl lifting-line theory (<code>a = a₀ / (1 + a₀ / (π·AR))</code>), parabolic drag polar (<code>C_D0 = 0.010</code>, <code>e = 0.90</code>), fixed aerodynamic centre at <code>0.25c</code> (<code>C_m,c/4 = 0</code>), and a hard stall cap at <code>C_L,max = 1.20</code>. Tunnel-wall interference and sting tare drag are not modelled.</li>
+            <li><strong>Similarity (Tab 3):</strong> Perfect-gas air (<code>R = 287 J/(kg·K)</code>, <code>γ = 1.4</code>) with Sutherland dynamic viscosity at uniform temperature. Pressurising by factor <code>k</code> scales density linearly while holding viscosity constant; compressibility effects are flagged above <code>Ma = 0.30</code>.</li>
+            <li><strong>Nozzle (Tab 4):</strong> Steady, adiabatic, frictionless, shock-free quasi-1D isentropic flow of calorically perfect air (<code>γ = 1.4</code>) with a sonic throat at <code>x/L = 0.40</code> and illustrative parabolic area profiles on either side. Normal shocks inside the diverging duct and boundary-layer separation are not modelled.</li>
+          </ul>
+
+          <div class="sources-footer-box" style="margin-top:16px">
+            <p style="margin-bottom:8px"><strong>Sources</strong> — Formulas are implemented from these references; text and figures are not reproduced.</p>
+            <ul class="plate-list">
+              <li><strong>J. D. Anderson, Jr.</strong>, <em>Fundamentals of Aerodynamics</em>, 6th ed. (McGraw-Hill Education, 2017): §1.5 aerodynamic forces, moments and dynamic pressure (pp. 19–31); §1.8 flow similarity (pp. 41–51); §1.10.3 incompressible limit <code>Ma &lt; 0.3</code> (p. 64); §3.2–3.3 Bernoulli's equation and low-speed wind tunnels (pp. 209–224, eqs. 3.27–3.28 on p. 219); §4.7 symmetric thin-airfoil theory (pp. 346–355, eqs. 4.37–4.40 on p. 354); §5.3 Prandtl's lifting-line lift slope and drag polar (pp. 452–455, eq. 5.63 and eq. 5.69); §8.4 isentropic stagnation ratios (p. 579, eqs. 8.40–8.43); §10.2–10.3 quasi-1D nozzle flow and area–Mach relation (pp. 692–715, eq. 10.32 on p. 702); Appendix A isentropic tables (pp. 1079–1083).</li>
+              <li><strong>F. M. White</strong>, <em>Fluid Mechanics</em>, 4th ed. (McGraw-Hill): Chapter 1 Reynolds number (p. 24, eq. 1.24), air viscosity at 1 atm and 20 °C (<code>1.80 × 10⁻⁵ Pa·s</code>, Table 1.4, p. 24), and Sutherland's viscosity law for air (<code>S = 110 K</code>, p. 27, eq. 1.27).</li>
+            </ul>
+            <p style="margin-top:8px">Loss coefficients (<code>K_base</code>, <code>K_screens</code>), stall cap (<code>C_L,max</code>), and parabolic nozzle wall contour are illustrative assumptions of this lab rather than textbook values.</p>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Model checks: <code>node tests/verify.mjs</code> — tests the app's own formulas, not conformity with any standard</span>
+      <span>Wind Tunnel Lab · <a href="https://xallace.github.io" target="_blank" rel="noopener noreferrer">xallace.github.io</a></span>
+    </footer>
+  </div>
+
+  <script src="model.js"></script>
+  <script src="app.js"></script>
+  <script src="/fonts/xallace-type.js" defer></script>
+</body>
+</html>

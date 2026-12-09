@@ -1,0 +1,115 @@
+/* Clutch Lab · app-specific layout rules only.
+   All colours and type roles come from /design/xallace-ui.css and /fonts/xallace-type.css. */
+
+body { overflow-x: clip; }
+
+@media (min-width: 1061px) {
+  .split-layout > .control-col {
+    position: sticky;
+    top: 16px;
+    align-self: start;
+  }
+}
+
+.header-left { flex-wrap: wrap; }
+.nav-chips { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.brand-row { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+
+.plate-canvas.tall { height: 470px; }
+.plate-canvas.mid { height: 400px; }
+.plate-canvas.short { height: 290px; }
+
+.verdict-strip.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1060px) {
+  .verdict-strip.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.type-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.type-btn {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  text-align: left;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+  color: var(--text-main);
+  font-family: var(--font-sub);
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 6px 8px;
+  cursor: pointer;
+  line-height: 1.25;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.type-btn:hover { border-color: var(--border-strong); }
+.type-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.type-btn .type-num {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  opacity: 0.75;
+  flex-shrink: 0;
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.submode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.type-notes-card { margin-bottom: 12px; }
+.type-notes-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.type-notes-head .plate-heading { margin-bottom: 0; }
+.chip-row { display: flex; flex-wrap: wrap; gap: 5px; }
+
+.formula {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-main);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  margin-top: 10px;
+  overflow-x: auto;
+  white-space: pre;
+  line-height: 1.5;
+}
+
+.about-sheet { max-width: 900px; margin: 0 auto; }
+
+@media (max-width: 640px) {
+  .verdict-strip.four { grid-template-columns: minmax(0, 1fr); }
+  .type-grid { grid-template-columns: minmax(0, 1fr); }
+  .plate-canvas.tall { height: 450px; }
+  .plate-canvas.mid { height: 330px; }
+  .plate-canvas.short { height: 240px; }
+  .brand-text h1 { font-size: 0.98rem; }
+  .source-ref { font-size: 0.7rem; }
+  .about-sheet code { white-space: normal; overflow-wrap: anywhere; }
+}

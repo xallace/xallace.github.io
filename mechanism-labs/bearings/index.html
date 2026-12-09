@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="emerald">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="/fonts/xallace-type.css">
+  <link rel="stylesheet" href="/design/xallace-ui.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bearing Lab · Rolling Bearings, Kinematics, Life &amp; Hertz Contact</title>
+  <meta name="description" content="Interactive rolling-bearing engineering lab: 9 bearing half-sections and load-mix selector, epicyclic ball kinematics, L10 fatigue life, and point vs. line Hertzian contact." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%23111722%22/><circle cx=%2250%22 cy=%2250%22 r=%2234%22 fill=%22none%22 stroke=%22%2358b691%22 stroke-width=%227%22/><circle cx=%2250%22 cy=%2250%22 r=%2215%22 fill=%22none%22 stroke=%22%2358b691%22 stroke-width=%226%22/><circle cx=%2250%22 cy=%2225%22 r=%225%22 fill=%22%2358b691%22/><circle cx=%2250%22 cy=%2275%22 r=%225%22 fill=%22%2358b691%22/><circle cx=%2225%22 cy=%2250%22 r=%225%22 fill=%22%2358b691%22/><circle cx=%2275%22 cy=%2250%22 r=%225%22 fill=%22%2358b691%22/></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="header-left">
+        <div class="header-nav-chips">
+          <a href="https://xallace.github.io/#simulations" class="pill-btn back-chip" title="Back to xallace.github.io">← Portfolio</a>
+          <a href="../" class="pill-btn" title="Back to Mechanism Labs">Mechanism Labs</a>
+        </div>
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9"/>
+            <circle cx="12" cy="12" r="4"/>
+            <circle cx="12" cy="5.5" r="1.4"/>
+            <circle cx="17.6" cy="8.75" r="1.4"/>
+            <circle cx="17.6" cy="15.25" r="1.4"/>
+            <circle cx="12" cy="18.5" r="1.4"/>
+            <circle cx="6.4" cy="15.25" r="1.4"/>
+            <circle cx="6.4" cy="8.75" r="1.4"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Bearing Lab <span class="sub-tag">ROLLING BEARINGS</span></h1>
+          <p class="source-ref">9 bearing types · epicyclic kinematics · L10 fatigue life · Hertzian contact</p>
+        </div>
+      </div>
+      <nav class="main-tabs" role="tablist" aria-label="Bearing Lab Views">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-view="types">1 · Types</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="kinematics">2 · Kinematics</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="life">3 · Life</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="contact">4 · Contact</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="about">5 · About</button>
+      </nav>
+    </header>
+
+    <main class="workspace">
+      <!-- ==================== 1 · TYPES ==================== -->
+      <section class="view active" id="view-types">
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="verdict-strip">
+              <div class="verdict-cell info" id="v-type-fit"><span class="v-kicker">LOAD-MIX MATCH</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-type-contact"><span class="v-kicker">CONTACT &amp; ANGLE</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-type-misalign"><span class="v-kicker">MISALIGNMENT</span><div class="v-value"></div><span class="v-sub"></span></div>
+            </div>
+
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label" id="fig-type-title">FIG. 1 · DEEP-GROOVE BALL — HALF-SECTION</span>
+                <span class="plate-fig-note">ISO 128 schematic · hatched rings, unhatched rolling element</span>
+              </div>
+              <canvas class="plate-canvas tall" id="fig-types"></canvas>
+            </div>
+
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">TABLE 1 · QUALITATIVE CAPABILITY COMPARISON</span>
+                <span class="plate-fig-note">Click a row to inspect its half-section</span>
+              </div>
+              <div class="table-scroll">
+                <table class="spec-table cmp-table" id="tbl-types">
+                  <thead>
+                    <tr>
+                      <th>Type</th>
+                      <th>Match</th>
+                      <th>Contact</th>
+                      <th>Radial</th>
+                      <th>Axial</th>
+                      <th>Misalign.</th>
+                      <th>Speed</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <aside class="control-col">
+            <div class="panel-card">
+              <div class="control-section">
+                <div class="section-label">Load-mix filter</div>
+                <div class="slider-item">
+                  <div class="slider-head"><span>Radial ↔ Axial load mix</span><strong id="o-mix"></strong></div>
+                  <input type="range" id="in-mix" min="0" max="100" step="5" value="20" aria-label="Radial to axial load mix" />
+                </div>
+                <p class="slider-note" id="o-mix-note">80% radial · 20% axial — suitable types are marked Recommended below.</p>
+                <label class="inline-check">
+                  <input type="checkbox" id="in-misalign" />
+                  Shaft misalignment expected
+                </label>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Select bearing type (1–9)</div>
+                <div class="type-grid" id="type-grid"></div>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Selected geometry notes</div>
+                <p class="inline-note" id="o-type-summary"></p>
+                <div class="issue-stack" id="type-advice"></div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== 2 · KINEMATICS ==================== -->
+      <section class="view" id="view-kinematics">
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="verdict-strip four">
+              <div class="verdict-cell info" id="v-kin-ftf"><span class="v-kicker">CAGE (FTF)</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-kin-bsf"><span class="v-kicker">BALL SPIN (BSF)</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-kin-bp"><span class="v-kicker">BPFO / BPFI</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell pass" id="v-kin-fit"><span class="v-kicker">PITCH-CIRCLE FIT</span><div class="v-value"></div><span class="v-sub"></span></div>
+            </div>
+
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 2 · EPICYCLIC ROLLING MOTION (FRONT VIEW)</span>
+                <div class="plate-head-controls">
+                  <button class="pill-btn accent" id="btn-kin-play" type="button">Pause</button>
+                  <button class="mini-btn" id="btn-kin-reset" type="button">Reset θ</button>
+                  <span class="plate-fig-note" id="o-kin-anim-note">slowed visual rate · no-slip rolling</span>
+                </div>
+              </div>
+              <canvas class="plate-canvas tall" id="fig-kin"></canvas>
+            </div>
+
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 3 · CHARACTERISTIC FREQUENCIES [Hz]</span>
+                <span class="plate-fig-note">Mobley Ch. 15 · ball defect excites 2×BSF</span>
+              </div>
+              <canvas class="plate-canvas short" id="fig-kin-spec"></canvas>
+            </div>
+          </div>
+
+          <aside class="control-col">
+            <div class="panel-card">
+              <div class="control-section">
+                <div class="section-label">Driving ring &amp; presets</div>
+                <div class="seg-row" role="group" aria-label="Rotating ring">
+                  <button class="seg-btn active" id="btn-ring-inner" type="button">Inner ring turns</button>
+                  <button class="seg-btn" id="btn-ring-outer" type="button">Outer ring turns</button>
+                </div>
+                <div class="preset-grid" id="kin-presets">
+                  <button class="preset-btn active" data-kpreset="0" type="button">Radial 9-ball</button>
+                  <button class="preset-btn" data-kpreset="1" type="button">Angular 30°</button>
+                  <button class="preset-btn" data-kpreset="2" type="button">Overcrowded</button>
+                </div>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Speed &amp; geometry</div>
+                <div class="slider-item"><div class="slider-head"><span>Shaft / ring speed n</span><strong id="o-kn"></strong></div><input type="range" id="in-kn" min="60" max="6000" step="60" value="1200" aria-label="Shaft speed rpm" /></div>
+                <div class="slider-item"><div class="slider-head"><span>Ball diameter d</span><strong id="o-kd"></strong></div><input type="range" id="in-kd" min="4" max="24" step="0.5" value="10" aria-label="Ball diameter mm" /></div>
+                <div class="slider-item"><div class="slider-head"><span>Pitch diameter D_pw</span><strong id="o-kDpw"></strong></div><input type="range" id="in-kDpw" min="25" max="120" step="1" value="50" aria-label="Pitch diameter mm" /></div>
+                <div class="slider-item"><div class="slider-head"><span>Number of balls Z</span><strong id="o-kZ"></strong></div><input type="range" id="in-kZ" min="5" max="24" step="1" value="9" aria-label="Number of balls" /></div>
+                <div class="slider-item"><div class="slider-head"><span>Contact angle α</span><strong id="o-ka"></strong></div><input type="range" id="in-ka" min="0" max="60" step="1" value="0" aria-label="Contact angle degrees" /></div>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Pure-rolling equations</div>
+                <div class="formula-box">γ = (d / D_pw) · cos α
+f_c = (1/2) · [f_i·(1 − γ) + f_o·(1 + γ)]
+BSF = (D_pw / 2d) · |f_i − f_o| · (1 − γ²)
+BPFO = (Z/2) · |f_i − f_o| · (1 − γ)
+BPFI = (Z/2) · |f_i − f_o| · (1 + γ)</div>
+                <div class="table-scroll"><table class="spec-table" id="tbl-kin"></table></div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== 3 · LIFE ==================== -->
+      <section class="view" id="view-life">
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="verdict-strip">
+              <div class="verdict-cell pass" id="v-life-verdict"><span class="v-kicker">LIFE CHECK (L10h ≥ L_req)</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-life-rev"><span class="v-kicker">BASIC LIFE L10</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-life-p"><span class="v-kicker">EQUIVALENT LOAD P</span><div class="v-value"></div><span class="v-sub"></span></div>
+            </div>
+
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 4 · BASIC RATING LIFE L10h VS EQUIVALENT LOAD P (LOG–LOG)</span>
+                <span class="plate-fig-note">Slope −p · solid = active class, dashed = comparison</span>
+              </div>
+              <canvas class="plate-canvas tall" id="fig-life"></canvas>
+            </div>
+          </div>
+
+          <aside class="control-col">
+            <div class="panel-card">
+              <div class="control-section">
+                <div class="section-label">Bearing class &amp; presets</div>
+                <div class="seg-row" role="group" aria-label="Bearing exponent class">
+                  <button class="seg-btn active" id="btn-life-ball" type="button">Ball (p = 3)</button>
+                  <button class="seg-btn" id="btn-life-roller" type="button">Roller (p = 10/3)</button>
+                </div>
+                <div class="preset-grid" id="life-presets">
+                  <button class="preset-btn active" data-lpreset="0" type="button">Combined ball</button>
+                  <button class="preset-btn" data-lpreset="1" type="button">Pure radial</button>
+                  <button class="preset-btn" data-lpreset="2" type="button">Heavy roller</button>
+                  <button class="preset-btn" data-lpreset="3" type="button">Overloaded</button>
+                </div>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Capacity, loads &amp; target life</div>
+                <div class="slider-item"><div class="slider-head"><span>Dynamic load rating C</span><strong id="o-lC"></strong></div><input type="range" id="in-lC" min="5" max="200" step="0.5" value="35" aria-label="Dynamic load rating C in kN" /></div>
+                <div class="slider-item"><div class="slider-head"><span>Radial load F_r</span><strong id="o-lFr"></strong></div><input type="range" id="in-lFr" min="0" max="40" step="0.2" value="3.5" aria-label="Radial load Fr in kN" /></div>
+                <div class="slider-item"><div class="slider-head"><span>Axial load F_a</span><strong id="o-lFa"></strong></div><input type="range" id="in-lFa" min="0" max="20" step="0.1" value="1.0" aria-label="Axial load Fa in kN" /></div>
+                <div class="field-grid">
+                  <label class="field">Radial factor X
+                    <input type="number" id="in-lX" min="0" max="2" step="0.01" value="0.56" />
+                  </label>
+                  <label class="field">Axial factor Y
+                    <input type="number" id="in-lY" min="0" max="5" step="0.05" value="1.45" />
+                  </label>
+                </div>
+                <p class="inline-note">Default combined deep-groove example <span class="chip not-verified">not verified</span> — always take <code>X</code> and <code>Y</code> from the bearing manufacturer's catalogue for your specific <code>F_a / C_0</code> and internal clearance.</p>
+                <div class="slider-item"><div class="slider-head"><span>Shaft speed n</span><strong id="o-ln"></strong></div><input type="range" id="in-ln" min="50" max="6000" step="50" value="1500" aria-label="Shaft speed rpm" /></div>
+                <div class="slider-item"><div class="slider-head"><span>Target life L_req</span><strong id="o-lreq"></strong></div><input type="range" id="in-lreq" min="1000" max="100000" step="1000" value="10000" aria-label="Required life hours" /></div>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Summary</div>
+                <div class="formula-box">P = X·F_r + Y·F_a
+L_10 = (C / P)^p   [10⁶ rev]
+L_10h = (10⁶ / (60·n)) · L_10   [h]</div>
+                <div class="table-scroll"><table class="spec-table" id="tbl-life"></table></div>
+                <p class="inline-note">Formulas checked in Roloff/Matek §14.3.2 (pp. 502–503); ISO 281 clause text itself <span class="chip not-verified">not verified</span>.</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== 4 · CONTACT ==================== -->
+      <section class="view" id="view-contact">
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="verdict-strip">
+              <div class="verdict-cell fail" id="v-ct-point"><span class="v-kicker">POINT CONTACT p_0</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell pass" id="v-ct-line"><span class="v-kicker">LINE CONTACT p_0</span><div class="v-value"></div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="v-ct-ratio"><span class="v-kicker">POINT / LINE RATIO</span><div class="v-value"></div><span class="v-sub"></span></div>
+            </div>
+
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 5 · PEAK HERTZ PRESSURE p_0 VS NORMAL LOAD F</span>
+                <span class="plate-fig-note">Point p_0 ∝ F^(1/3) vs. Line p_0 ∝ F^(1/2)</span>
+              </div>
+              <canvas class="plate-canvas med" id="fig-ct-curve"></canvas>
+            </div>
+
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 6 · CONTACT PATCHES TO RELATIVE SCALE</span>
+                <span class="plate-fig-note">Shared mm scale · circle 2a vs. rectangle 2b × L</span>
+              </div>
+              <canvas class="plate-canvas short" id="fig-ct-patch"></canvas>
+            </div>
+          </div>
+
+          <aside class="control-col">
+            <div class="panel-card">
+              <div class="control-section">
+                <div class="section-label">Material &amp; load presets</div>
+                <div class="preset-grid" id="ct-presets">
+                  <button class="preset-btn active" data-cpreset="0" type="button">Steel / Steel</button>
+                  <button class="preset-btn" data-cpreset="1" type="button">Hybrid Si₃N₄ / Steel</button>
+                  <button class="preset-btn" data-cpreset="2" type="button">Light load</button>
+                </div>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Contact geometry &amp; load</div>
+                <div class="slider-item"><div class="slider-head"><span>Normal load F</span><strong id="o-cF"></strong></div><input type="range" id="in-cF" min="100" max="8000" step="50" value="1500" aria-label="Normal load F in N" /></div>
+                <div class="slider-item"><div class="slider-head"><span>Equivalent radius R</span><strong id="o-cR"></strong></div><input type="range" id="in-cR" min="2" max="20" step="0.5" value="6" aria-label="Equivalent radius R in mm" /></div>
+                <div class="slider-item"><div class="slider-head"><span>Roller length L (line)</span><strong id="o-cL"></strong></div><input type="range" id="in-cL" min="4" max="30" step="0.5" value="12" aria-label="Effective roller length L in mm" /></div>
+                <div class="slider-item"><div class="slider-head"><span>Allowable Hertz stress p_allow</span><strong id="o-cAllow"></strong></div><input type="range" id="in-cAllow" min="1500" max="5000" step="100" value="4000" aria-label="Allowable Hertz stress MPa" /></div>
+                <p class="inline-note">Illustrative static bearing-steel limit (typically ~4000–4200 MPa in ISO 76 <span class="chip not-verified">not verified</span>); real fatigue limits are much lower.</p>
+                <div class="field-grid">
+                  <label class="field">E₁ [GPa]
+                    <input type="number" id="in-cE1" min="50" max="450" step="5" value="210" />
+                  </label>
+                  <label class="field">ν₁ [−]
+                    <input type="number" id="in-cNu1" min="0.15" max="0.45" step="0.01" value="0.30" />
+                  </label>
+                  <label class="field">E₂ [GPa]
+                    <input type="number" id="in-cE2" min="50" max="450" step="5" value="210" />
+                  </label>
+                  <label class="field">ν₂ [−]
+                    <input type="number" id="in-cNu2" min="0.15" max="0.45" step="0.01" value="0.30" />
+                  </label>
+                </div>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Hertzian readouts</div>
+                <div class="table-scroll"><table class="spec-table" id="tbl-contact"></table></div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== 5 · ABOUT ==================== -->
+      <section class="view" id="view-about">
+        <article class="panel-card about-sheet">
+          <h2 class="plate-heading large">Teaching model &amp; scope</h2>
+          <p class="plate-prose">Bearing Lab demonstrates the core geometry, kinematics, fatigue-life scaling, and contact mechanics of rolling-element bearings. It is a <strong>teaching model, not for bearing selection</strong> or safety-critical sizing. Real bearing engineering requires manufacturer catalogues, load-zone integration, operating clearance, thermal and lubrication checks, and validated standards.</p>
+          <ul class="plate-list">
+            <li><strong>Kinematics (Tab 2):</strong> Assumes rigid bodies and pure rolling without gross slip at a fixed contact angle <code>α</code>. High-speed centrifugal loading, gyroscopic spin, cage pocket drag, and skidding under light load are omitted.</li>
+            <li><strong>Rating life (Tab 3):</strong> Implements basic 90%-survival rating life <code>L_10 = (C/P)^p</code> for constant equivalent load <code>P</code> and constant speed <code>n</code>. Modified rating life factors for reliability, lubricant film ratio, contamination, and fatigue load limit are omitted.</li>
+            <li><strong>Hertzian contact (Tab 4):</strong> Compares an ideal sphere on a flat plane against an ideal uniform cylinder on a flat plane under dry, frictionless, purely elastic normal loading. Real ball-bearing raceway conformity (osculation) elongates the point patch into an ellipse and lowers stress relative to a flat plane, while uncrowned roller ends experience edge stress concentrations.</li>
+          </ul>
+        </article>
+
+        <article class="panel-card about-sheet">
+          <h2 class="plate-heading">Mounting, clearance &amp; lubrication notes</h2>
+          <ul class="plate-list">
+            <li><strong>Locating vs. non-locating arrangements:</strong> A shaft is normally restrained axially at one bearing only (locating) while the second bearing floats axially (non-locating, e.g. cylindrical roller NU/N or sliding housing fit) so thermal shaft expansion does not bind the assembly. Angular-contact ball and tapered roller bearings generate an internal axial reaction under radial load and are therefore paired in back-to-back (O) or face-to-face (X) sets.</li>
+            <li><strong>Fits &amp; internal clearance:</strong> The ring that rotates relative to the radial load direction normally receives an interference fit to prevent ring creep and fretting, whereas the stationary-load ring receives a looser fit for assembly and float. Press-fitting expands the inner ring (or contracts the outer ring) and operating temperature gradients narrow the radial internal clearance; higher clearance classes (such as C3) compensate where needed.</li>
+            <li><strong>Lubrication &amp; cleanliness:</strong> Rolling contacts operate under elastohydrodynamic (EHL) lubrication where extreme contact pressure spikes lubricant viscosity to form a sub-micron separating film. Full film separation (specific film thickness <code>λ = h_min / R_a &gt; 3</code>) suppresses surface wear, while solid particles indented into raceways create stress raisers that sharply shorten rolling-contact fatigue life.</li>
+          </ul>
+        </article>
+
+        <article class="panel-card about-sheet">
+          <h2 class="plate-heading">Sources &amp; verification</h2>
+          <div class="sources-footer-box">
+            <p>Formulas are implemented from these references; text and figures are not reproduced.</p>
+            <ul class="sources-list">
+              <li><strong>Roloff/Matek:</strong> H. Wittel, D. Muhs, D. Jannasch &amp; J. Voßiek, <em>Roloff/Matek Maschinenelemente — Normung, Berechnung, Gestaltung</em>, 20th ed. (Vieweg+Teubner, 2011): §4.4, pp. 74–76 (Hertzian contact, Eq. 4.4); §14.3.2, pp. 502–504 (basic rating life <code>L_10</code>, <code>L_10h</code>, Eq. 14.5a; equivalent dynamic load <code>P = X·F_r + Y·F_a</code>, Eq. 14.6).</li>
+              <li><strong>Niemann et al.:</strong> G. Niemann, H. Winter, B.-R. Höhn &amp; K. Stahl, <em>Maschinenelemente 1 — Konstruktion und Berechnung von Verbindungen, Lagern, Wellen</em>, 5th ed. (Springer, ISBN 978-3-662-55481-4): §13.2, pp. 370–373, Tab. 13.1 &amp; Tab. 13.3 (line and point Hertzian contact pressure, contact half-widths, subsurface shear maxima).</li>
+              <li><strong>Harris &amp; Kotzalas:</strong> T. A. Harris &amp; M. N. Kotzalas, <em>Rolling Bearing Analysis — Essential Concepts of Bearing Technology</em>, 5th ed. (CRC Press / Taylor &amp; Francis, 2006/2007, ISBN 978-0-8493-7183-7): Ch. 1 §1.2–1.3 (bearing types); Ch. 6 §6.3, Eqs. 6.25–6.51, PDF pp. 127–132 &amp; 144–146 (point and line Hertzian stress); Ch. 10 §10.2–10.3, Eqs. 10.2–10.17, PDF pp. 201–203 (cage and ball speeds); Ch. 11, Eq. 11.167, PDF pp. 254–255 (roller life exponent <code>10/3</code>).</li>
+              <li><strong>Mobley:</strong> R. K. Mobley, <em>Vibration Fundamentals</em> (Butterworth–Heinemann / Newnes, 1999): Ch. 15, pp. 156–157 (FTF, BSF, BPFO, BPFI and <code>2×BSF</code> ball-defect frequency).</li>
+              <li><strong>Unverified standard text &amp; catalogue values:</strong> Direct ISO 281 clause numbers, ISO 76 static Hertz stress limits, and the illustrative default deep-groove <code>X, Y</code> pair were not checked against the ISO documents or a bearing catalogue and are marked <span class="chip not-verified">not verified</span>.</li>
+            </ul>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Model checks: <code>node tests/verify.mjs</code> — tests the app's own formulas, not conformity with any standard.</span>
+      <span>Bearing Lab · <a href="https://xallace.github.io" target="_blank" rel="noopener noreferrer">xallace.github.io</a></span>
+    </footer>
+  </div>
+
+  <script src="model.js"></script>
+  <script src="app.js"></script>
+  <script src="/fonts/xallace-type.js" defer></script>
+</body>
+</html>
