@@ -160,4 +160,27 @@ check('Topology conversion (SLA <-> MacPherson <-> Live Axle) keeps camber, KPI 
   }
 });
 
+check('Jacking load lever amplification & v2 Setup JSON export payload match static equilibrium', () => {
+  const p = M.PRESETS.desert_ev_baseline;
+  const f = M.solveAxle(p.front, ZERO_TRIM);
+  const r = M.solveAxle(p.rear, ZERO_TRIM);
+  const bal = M.solveVehicleBalance(p.vehicle, f, r);
+  const j0 = M.computeJackingLoad(bal, p.vehicle.wheelbaseMm, 0);
+  assert.ok(near(j0.amplification, 1.0, 1e-9));
+  assert.ok(near(j0.frontLiftForceKN, (bal.frontAxleKg * 9.80665) / 1000, 1e-4));
+
+  const jCross = M.computeJackingLoad(bal, p.vehicle.wheelbaseMm, 975);
+  assert.ok(jCross.frontLiftForceKN > 12.7 && jCross.frontLiftForceKN < 13.1,
+    `expected ~12.9 kN at X=975 mm, got ${jCross.frontLiftForceKN.toFixed(2)}`);
+  assert.equal(jCross.tipRisk, false);
+
+  const payload = M.buildSetupExportPayload(p, f, r, bal);
+  assert.equal(payload.schema, 'xallace-suspension-kinematics-v2');
+  assert.equal(payload.massSource, 'parametric_estimate_not_weighed');
+  assert.equal(payload.vehicle.massItems.length, 8);
+  assert.ok(near(payload.computedSummary.totalMassKg, 1846, 0.5));
+  assert.ok(near(payload.computedSummary.frontAxleKg, 876.1, 1.0));
+  assert.ok(near(payload.computedSummary.jackingLoad.frontLiftForceKN, jCross.frontLiftForceKN, 0.05));
+});
+
 console.log(`\n${passed} checks passed.`);

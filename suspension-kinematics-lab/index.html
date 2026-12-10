@@ -239,6 +239,7 @@
                 <div class="section-label" style="margin:0;">Autodesk Fusion ISO-4130 Hardpoint Bridge</div>
                 <div class="plate-head-controls">
                   <button class="pill-btn" id="btn-export-fusion-csv" type="button">⬇ Fusion CSV</button>
+                  <button class="pill-btn" id="btn-copy-json" type="button">Copy JSON</button>
                   <button class="pill-btn" id="btn-export-json" type="button">⬇ Setup JSON</button>
                   <button class="pill-btn" id="btn-import-json" type="button">⬆ Load JSON</button>
                 </div>
@@ -266,6 +267,11 @@
                 <div class="slider-item">
                   <div class="slider-head"><span>Cornering Lateral Accel a<sub>y</sub></span><strong id="o-lat-g">0.75 g</strong></div>
                   <input type="range" id="in-lat-g" min="0.20" max="1.60" step="0.05" value="0.75" />
+                </div>
+                <div class="slider-item">
+                  <div class="slider-head"><span>Front Jacking Station X<sub>jack</sub></span><strong id="o-jack-x">975 mm</strong></div>
+                  <input type="range" id="in-jack-x" min="0" max="1400" step="5" value="975" />
+                  <p class="slider-note">Static front-lift force F<sub>jack</sub> = F<sub>front</sub> · L / (L − X<sub>jack</sub>); parametric mass estimate, not weighed data.</p>
                 </div>
               </div>
 

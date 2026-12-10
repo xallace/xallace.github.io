@@ -1082,6 +1082,36 @@
       C.warn,
       C.paper
     );
+
+    // Front jacking station marker (if configured > 0)
+    const jackX = Number.isFinite(state.config.vehicle.jackStationXMm) ? state.config.vehicle.jackStationXMm : 0;
+    if (jackX > 0 && jackX < wb - 100) {
+      const jk = M.computeJackingLoad(balance, wb, jackX);
+      const pJkTop = toS(jackX, floorZ);
+      const pJkBot = toS(jackX, 0);
+      ctx.save();
+      ctx.strokeStyle = jk.tipRisk ? C.fail : C.accent;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([4, 3]);
+      drawSeg(ctx, pJkTop, pJkBot);
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(pJkTop.x, pJkTop.y);
+      ctx.lineTo(pJkTop.x - 5, pJkTop.y + 9);
+      ctx.lineTo(pJkTop.x + 5, pJkTop.y + 9);
+      ctx.closePath();
+      ctx.fillStyle = jk.tipRisk ? C.fail : C.accent;
+      ctx.fill();
+      ctx.restore();
+      drawLabelPatch(
+        ctx,
+        `JACK X ${jackX} (${jk.frontLiftForceKN.toFixed(1)} kN)`,
+        pJkBot.x,
+        g0.y + 16,
+        jk.tipRisk ? C.fail : C.accent,
+        C.paper
+      );
+    }
   }
 
   /* ── Drawing Helpers ─────────────────────────────────────────────────────── */
@@ -1395,8 +1425,13 @@
     document.getElementById('o-lat-g').textContent = `${balance.ayG.toFixed(2)} g`;
     document.getElementById('in-lat-g').value = balance.ayG;
 
+    const jackX = Number.isFinite(state.config.vehicle.jackStationXMm) ? state.config.vehicle.jackStationXMm : 0;
+    const jacking = M.computeJackingLoad(balance, state.config.vehicle.wheelbaseMm, jackX);
+    document.getElementById('o-jack-x').textContent = `${jackX.toFixed(0)} mm`;
+    document.getElementById('in-jack-x').value = jackX;
+
     document.getElementById('balance-table').innerHTML = `
-      <thead><tr><th>Roll-Couple Metric</th><th>Value</th></tr></thead>
+      <thead><tr><th>Roll-Couple &amp; Jacking Metric</th><th>Value</th></tr></thead>
       <tbody>
         <tr><td>Front / Rear Static RC</td><td>${balance.zRcFront.toFixed(1)} / ${balance.zRcRear.toFixed(1)} mm</td></tr>
         <tr><td>RC Height at CG Station</td><td>${balance.zRcAtCg.toFixed(1)} mm</td></tr>
@@ -1405,6 +1440,8 @@
         <tr><td>Elastic Roll Load Transfer</td><td>${balance.elasticTransferN.toFixed(0)} N</td></tr>
         <tr><td>Total Lateral Transfer</td><td>${balance.totalLoadTransferN.toFixed(0)} N</td></tr>
         ${hasPack03 ? `<tr><td>Pack 03 Shift Front Transfer</td><td>+${balance.packShiftTransferKg.toFixed(1)} kg (rear → front)</td></tr>` : ''}
+        <tr><td>Static Front Lift Force @ X = ${jackX.toFixed(0)} mm</td><td>${jacking.frontLiftForceKN.toFixed(2)} kN (${jacking.amplification.toFixed(2)}× axle)</td></tr>
+        <tr><td>Rear Axle Reaction (Front Lifted)</td><td>${jacking.rearReactionKN.toFixed(2)} kN${jacking.tipRisk ? ' · TIP RISK' : ''}</td></tr>
       </tbody>
     `;
 
@@ -1439,16 +1476,8 @@
 
     const jsonBox = document.getElementById('json-textarea');
     if (jsonBox && document.activeElement !== jsonBox) {
-      jsonBox.value = JSON.stringify({
-        schema: 'xallace-suspension-kinematics-v1',
-        preset: state.config.name,
-        front: state.config.front,
-        rear: state.config.rear,
-        vehicle: {
-          wheelbaseMm: state.config.vehicle.wheelbaseMm,
-          pack03ShiftFwdMm: state.config.vehicle.pack03ShiftFwdMm
-        }
-      }, null, 2);
+      const payload = M.buildSetupExportPayload(state.config, frontStatic, rearStatic, balance);
+      jsonBox.value = JSON.stringify(payload, null, 2);
     }
   }
 
@@ -1754,12 +1783,30 @@
       state.config.vehicle.refLatAccelG = parseFloat(e.target.value);
       renderAll();
     });
+    document.getElementById('in-jack-x').addEventListener('input', (e) => {
+      state.config.vehicle.jackStationXMm = parseFloat(e.target.value);
+      renderAll();
+    });
 
     // Fusion CAD Bridge I/O
     document.getElementById('btn-export-fusion-csv').addEventListener('click', () => {
       const snap = solveAll();
       const rows = M.buildFusionHardpointRows(state.config, snap.frontStatic, snap.rearStatic);
       downloadText(`fusion-hardpoints-${state.config.id}.csv`, M.exportFusionCSV(rows), 'text/csv');
+    });
+    document.getElementById('btn-copy-json').addEventListener('click', () => {
+      const txt = document.getElementById('json-textarea').value;
+      const status = document.getElementById('json-status');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => {
+          status.textContent = 'Copied full Setup JSON (v2 with massItems & computedSummary) to clipboard.';
+        }).catch(() => {
+          status.textContent = 'Select and copy the JSON from the box above.';
+        });
+      } else {
+        document.getElementById('json-textarea').select();
+        status.textContent = 'JSON selected — press Ctrl+C to copy.';
+      }
     });
     document.getElementById('btn-export-json').addEventListener('click', () => {
       const txt = document.getElementById('json-textarea').value;
@@ -1772,8 +1819,14 @@
         if (!parsed.front || !parsed.rear) throw new Error('JSON must contain front and rear axle objects.');
         state.config.front = Object.assign(state.config.front, parsed.front);
         state.config.rear = Object.assign(state.config.rear, parsed.rear);
-        if (parsed.vehicle && typeof parsed.vehicle.pack03ShiftFwdMm === 'number') {
-          state.config.vehicle.pack03ShiftFwdMm = parsed.vehicle.pack03ShiftFwdMm;
+        if (parsed.vehicle) {
+          if (typeof parsed.vehicle.wheelbaseMm === 'number') state.config.vehicle.wheelbaseMm = parsed.vehicle.wheelbaseMm;
+          if (typeof parsed.vehicle.refLatAccelG === 'number') state.config.vehicle.refLatAccelG = parsed.vehicle.refLatAccelG;
+          if (typeof parsed.vehicle.pack03ShiftFwdMm === 'number') state.config.vehicle.pack03ShiftFwdMm = parsed.vehicle.pack03ShiftFwdMm;
+          if (typeof parsed.vehicle.jackStationXMm === 'number') state.config.vehicle.jackStationXMm = parsed.vehicle.jackStationXMm;
+          if (Array.isArray(parsed.vehicle.massItems) && parsed.vehicle.massItems.length > 0) {
+            state.config.vehicle.massItems = M.cloneDeep(parsed.vehicle.massItems);
+          }
         }
         status.textContent = 'Loaded custom setup JSON successfully.';
         state.view.autoFit = true;

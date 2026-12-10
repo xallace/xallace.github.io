@@ -1122,6 +1122,85 @@
     return rows;
   }
 
+  function computeJackingLoad(balance, wheelbaseMm, jackStationXMm) {
+    const L = Math.max(500, wheelbaseMm);
+    const xJack = Math.max(0, Math.min(L - 100, Number.isFinite(jackStationXMm) ? jackStationXMm : 0));
+    const totalWeightKN = (balance.totalMassKg * G_ACCEL) / 1000;
+    const frontStaticKN = (balance.frontAxleKg * G_ACCEL) / 1000;
+    const amplification = L / (L - xJack);
+    const frontLiftForceKN = frontStaticKN * amplification;
+    const rearReactionKN = totalWeightKN - frontLiftForceKN;
+    const tipRisk = xJack >= balance.cgX - 50;
+    return {
+      stationXMm: xJack,
+      frontStaticKN,
+      amplification,
+      frontLiftForceKN,
+      rearReactionKN,
+      tipRisk
+    };
+  }
+
+  function buildSetupExportPayload(config, frontStatic, rearStatic, balance) {
+    const jackStationXMm = Number.isFinite(config.vehicle.jackStationXMm) ? config.vehicle.jackStationXMm : 0;
+    const jacking = computeJackingLoad(balance, config.vehicle.wheelbaseMm, jackStationXMm);
+    const round = (v, d) => (Number.isFinite(v) ? +v.toFixed(d) : null);
+
+    return {
+      schema: 'xallace-suspension-kinematics-v2',
+      massSource: 'parametric_estimate_not_weighed',
+      presetId: config.id,
+      preset: config.name,
+      units: { length: 'mm', angle: 'deg', mass: 'kg', force: 'kN', coordinateFrame: 'ISO_4130_X_rear_Y_right_Z_up' },
+      front: config.front,
+      rear: config.rear,
+      vehicle: {
+        wheelbaseMm: config.vehicle.wheelbaseMm,
+        refLatAccelG: config.vehicle.refLatAccelG,
+        pack03ShiftFwdMm: config.vehicle.pack03ShiftFwdMm || 0,
+        jackStationXMm,
+        massItems: balance.masses.map(m => ({
+          id: m.id,
+          label: m.label,
+          massKg: m.massKg,
+          x: round(m.x, 1),
+          y: round(m.y, 1),
+          z: round(m.z, 1),
+          ...(m.baseX !== undefined ? { baseX: m.baseX } : {})
+        }))
+      },
+      computedSummary: {
+        totalMassKg: round(balance.totalMassKg, 1),
+        frontAxleKg: round(balance.frontAxleKg, 1),
+        rearAxleKg: round(balance.rearAxleKg, 1),
+        frontWeightPct: round(balance.frontWeightPct, 2),
+        rearWeightPct: round(balance.rearWeightPct, 2),
+        leftWeightPct: round(balance.leftWeightPct, 2),
+        rightWeightPct: round(balance.rightWeightPct, 2),
+        cgMm: { x: round(balance.cgX, 1), y: round(balance.cgY, 1), z: round(balance.cgZ, 1) },
+        frontRC_z_mm: round(balance.zRcFront, 1),
+        rearRC_z_mm: round(balance.zRcRear, 1),
+        rollAxisSlopeDeg: round(balance.rollAxisSlopeDeg, 2),
+        rollMomentArmMm: round(balance.rollMomentArmMm, 1),
+        frontTrackMm: frontStatic && frontStatic.valid ? round(frontStatic.staticTrackWidth, 1) : null,
+        frontCamberDeg: frontStatic && frontStatic.valid && frontStatic.right ? round(frontStatic.right.camberDeg, 2) : null,
+        frontCamberGainDegPer100mm: frontStatic && frontStatic.valid && frontStatic.camberGainPer100mm !== undefined ? round(frontStatic.camberGainPer100mm, 2) : null,
+        frontKpiDeg: frontStatic && frontStatic.valid && frontStatic.right ? round(frontStatic.right.kpiDeg, 2) : null,
+        frontScrubMm: frontStatic && frontStatic.valid && frontStatic.right ? round(frontStatic.right.scrubRadius, 1) : null,
+        rearTrackMm: rearStatic && rearStatic.valid ? round(rearStatic.staticTrackWidth, 1) : null,
+        rearCoiloverStaticMm: rearStatic && rearStatic.valid && rearStatic.shocks ? round(rearStatic.shocks.staticLen, 1) : null,
+        jackingLoad: {
+          stationXMm: round(jacking.stationXMm, 1),
+          frontStaticAxleKN: round(jacking.frontStaticKN, 2),
+          leverAmplification: round(jacking.amplification, 3),
+          frontLiftForceKN: round(jacking.frontLiftForceKN, 2),
+          rearAxleReactionKN: round(jacking.rearReactionKN, 2),
+          tipRisk: jacking.tipRisk
+        }
+      }
+    };
+  }
+
   function exportFusionCSV(rows) {
     const header = 'Group,Hardpoint,X_mm_ISO4130_Rear,Y_mm_ISO4130_Right,Z_mm_ISO4130_Up';
     const body = rows.map(r =>
@@ -1323,6 +1402,7 @@
         wheelbaseMm: 2921,
         refLatAccelG: 0.75,
         pack03ShiftFwdMm: 809, // Build Log 08 relocation (+809 mm forward)
+        jackStationXMm: 975,   // Front underframe crossmember screening station
         massItems: [
           { id: 'chassis', label: 'Tubular Chassis, Body & Cage', massKg: 610, x: 1460, y: 0, z: 760 },
           { id: 'front_susp', label: 'Front SLA, Uprights & 285/70R17', massKg: 145, x: 0, y: 0, z: 430 },
@@ -1405,6 +1485,7 @@
         wheelbaseMm: 2921,
         refLatAccelG: 0.85,
         pack03ShiftFwdMm: 809,
+        jackStationXMm: 975,
         massItems: [
           { id: 'chassis', label: 'Tubular Chassis, Body & Cage', massKg: 610, x: 1460, y: 0, z: 760 },
           { id: 'front_susp', label: 'Front SLA, Uprights & 285/70R17', massKg: 145, x: 0, y: 0, z: 430 },
@@ -1600,6 +1681,8 @@
     solveLiveAxleWatts,
     solveAxle,
     solveVehicleBalance,
+    computeJackingLoad,
+    buildSetupExportPayload,
     evaluateTargets,
     runSweep,
     extractMetric,
