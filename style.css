@@ -1854,6 +1854,12 @@ body {
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
 }
 
+.thread-stage.is-featured-cyan {
+  background: #0f151f;
+  border-color: rgba(86, 168, 228, 0.48);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
+}
+
 .thread-stage-head {
   display: flex;
   align-items: center;
@@ -1927,6 +1933,15 @@ body {
   color: var(--text-secondary);
 }
 
+.thread-headline-kpi.is-cyan {
+  background: rgba(86, 168, 228, 0.12);
+  border-color: rgba(86, 168, 228, 0.45);
+}
+
+.thread-headline-kpi.is-cyan .kpi-main {
+  color: #56a8e4;
+}
+
 .thread-link-list {
   list-style: none;
   display: flex;
@@ -1982,6 +1997,22 @@ a.thread-link:hover {
   border-radius: var(--radius-lg);
   padding: 1.65rem 1.75rem;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+.phm-spotlight + .phm-spotlight {
+  margin-top: 1.5rem;
+}
+
+.phm-spotlight.is-cyan {
+  border-color: rgba(86, 168, 228, 0.45);
+}
+
+.phm-spotlight.is-cyan .phm-kicker {
+  color: #56a8e4;
+}
+
+.phm-spotlight.is-cyan .phm-kpi-delta {
+  color: #56a8e4;
 }
 
 .phm-spotlight-head {

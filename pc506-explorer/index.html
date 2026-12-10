@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="cyan">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="/fonts/xallace-type.css" />
+  <link rel="stylesheet" href="/design/xallace-ui.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PC-506 Crystal Plasticity Explorer · AISI 316L Fatigue</title>
+  <meta name="description" content="Interactive explorer for the OpenRSI Physics Commons accepted PC-506 result: 3D FCC crystal plasticity substep convergence, 5-seed grain-threshold cohorts, and IEEE-754 C/Python parity on open OPARA-830 AISI 316L data." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%23111722%22/><polygon points=%2250,16 82,34 82,66 50,84 18,66 18,34%22 fill=%22none%22 stroke=%22%2356a8e4%22 stroke-width=%226%22/><circle cx=%2250%22 cy=%2250%22 r=%229%22 fill=%22%2358b691%22/></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="header-left">
+        <a href="https://xallace.github.io/#digital-thread" class="pill-btn back-chip" title="Back to Engineering Digital Thread">← Digital Thread</a>
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7" />
+            <line x1="12" y1="2" x2="12" y2="22" />
+            <line x1="3" y1="7" x2="21" y2="17" />
+            <line x1="21" y1="7" x2="3" y2="17" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>PC-506 Crystal Plasticity Explorer <span class="sub-tag">AISI 316L · ACCEPTED</span></h1>
+          <p class="source-ref">
+            OpenRSI Physics Commons <a href="https://github.com/OpenRSI-Foundation/physics-commons/issues/181#issuecomment-7580567684" target="_blank" rel="noopener noreferrer">PC-506 (#181)</a>
+            · Status: <strong>Accepted (AI-checked)</strong> · Repo: <a href="https://github.com/xallace/pc506-316l-fatigue-initiation" target="_blank" rel="noopener noreferrer">xallace/pc506-316l-fatigue-initiation</a> (<code>2b069c4</code>) · Open OPARA-830 (CC BY-NC-SA 4.0).
+          </p>
+        </div>
+      </div>
+
+      <nav class="main-tabs" role="tablist" aria-label="PC-506 Explorer Views">
+        <button type="button" class="tab-btn active" role="tab" id="tab-btn-conv" aria-selected="true" aria-controls="panel-conv" data-tab="conv">
+          1 · Substep Convergence &amp; Bias
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-btn-cohort" aria-selected="false" aria-controls="panel-cohort" data-tab="cohort">
+          2 · 5-Seed Cohort &amp; Censoring
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-btn-repro" aria-selected="false" aria-controls="panel-repro" data-tab="repro">
+          3 · C/Python Parity &amp; Trail
+        </button>
+      </nav>
+    </header>
+
+    <main class="workspace">
+      <div class="exp-status-banner">
+        <div class="exp-status-left">
+          <span class="chip ok">ACCEPTED · AI-CHECKED</span>
+          <span>12 review revisions · 43/43 unit tests PASS · 64-grain 3D FCC SVE · IEEE-754 C kernel</span>
+        </div>
+        <div class="exp-status-actions">
+          <a class="pill-btn" href="https://github.com/OpenRSI-Foundation/physics-commons/issues/181#issuecomment-7580567684" target="_blank" rel="noopener noreferrer">Acceptance Decision ↗</a>
+          <a class="pill-btn" href="https://github.com/xallace/pc506-316l-fatigue-initiation" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>
+        </div>
+      </div>
+
+      <div id="load-status" class="panel-card exp-load-status" role="status">
+        Loading verified Rev-12 crystal plasticity grain-threshold datasets…
+      </div>
+
+      <!-- TAB 1: SUBSTEP CONVERGENCE & COARSE-CALIBRATION BIAS -->
+      <section id="panel-conv" class="exp-tab-panel" role="tabpanel" aria-labelledby="tab-btn-conv" hidden>
+        <div class="panel-card exp-controls-panel">
+          <div class="plate-card-head" style="margin-bottom: 0.7rem;">
+            <span class="plate-fig-label">REFINEMENT SERIES · SEED 2026 (64 GRAINS · EQ TOL 0.05 MPa)</span>
+            <span class="chip info" id="conv-class-chip">CONVERGED</span>
+          </div>
+
+          <div class="exp-series-bar" id="conv-series-bar" role="group" aria-label="Select loading history series"></div>
+
+          <div class="exp-slider-row">
+            <div class="exp-slider-box">
+              <div class="exp-slider-head">
+                <label class="exp-slider-label" for="ctrl-nsub">Substeps per cycle (n_sub)</label>
+                <span class="exp-slider-val" id="val-nsub">1,024</span>
+              </div>
+              <input id="ctrl-nsub" type="range" min="0" max="6" step="1" value="6" />
+              <div class="exp-slider-ticks" id="nsub-ticks"></div>
+            </div>
+
+            <div class="exp-toggle-box">
+              <label class="exp-check-label">
+                <input id="ctrl-ghost-16" type="checkbox" checked />
+                <span>Overlay coarse n_sub = 16 baseline curve</span>
+              </label>
+              <div class="exp-preset-row">
+                <button type="button" class="exp-seg-btn" id="btn-jump-coarse">Jump to n_sub = 16 (Fit)</button>
+                <button type="button" class="exp-seg-btn" id="btn-jump-fine">Jump to Finest Tested</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="exp-kpi-grid" aria-live="polite">
+          <div class="exp-kpi" id="kpi-conv-mid-card">
+            <span class="exp-kpi-kicker">CENTRAL-PAIR MIDPOINT ½(r32+r33)</span>
+            <span class="exp-kpi-val" id="kpi-conv-mid">—</span>
+            <span class="exp-kpi-sub" id="kpi-conv-mid-sub">—</span>
+          </div>
+          <div class="exp-kpi" id="kpi-conv-shift-card">
+            <span class="exp-kpi-kicker">FIXED-PARAM SHIFT VS. n_sub = 16</span>
+            <span class="exp-kpi-val" id="kpi-conv-shift">—</span>
+            <span class="exp-kpi-sub" id="kpi-conv-shift-sub">—</span>
+          </div>
+          <div class="exp-kpi">
+            <span class="exp-kpi-kicker">EXACT QUANTILES (RANK 32 / N10)</span>
+            <span class="exp-kpi-val" id="kpi-conv-q">—</span>
+            <span class="exp-kpi-sub" id="kpi-conv-q-sub">—</span>
+          </div>
+          <div class="exp-kpi" id="kpi-conv-dbl-card">
+            <span class="exp-kpi-kicker">DOUBLING CHECK (≤1.0% / ≤1.5%)</span>
+            <span class="exp-kpi-val" id="kpi-conv-dbl">—</span>
+            <span class="exp-kpi-sub" id="kpi-conv-dbl-sub">—</span>
+          </div>
+        </div>
+
+        <div class="exp-charts-grid">
+          <div class="panel-card">
+            <div class="plate-card-head" style="margin-bottom: 0.6rem;">
+              <span class="plate-fig-label">FIG. 1 · 64-GRAIN KAPLAN–MEIER SURVIVAL Ŝ(N)</span>
+              <span class="chip info" id="km-horizon-chip">H = 5,640 cyc</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chart-km-conv" aria-label="Kaplan-Meier survival curve at selected substep resolution"></canvas>
+            </div>
+            <div class="exp-note-strip" id="km-conv-note">—</div>
+          </div>
+
+          <div class="panel-card">
+            <div class="plate-card-head" style="margin-bottom: 0.6rem;">
+              <span class="plate-fig-label">FIG. 2 · MIDPOINT &amp; N10 CONVERGENCE VS. n_sub</span>
+              <span class="chip warn">FIXED PARAMS</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chart-conv-curve" aria-label="Midpoint and N10 convergence versus substeps per cycle"></canvas>
+            </div>
+            <div class="exp-note-strip" id="conv-curve-note">—</div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="plate-card-head" style="margin-bottom: 0.7rem;">
+            <span class="plate-fig-label">CONSTANT-AMPLITUDE RESIDUALS · FITTED (n_sub = 16) VS. FINER RESOLUTIONS</span>
+            <span class="chip warn" id="ca-rmse-chip">log10 RMSE: 0.0286 → 0.0886</span>
+          </div>
+          <div class="table-scroll">
+            <table class="exp-table">
+              <thead>
+                <tr>
+                  <th>CA ε_a</th>
+                  <th>Table 3 N_f</th>
+                  <th>OPARA Cutoff</th>
+                  <th>Fit n=16 (H=250 proj)</th>
+                  <th>Explicit n=16 (% err)</th>
+                  <th>Common n=32 (Δ vs 16)</th>
+                  <th>Finest Tested (Δ vs 16)</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-ca-residuals"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="exp-disclosure">
+          <strong>Scientific Scope &amp; Retrospective Benchmark Disclosure (Accepted Rev-12):</strong>
+          Every simulated cycle count above is a <strong>simulated grain-level stored-energy threshold crossing</strong> (<code>N_g,th</code> of a 64-grain 3D FCC SVE) — not a specimen-level 50 µm crack-initiation prediction. Parameters (<code>G_c = 8,925.34 J/m²</code>, <code>α_dmg = 1.7905</code>) were calibrated to Szlosarek et al. Table 3 CA lives at <code>n_sub = 16</code>; because the OPARA-830 VA histories were known during development, VA comparisons are a <strong>retrospective benchmark</strong>. The −24.6% VA shift mirrors the −20.5% to −21.7% CA shift under fixed-parameter refinement, demonstrating coarse-calibration discretization bias.
+        </div>
+      </section>
+
+      <!-- TAB 2: REV-12 5-SEED COHORT & CUTOFF CENSORING -->
+      <section id="panel-cohort" class="exp-tab-panel" role="tabpanel" aria-labelledby="tab-btn-cohort" hidden>
+        <div class="panel-card exp-controls-panel">
+          <div class="plate-card-head" style="margin-bottom: 0.7rem;">
+            <span class="plate-fig-label">REVISION-12 COHORT AUDIT · 5 MICROSTRUCTURE DRAWS (SEEDS 2026–2030)</span>
+            <span class="chip ok" id="cohort-pass-chip">5/5 COHORTS MEET LIMITS</span>
+          </div>
+
+          <div class="exp-series-bar" id="cohort-case-bar" role="group" aria-label="Select Revision-12 cohort case"></div>
+
+          <div class="exp-slider-row">
+            <div class="exp-slider-box">
+              <div class="exp-slider-head">
+                <label class="exp-slider-label" for="ctrl-hcut">Interactive observation cutoff H_cut</label>
+                <span class="exp-slider-val" id="val-hcut">4,443 cycles</span>
+              </div>
+              <input id="ctrl-hcut" type="range" min="1500" max="5640" step="1" value="4443" />
+              <div class="exp-slider-ticks" id="hcut-ticks"></div>
+            </div>
+
+            <div class="exp-toggle-box">
+              <span class="exp-slider-label">Snap observation window:</span>
+              <div class="exp-preset-row">
+                <button type="button" class="exp-seg-btn" id="btn-snap-cutoff">OPARA Record Cutoff</button>
+                <button type="button" class="exp-seg-btn" id="btn-snap-horizon">Full Simulation Horizon H</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="exp-kpi-grid" aria-live="polite">
+          <div class="exp-kpi is-ok" id="kpi-coh-pass-card">
+            <span class="exp-kpi-kicker">DOUBLING LIMITS AT FULL H</span>
+            <span class="exp-kpi-val" id="kpi-coh-pass">—</span>
+            <span class="exp-kpi-sub" id="kpi-coh-pass-sub">—</span>
+          </div>
+          <div class="exp-kpi">
+            <span class="exp-kpi-kicker">OBSERVED MIDPOINT RANGE @ H_cut</span>
+            <span class="exp-kpi-val" id="kpi-coh-range">—</span>
+            <span class="exp-kpi-sub" id="kpi-coh-range-sub">—</span>
+          </div>
+          <div class="exp-kpi" id="kpi-coh-cens-card">
+            <span class="exp-kpi-kicker">CENSORED SEEDS AT H_cut</span>
+            <span class="exp-kpi-val" id="kpi-coh-cens">—</span>
+            <span class="exp-kpi-sub" id="kpi-coh-cens-sub">—</span>
+          </div>
+          <div class="exp-kpi">
+            <span class="exp-kpi-kicker">STRESS METRIC ACROSS 5 SEEDS</span>
+            <span class="exp-kpi-val" id="kpi-coh-stress">—</span>
+            <span class="exp-kpi-sub" id="kpi-coh-stress-sub">—</span>
+          </div>
+        </div>
+
+        <div class="exp-charts-grid">
+          <div class="panel-card">
+            <div class="plate-card-head" style="margin-bottom: 0.6rem;">
+              <span class="plate-fig-label">FIG. 3 · 5-SEED KAPLAN–MEIER OVERLAY (FINEST n_sub)</span>
+              <span class="chip info" id="coh-nsub-chip">n_sub = 1,024</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chart-cohort-km" aria-label="5-seed Kaplan-Meier survival overlay"></canvas>
+            </div>
+            <div class="exp-note-strip" id="coh-km-note">—</div>
+          </div>
+
+          <div class="panel-card">
+            <div class="plate-card-head" style="margin-bottom: 0.6rem;">
+              <span class="plate-fig-label">FIG. 4 · PER-SEED MIDPOINT (COARSE VS. FINE AT FULL H)</span>
+              <span class="chip ok">PAIRED DRAWS</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chart-cohort-bars" aria-label="Per-seed coarse versus fine midpoint comparison"></canvas>
+            </div>
+            <div class="exp-note-strip" id="coh-bar-note">—</div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="plate-card-head" style="margin-bottom: 0.7rem;">
+            <span class="plate-fig-label">PER-SEED QUANTILE &amp; CUTOFF TABLE (LIVE AT H_cut)</span>
+            <span class="chip info">RANK 32 + RANK 33 REQUIRED FOR MIDPOINT</span>
+          </div>
+          <div class="table-scroll">
+            <table class="exp-table">
+              <thead>
+                <tr>
+                  <th>Seed</th>
+                  <th>Crossed @ H_cut</th>
+                  <th>Rank 32 / 33 @ H_cut</th>
+                  <th>Midpoint @ H_cut</th>
+                  <th>Crossed @ H</th>
+                  <th>Fine Midpoint @ H</th>
+                  <th>Δ Midpoint (Doubling)</th>
+                  <th>Doubling Limit</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-cohort-seeds"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: IEEE-754 C/PYTHON PARITY & 12-REVISION TRAIL -->
+      <section id="panel-repro" class="exp-tab-panel" role="tabpanel" aria-labelledby="tab-btn-repro" hidden>
+        <div class="exp-kpi-grid">
+          <div class="exp-kpi is-ok">
+            <span class="exp-kpi-kicker">SAME-TOOLCHAIN C REPEATABILITY</span>
+            <span class="exp-kpi-val">0.0 cycles</span>
+            <span class="exp-kpi-sub">Bitwise identical (max |ΔG_acc| = 0.0)</span>
+          </div>
+          <div class="exp-kpi is-ok">
+            <span class="exp-kpi-kicker">FLAG MISMATCHES (15 RUNS)</span>
+            <span class="exp-kpi-val">0 / 0</span>
+            <span class="exp-kpi-sub">Crossed &amp; zero-rate flags identical</span>
+          </div>
+          <div class="exp-kpi is-warn">
+            <span class="exp-kpi-kicker">DOCUMENTED TAIL EXCEPTION</span>
+            <span class="exp-kpi-val">CA 0.6% · g62</span>
+            <span class="exp-kpi-sub">58.91% cross-OS tail (63/64 ≤ 3.96%)</span>
+          </div>
+          <div class="exp-kpi is-ok">
+            <span class="exp-kpi-kicker">VERIFICATION SUITE</span>
+            <span class="exp-kpi-val">43 / 43 PASS</span>
+            <span class="exp-kpi-sub">Dual LF/CRLF SHA-256 kernel integrity</span>
+          </div>
+        </div>
+
+        <div class="exp-figures-grid">
+          <figure class="exp-figure-card">
+            <a href="/assets/pc506/pc506_rev10_ca_residuals_and_convergence.png" target="_blank" rel="noopener noreferrer" title="Open full-resolution Figure 1">
+              <img src="/assets/pc506/pc506_rev10_ca_residuals_and_convergence.png" alt="PC-506 Figure 1: Constant-amplitude residuals at fitted n_sub=16 versus finer resolutions and VA substep convergence" loading="lazy" />
+            </a>
+            <figcaption>
+              <strong>Accepted Figure 1 · CA Residuals &amp; Substep Convergence:</strong> Side-by-side comparison of fixed-parameter shifts in CA (<code>1.0% / 0.8%</code>: −20.5% / −21.7%) and VA (<code>trans_comp / trans_tension</code>: −24.6%), exposing coarse-calibration bias absorption.
+            </figcaption>
+          </figure>
+          <figure class="exp-figure-card">
+            <a href="/assets/pc506/pc506_rev10_szlosarek_reconstructions.png" target="_blank" rel="noopener noreferrer" title="Open full-resolution Figure 2">
+              <img src="/assets/pc506/pc506_rev10_szlosarek_reconstructions.png" alt="PC-506 Figure 2: Szlosarek Fig. 15 plateau reconstruction sensitivity across VA compression and tension histories" loading="lazy" />
+            </a>
+            <figcaption>
+              <strong>Accepted Figure 2 · Szlosarek Fig. 15 Reconstructions:</strong> Explicit comparison of measured vs. reconstructed SWT damage sums (<code>prev_ext</code> &amp; <code>cap ±400 MPa</code>, ≤2.44% max deviation across both VA transitions).
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="panel-card" style="margin-bottom: 1rem;">
+          <div class="plate-card-head" style="margin-bottom: 0.7rem;">
+            <span class="plate-fig-label">SCOPED IEEE-754 REPRODUCTION AUDIT · C KERNEL (gcc 13.3.0) VS. PYTHON / NUMPY</span>
+            <span class="chip info" id="repro-sha-chip">LF SHA-256: 9b0a5221…</span>
+          </div>
+          <div class="table-scroll">
+            <table class="exp-table">
+              <thead>
+                <tr>
+                  <th>Scope</th>
+                  <th>Run ID</th>
+                  <th>Flags Δ</th>
+                  <th>Max Exact Δ</th>
+                  <th>Med. Proj. Δ</th>
+                  <th>Max Tail Δ</th>
+                  <th>Max Quantile Δ</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-repro"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="plate-card-head" style="margin-bottom: 0.75rem;">
+            <span class="plate-fig-label">12-REVISION PEER-REVIEW TRAIL · v1 → ACCEPTED (DECISION 13)</span>
+            <span class="chip ok">OPEN DATA ONLY</span>
+          </div>
+          <div class="exp-trail-grid" id="trail-grid"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Model checks: <code>node pc506-explorer/tests/verify.mjs</code> · 100% real outputs from <code>xallace/pc506-316l-fatigue-initiation</code> (<code>2b069c4</code>)</span>
+      <span>Walter Lehn · <a href="https://xallace.github.io/" target="_blank" rel="noopener noreferrer">xallace.github.io</a></span>
+    </footer>
+  </div>
+
+  <script src="/vendor/chartjs/chart.umd.min.js"></script>
+  <script src="model.js"></script>
+  <script src="app.js"></script>
+  <script src="/fonts/xallace-type.js" defer></script>
+</body>
+</html>

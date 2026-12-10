@@ -1,0 +1,398 @@
+/* ==========================================================================
+   PC-506 Crystal Plasticity Explorer · App-Specific Layout (Design Freeze v1.0)
+   Uses only /design/xallace-ui.css tokens — zero hardcoded hex colours.
+   ========================================================================== */
+
+.exp-tab-panel[hidden] {
+  display: none;
+}
+
+.exp-status-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 0.7rem 1rem;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--st-ok);
+  border-radius: 10px;
+}
+
+.exp-status-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  font-family: var(--font-sub);
+  font-size: 0.84rem;
+  color: var(--text-main);
+}
+
+.exp-status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.exp-controls-panel {
+  margin-bottom: 1rem;
+}
+
+.exp-series-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.9rem;
+}
+
+.exp-seg-btn {
+  font-family: var(--font-sub);
+  font-size: 0.78rem;
+  padding: 0.38rem 0.72rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-card-solid);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+
+.exp-seg-btn:hover {
+  border-color: var(--accent-line);
+  color: var(--text-main);
+}
+
+.exp-seg-btn.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--text-main);
+}
+
+.exp-slider-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border-soft);
+}
+
+.exp-slider-box {
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  padding: 0.75rem 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.exp-slider-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.exp-slider-label {
+  font-family: var(--font-sub);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.exp-slider-val {
+  font-family: var(--font-mono);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.exp-slider-box input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.exp-slider-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-dim);
+}
+
+.exp-toggle-box {
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  padding: 0.75rem 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.exp-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-sub);
+  font-size: 0.82rem;
+  color: var(--text-main);
+  cursor: pointer;
+  user-select: none;
+}
+
+.exp-check-label input[type="checkbox"] {
+  accent-color: var(--accent);
+  width: 15px;
+  height: 15px;
+}
+
+.exp-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.exp-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.exp-kpi {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-soft);
+  border-top: 2px solid var(--accent);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.exp-kpi.is-ok { border-top-color: var(--st-ok); }
+.exp-kpi.is-warn { border-top-color: var(--st-warn); }
+.exp-kpi.is-fail { border-top-color: var(--st-fail); }
+
+.exp-kpi-kicker {
+  font-family: var(--font-small);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.exp-kpi-val {
+  font-family: var(--font-mono);
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.22;
+}
+
+.exp-kpi-sub {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.txt-ok { color: var(--st-ok); }
+.txt-warn { color: var(--st-warn); }
+.txt-fail { color: var(--st-fail); }
+.txt-info { color: var(--st-info); }
+
+.exp-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.chart-wrap {
+  position: relative;
+  width: 100%;
+  height: 320px;
+}
+
+.exp-note-strip {
+  margin-top: 0.7rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border-soft);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.exp-disclosure {
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  background: var(--warn-bg);
+  border: 1px solid var(--st-warn);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--text-main);
+}
+
+.exp-disclosure strong {
+  color: var(--st-warn);
+}
+
+.exp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 0.77rem;
+}
+
+.exp-table thead th {
+  background: var(--bg-card-solid);
+  color: var(--text-muted);
+  font-family: var(--font-sub);
+  font-size: 0.75rem;
+  text-align: left;
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.exp-table tbody td {
+  padding: 0.48rem 0.7rem;
+  border-bottom: 1px solid var(--border-soft);
+  color: var(--text-main);
+  white-space: nowrap;
+}
+
+.exp-table tbody tr.is-clickable {
+  cursor: pointer;
+}
+
+.exp-table tbody tr.is-clickable:hover {
+  background: var(--bg-hover);
+}
+
+.exp-table tbody tr.is-selected {
+  background: var(--accent-soft);
+}
+
+.exp-figures-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.exp-figure-card {
+  margin: 0;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.exp-figure-card img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.exp-figure-card figcaption {
+  padding: 0.75rem 0.95rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border-soft);
+}
+
+.exp-figure-card figcaption strong {
+  color: var(--text-main);
+}
+
+.exp-trail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.exp-trail-card {
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  padding: 0.8rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.exp-trail-card.is-accepted {
+  border-color: var(--st-ok);
+  background: var(--ok-bg);
+}
+
+.exp-trail-stage {
+  font-family: var(--font-small);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.exp-trail-card.is-accepted .exp-trail-stage {
+  color: var(--st-ok);
+}
+
+.exp-trail-focus {
+  font-family: var(--font-sub);
+  font-size: 0.84rem;
+  color: var(--text-main);
+}
+
+.exp-trail-outcome {
+  font-size: 0.8rem;
+  line-height: 1.48;
+  color: var(--text-muted);
+}
+
+.exp-load-status {
+  padding: 1.4rem;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+@media (max-width: 1080px) {
+  .exp-kpi-grid,
+  .exp-charts-grid,
+  .exp-figures-grid,
+  .exp-slider-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .exp-trail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .exp-trail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chart-wrap {
+    height: 270px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exp-seg-btn {
+    transition: none;
+  }
+}

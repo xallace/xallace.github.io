@@ -1843,32 +1843,36 @@
           </li>
 
           <!-- Stage 3 -->
-          <li class="thread-stage" style="--stage-accent: #56a8e4;">
+          <li class="thread-stage is-featured-cyan" style="--stage-accent: #56a8e4;">
             <div class="thread-stage-head">
               <span class="thread-step-no">STAGE 03</span>
-              <span class="thread-step-badge">OpenRSI Physics Commons</span>
+              <span class="thread-step-badge">OpenRSI · Accepted</span>
             </div>
             <h3 class="thread-stage-title">First-Principles Fatigue</h3>
             <p class="thread-stage-desc">
-              Reproducible, zero-leakage metal-fatigue physics benchmarks spanning crystal plasticity initiation (AISI 316L), variable-amplitude crack-growth retardation (NASA Al/Ti), and 15-alloy non-proportional multiaxial loading.
+              Peer-reviewed metal-fatigue physics benchmarks spanning 3D FCC crystal plasticity in AISI 316L (<code>PC-506</code>, accepted <code>AI-checked</code>) and NASA Al/Ti variable-amplitude crack-growth retardation (<code>FCG-OLUL-3</code>).
             </p>
+            <div class="thread-headline-kpi is-cyan">
+              <span class="kpi-main">PC-506 Accepted · AI-checked (Issue #181)</span>
+              <span class="kpi-sub">64-Grain SVE · 5/5 VA Cohorts · 43/43 Tests · IEEE-754 C Kernel</span>
+            </div>
             <ul class="thread-link-list">
               <li>
+                <a href="./pc506-explorer/" class="thread-link">
+                  <span class="thread-link-name">PC-506 Interactive Explorer</span>
+                  <span class="thread-link-meta">Substep Bias &amp; 5-Seed Audit · Live App →</span>
+                </a>
+              </li>
+              <li>
                 <a href="https://github.com/xallace/pc506-316l-fatigue-initiation" target="_blank" rel="noopener noreferrer" class="thread-link">
-                  <span class="thread-link-name">PC-506 · 316L Initiation</span>
-                  <span class="thread-link-meta">Crystal Plasticity · GitHub ↗</span>
+                  <span class="thread-link-name">PC-506 · 316L Crystal Plasticity</span>
+                  <span class="thread-link-meta">Accepted · GitHub (2b069c4) ↗</span>
                 </a>
               </li>
               <li>
                 <a href="https://github.com/xallace/physics-commons-fcg-olul3" target="_blank" rel="noopener noreferrer" class="thread-link">
                   <span class="thread-link-name">FCG-OLUL-3 · Crack Growth</span>
                   <span class="thread-link-meta">NASA Overload/Underload ↗</span>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/xallace/physics-commons-mfx-np15" target="_blank" rel="noopener noreferrer" class="thread-link">
-                  <span class="thread-link-name">MFX-NP-15 · Multiaxial</span>
-                  <span class="thread-link-meta">15 Alloys · Non-Proportional ↗</span>
                 </a>
               </li>
             </ul>
@@ -1898,6 +1902,72 @@
             </ul>
           </li>
         </ol>
+
+        <!-- Stage 3 Spotlight: Accepted OpenRSI Physics Commons PC-506 Result -->
+        <div class="phm-spotlight is-cyan">
+          <div class="phm-spotlight-head">
+            <div>
+              <div class="phm-kicker">STAGE 3 SPOTLIGHT · OPENRSI PHYSICS COMMONS ACCEPTED RESULT (DECISION 13 · AI-CHECKED · CONTRIBUTOR CREDIT)</div>
+              <h3 class="phm-spotlight-title">PC-506 — 3D FCC Crystal Plasticity &amp; Variable-Amplitude Grain-Threshold Audit in AISI 316L</h3>
+            </div>
+            <div class="phm-spotlight-actions">
+              <span class="phm-live-pill">Accepted · AI-checked</span>
+              <a href="./pc506-explorer/" class="card-btn primary" style="--card-accent:#56a8e4;">
+                <span>Launch Interactive Explorer →</span>
+              </a>
+              <a href="https://github.com/OpenRSI-Foundation/physics-commons/issues/181#issuecomment-7580567684" target="_blank" rel="noopener noreferrer" class="card-btn secondary">
+                <span>Acceptance #181</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
+              </a>
+              <a href="https://github.com/xallace/pc506-316l-fatigue-initiation" target="_blank" rel="noopener noreferrer" class="card-btn secondary">
+                <span>View on GitHub</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="phm-kpi-row">
+            <div class="phm-kpi-card">
+              <span class="phm-kpi-label">OPENRSI DECISION 13</span>
+              <span class="phm-kpi-val">Accepted <small>AI-checked</small></span>
+              <span class="phm-kpi-delta">12 review revisions · contributor credit</span>
+            </div>
+            <div class="phm-kpi-card">
+              <span class="phm-kpi-label">5-SEED VA COHORTS (512→1,024)</span>
+              <span class="phm-kpi-val">5 / 5 <small>PASS</small></span>
+              <span class="phm-kpi-delta">3,882–4,912 cyc · ≤1.0% / ≤1.5% tol</span>
+            </div>
+            <div class="phm-kpi-card">
+              <span class="phm-kpi-label">FIXED-PARAM REFINEMENT SHIFT</span>
+              <span class="phm-kpi-val">−24.6% <small>VA</small></span>
+              <span class="phm-kpi-delta">vs −20.5% / −21.7% CA · bias exposed</span>
+            </div>
+            <div class="phm-kpi-card">
+              <span class="phm-kpi-label">IEEE-754 C KERNEL &amp; SUITE</span>
+              <span class="phm-kpi-val">43 / 43 <small>PASS</small></span>
+              <span class="phm-kpi-delta">0.0 bitwise diff · open OPARA-830</span>
+            </div>
+          </div>
+
+          <div class="phm-figures">
+            <figure class="phm-figure">
+              <a href="assets/pc506/pc506_rev10_ca_residuals_and_convergence.png" target="_blank" rel="noopener noreferrer" title="Open full-resolution PC-506 Figure 1">
+                <img src="assets/pc506/pc506_rev10_ca_residuals_and_convergence.png" alt="PC-506 Figure 1: AISI 316L constant-amplitude residuals at fitted n_sub=16 versus converged finer resolutions alongside variable-amplitude substep convergence from 16 to 1,024 substeps per cycle" loading="lazy" />
+              </a>
+              <figcaption>
+                <strong>Substep Convergence &amp; Coarse-Calibration Bias (<code>v3_rev8_ca</code>, Open OPARA-830):</strong> Refining fixed parameters from fit resolution (<code>n_sub = 16</code>) to converged integration (<code>512 / 1,024</code>) shifts simulated grain-threshold midpoints by <strong>−24.6%</strong> in VA alongside <strong>−20.5% / −21.7%</strong> in converged <code>1.0% / 0.8%</code> CA (retrospective benchmark of simulated grain thresholds, not a 50 µm crack-initiation claim).
+              </figcaption>
+            </figure>
+            <figure class="phm-figure">
+              <a href="assets/pc506/pc506_rev10_szlosarek_reconstructions.png" target="_blank" rel="noopener noreferrer" title="Open full-resolution PC-506 Figure 2">
+                <img src="assets/pc506/pc506_rev10_szlosarek_reconstructions.png" alt="PC-506 Figure 2: Szlosarek Fig. 15 plateau reconstruction sensitivity across AISI 316L compression and tension variable-amplitude transitions" loading="lazy" />
+              </a>
+              <figcaption>
+                <strong>IEEE-754 C Kernel &amp; Reconstruction Sensitivity (Rev 10–12, Commit <code>2b069c4</code>):</strong> Compiled with <code>gcc 13.3.0 -fno-fast-math -ffp-contract=off</code> (<code>0.0</code> bitwise same-toolchain repeatability; all 46 refinement runs in <code>366.7 s</code>) with explicit 5-seed cohort &amp; record-cutoff censoring audits (seeds <code>2026–2030</code>) and ≤2.44% SWT plateau-reconstruction deviation across both VA transitions.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
 
         <!-- Stage 4 Spotlight: Verified NASA C-MAPSS FD004 + CARE Wind SCADA Evidence Panel -->
         <div class="phm-spotlight">
