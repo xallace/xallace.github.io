@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="ochre">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="/fonts/xallace-type.css">
+  <link rel="stylesheet" href="/design/xallace-ui.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Suspension Kinematics Lab · Front-View SLA, MacPherson &amp; Desert EV Chassis</title>
+  <meta name="description" content="Clean-room suspension kinematics studio for Double Wishbone (SLA), MacPherson Strut, and Live Axle + Watts Linkage geometries with a purpose-driven 100 kWh Desert Rally EV conversion case study and ISO 4130 Autodesk Fusion hardpoint export." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%23111722%22/><path d=%22M24 34 L66 38 M20 68 L70 64 M66 38 L70 64%22 stroke=%22%23ed864b%22 stroke-width=%227%22 stroke-linecap=%22round%22 fill=%22none%22/><circle cx=%2270%22 cy=%2251%22 r=%2212%22 fill=%22none%22 stroke=%22%23e9edf5%22 stroke-width=%225%22/></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="header-left">
+        <a href="https://xallace.github.io/#simulations" class="pill-btn back-chip" title="Back to the portfolio">← Portfolio</a>
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 8h6l7 1.5M3 17h4l10-1.5M16 9.5l1 6"/>
+            <rect x="18" y="6.5" width="3.5" height="12" rx="1"/>
+            <circle cx="9" cy="8" r="1.2"/>
+            <circle cx="7" cy="17" r="1.2"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Suspension Kinematics Lab <span class="sub-tag">ISO 4130 · EV CHASSIS</span></h1>
+          <p class="source-ref">Double wishbone (SLA) · MacPherson strut · Live axle &amp; Watts linkage · Desert Rally EV case study</p>
+        </div>
+      </div>
+
+      <nav class="main-tabs" role="tablist" aria-label="Views">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-view="studio">1 · Kinematics Studio</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="sweep">2 · Sweep &amp; Targets</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="ev">3 · EV Packaging &amp; CAD</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="about">4 · Methodology</button>
+      </nav>
+    </header>
+
+    <main class="workspace">
+      <!-- ================================================================
+           TAB 1 · KINEMATICS STUDIO
+           ================================================================ -->
+      <section class="view active" id="view-studio">
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="verdict-strip four-up" id="studio-verdicts">
+              <div class="verdict-cell" id="v-rc"><span class="v-kicker">ROLL CENTER</span><div class="v-value">—</div><span class="v-sub"></span></div>
+              <div class="verdict-cell" id="v-camber"><span class="v-kicker">CAMBER GAIN</span><div class="v-value">—</div><span class="v-sub"></span></div>
+              <div class="verdict-cell" id="v-steer"><span class="v-kicker">SCRUB &amp; STEER</span><div class="v-value">—</div><span class="v-sub"></span></div>
+              <div class="verdict-cell" id="v-travel"><span class="v-kicker">CLEARANCE</span><div class="v-value">—</div><span class="v-sub"></span></div>
+            </div>
+
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label" id="fig1-label">FIG. 1 · FRONT-VIEW KINEMATIC PLATE · FRONT AXLE</span>
+                <div class="plate-head-controls">
+                  <div class="seg-group" role="group" aria-label="Active Axle">
+                    <button class="seg-btn active" id="btn-axle-front" type="button">Front</button>
+                    <button class="seg-btn" id="btn-axle-rear" type="button">Rear</button>
+                  </div>
+                  <button class="pill-btn" id="btn-animate" type="button" title="Animate roll and bump sweep (Space)">▶ Animate</button>
+                  <button class="pill-btn" id="btn-reset-trim" type="button" title="Reset roll and bump to zero (R)">Reset Trim</button>
+                  <button class="pill-btn" id="btn-export-svg" type="button" title="Download print-ready ISO 128 SVG">ISO-128 SVG</button>
+                </div>
+              </div>
+              <div class="canvas-stage">
+                <canvas class="plate-canvas" id="kin-canvas"></canvas>
+                <div class="canvas-status-bar">
+                  <span id="hud-cursor">Cursor: Y 0 · Z 0 mm</span>
+                  <span id="hud-highlight" class="hud-accent"></span>
+                  <span id="hud-mode">Rear-looking-forward (+Y right, +Z up)</span>
+                </div>
+              </div>
+              <div class="stage-legend">
+                <span><kbd>Drag Wheel</kbd> Bump / Droop</span>
+                <span><kbd>Drag Chassis</kbd> Body Roll</span>
+                <span><kbd>Drag Canvas</kbd> Pan</span>
+                <span><kbd>Scroll</kbd> Zoom</span>
+                <span><kbd>Space</kbd> Animate</span>
+                <span><kbd>R</kbd> Reset Trim</span>
+                <span><kbd>0</kbd> Fit View</span>
+              </div>
+            </div>
+
+            <!-- Dynamic Trim Controls directly beneath the stage -->
+            <div class="panel-card trim-panel">
+              <div class="section-label">Dynamic Trim &amp; Articulation</div>
+              <div class="trim-grid">
+                <div class="slider-item">
+                  <div class="slider-head"><span>Left Wheel Bump (+Z)</span><strong id="o-left-bump">0 mm</strong></div>
+                  <input type="range" id="in-left-bump" min="-160" max="160" step="1" value="0" />
+                </div>
+                <div class="slider-item">
+                  <div class="slider-head"><span>Body Roll (+Right)</span><strong id="o-body-roll">0.0°</strong></div>
+                  <input type="range" id="in-body-roll" min="-10" max="10" step="0.1" value="0" />
+                </div>
+                <div class="slider-item">
+                  <div class="slider-head"><span>Right Wheel Bump (+Z)</span><strong id="o-right-bump">0 mm</strong></div>
+                  <input type="range" id="in-right-bump" min="-160" max="160" step="1" value="0" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Computed Telemetry Table -->
+            <div class="panel-card">
+              <div class="section-label">Live Kinematic Telemetry</div>
+              <div class="table-scroll">
+                <table class="spec-table" id="telemetry-table"></table>
+              </div>
+            </div>
+          </div>
+
+          <aside class="control-col sticky-controls">
+            <div class="panel-card">
+              <div class="control-section">
+                <div class="section-label">Purpose-Driven Vehicle Presets</div>
+                <div class="preset-grid" id="preset-buttons"></div>
+                <p class="mission-brief" id="mission-brief"></p>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Active Axle Topology</div>
+                <div class="field">
+                  <label for="sel-topology">Mechanism</label>
+                  <select id="sel-topology">
+                    <option value="sla">Double Wishbone (SLA)</option>
+                    <option value="macpherson">MacPherson Strut</option>
+                    <option value="live_watts">Live Axle + Watts Linkage</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="dynamic-sliders"></div>
+
+              <div class="control-section">
+                <div class="section-label">Vector Overlays</div>
+                <div class="overlay-checks">
+                  <label class="inline-check"><input type="checkbox" id="ov-rc" checked> Roll center</label>
+                  <label class="inline-check"><input type="checkbox" id="ov-ic" checked> Instant centers</label>
+                  <label class="inline-check"><input type="checkbox" id="ov-fvsa" checked> Swing-arm rays</label>
+                  <label class="inline-check"><input type="checkbox" id="ov-steer" checked> Steering / KPI</label>
+                  <label class="inline-check"><input type="checkbox" id="ov-grid" checked> Metric grid</label>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           TAB 2 · SWEEP & TARGETS
+           ================================================================ -->
+      <section class="view" id="view-sweep">
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label" id="fig2-label">FIG. 2 · KINEMATIC SENSITIVITY SWEEP</span>
+                <div class="plate-head-controls">
+                  <button class="pill-btn" id="btn-export-sweep-csv" type="button">⬇ Export Sweep CSV</button>
+                </div>
+              </div>
+              <canvas class="plate-canvas sweep-canvas" id="sweep-canvas"></canvas>
+            </div>
+
+            <div class="panel-card">
+              <div class="section-label">Design-for-Purpose Target Scorecard</div>
+              <div class="table-scroll">
+                <table class="spec-table" id="scorecard-table"></table>
+              </div>
+            </div>
+          </div>
+
+          <aside class="control-col sticky-controls">
+            <div class="panel-card">
+              <div class="control-section">
+                <div class="section-label">Quick Engineering Studies</div>
+                <div class="preset-grid" id="study-buttons"></div>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Sweep Axes</div>
+                <div class="field">
+                  <label for="sweep-x">Independent Variable (X)</label>
+                  <select id="sweep-x"></select>
+                </div>
+                <div class="field">
+                  <label for="sweep-y">Kinematic Response (Y)</label>
+                  <select id="sweep-y"></select>
+                </div>
+                <div class="two-col-fields">
+                  <div class="field">
+                    <label for="sweep-min">Range Min</label>
+                    <input type="number" id="sweep-min" step="any" value="-6" />
+                  </div>
+                  <div class="field">
+                    <label for="sweep-max">Range Max</label>
+                    <input type="number" id="sweep-max" step="any" value="6" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Sweep Summary</div>
+                <div class="table-scroll">
+                  <table class="spec-table" id="sweep-summary-table"></table>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           TAB 3 · EV PACKAGING & CAD BRIDGE
+           ================================================================ -->
+      <section class="view" id="view-ev">
+        <div class="split-layout">
+          <div class="stage-col">
+            <div class="verdict-strip four-up" id="ev-verdicts">
+              <div class="verdict-cell info" id="ev-v-mass"><span class="v-kicker">TOTAL CURB MASS</span><div class="v-value">—</div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="ev-v-fr"><span class="v-kicker">F / R WEIGHT SPLIT</span><div class="v-value">—</div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="ev-v-lr"><span class="v-kicker">L / R LATERAL SPLIT</span><div class="v-value">—</div><span class="v-sub"></span></div>
+              <div class="verdict-cell info" id="ev-v-arm"><span class="v-kicker">ROLL-MOMENT ARM</span><div class="v-value">—</div><span class="v-sub"></span></div>
+            </div>
+
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <span class="plate-fig-label">FIG. 3 · SIDE-VIEW PACKAGING, CG &amp; ROLL AXIS (ISO 4130 X–Z)</span>
+                <div class="plate-head-controls">
+                  <span class="plate-fig-note" id="ev-wb-note">Wheelbase 2,921 mm</span>
+                </div>
+              </div>
+              <canvas class="plate-canvas ev-canvas" id="ev-canvas"></canvas>
+            </div>
+
+            <div class="panel-card">
+              <div class="plate-card-head compact-head">
+                <div class="section-label" style="margin:0;">Autodesk Fusion ISO-4130 Hardpoint Bridge</div>
+                <div class="plate-head-controls">
+                  <button class="pill-btn" id="btn-export-fusion-csv" type="button">⬇ Fusion CSV</button>
+                  <button class="pill-btn" id="btn-export-json" type="button">⬇ Setup JSON</button>
+                  <button class="pill-btn" id="btn-import-json" type="button">⬆ Load JSON</button>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table class="spec-table" id="hardpoint-table"></table>
+              </div>
+              <div class="json-io-box">
+                <label class="field-label" for="json-textarea">Portable Setup JSON (Paste &amp; click Load JSON to restore a custom geometry)</label>
+                <textarea id="json-textarea" spellcheck="false" rows="4"></textarea>
+                <div id="json-status" class="slider-note"></div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="control-col sticky-controls">
+            <div class="panel-card">
+              <div class="control-section">
+                <div class="section-label">EV Packaging &amp; Roll-Couple Study</div>
+                <div class="slider-item" id="pack03-slider-wrap">
+                  <div class="slider-head"><span>Pack 03 Forward Relocation</span><strong id="o-pack03-shift">809 mm</strong></div>
+                  <input type="range" id="in-pack03-shift" min="0" max="1000" step="1" value="809" />
+                  <p class="slider-note">0 mm = original aft cargo bay · 809 mm = Build Log 08 bulkhead relocation (+39.9 kg transferred rear → front).</p>
+                </div>
+                <div class="slider-item">
+                  <div class="slider-head"><span>Cornering Lateral Accel a<sub>y</sub></span><strong id="o-lat-g">0.75 g</strong></div>
+                  <input type="range" id="in-lat-g" min="0.20" max="1.60" step="0.05" value="0.75" />
+                </div>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Steady-State Roll Balance</div>
+                <div class="table-scroll">
+                  <table class="spec-table" id="balance-table"></table>
+                </div>
+              </div>
+
+              <div class="control-section">
+                <div class="section-label">Mass Subsystems (ISO 4130 mm)</div>
+                <div class="table-scroll">
+                  <table class="spec-table" id="mass-table"></table>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           TAB 4 · METHODOLOGY & SOURCES
+           ================================================================ -->
+      <section class="view" id="view-about">
+        <article class="panel-card about-sheet">
+          <h2 class="plate-heading large">Clean-Room First-Principles Suspension Kinematics</h2>
+          <p class="plate-prose">
+            This studio solves planar front-view suspension kinematics and full-vehicle roll-couple balance from first-principles Euclidean geometry and rigid-body statics. It connects generic linkage analysis to a concrete, purpose-driven chassis study: converting a long-travel desert off-road coupe to a 100 kWh single-rear-motor electric powertrain modeled in Autodesk Fusion.
+          </p>
+
+          <h3 class="plate-heading">1 · Implemented Solvers</h3>
+          <ul class="plate-list">
+            <li><strong>Double Wishbone (SLA):</strong> Closed-form circle-circle intersection between the upper control arm arc and rigid upright ball-joint span, combined with 60-step continuous bisection (residual &lt; 10<sup>−4</sup> mm) to keep each tire contact patch on the road plane across roll and asymmetric bump.</li>
+            <li><strong>MacPherson Strut:</strong> Exact trigonometric strut-axis solution from lower ball joint to upper strut tower with fixed upright strut offset, using the textbook perpendicular-to-strut Instant Center construction.</li>
+            <li><strong>Live Axle + Watts Linkage:</strong> Rigid axle housing with centered Watts bellcrank and opposing lateral links, angled dual coilover eye-to-eye stroke tracking (with hydraulic bump-stop and tire-to-liner envelope flags), crossed-axle Watts-vs.-upper-link lateral conflict diagnostic, and 3D plunging CV shaft working-angle and spline-engagement budgeting.</li>
+            <li><strong>Zero-Bump-Steer Rack Construction:</strong> Intersects the outer tie-rod-to-Instant-Center ray with the inner frame pickup line at static ride height to compute the ideal inner rack pivot and quantify tie-rod length mismatch across wheel travel.</li>
+          </ul>
+
+          <h3 class="plate-heading">2 · Coordinate System &amp; CAD Integration</h3>
+          <p class="plate-prose">
+            All coordinates follow the ISO 4130 vehicle reference convention in millimetres: <code>+X</code> rearward from the front axle centerline, <code>+Y</code> to vehicle right, and <code>+Z</code> vertically upward from the ground plane (<code>Z = 0</code>). The CAD Bridge tab exports hardpoint tables directly in CSV and JSON for import into Autodesk Fusion parameter sketches.
+          </p>
+
+          <h3 class="plate-heading">3 · Engineering Purpose Study (Desert Rally EV)</h3>
+          <p class="plate-prose">
+            Shifting a tubular off-road chassis from a front V8 to a 100 kWh LFP three-bay EV architecture (32 kWh front bay, 48 kWh right-hand co-pilot bay balancing the left-seated driver, and 20 kWh bulkhead bay relocated 809 mm forward ahead of the rear axle) alters static weight distribution, lateral balance, and roll-moment arm. Pairing the front long-travel SLA solver with the rear live-axle Watts/coilover/CV diagnostic lets hardpoint changes be verified against travel, clearance, and handling targets before committing CAD geometry.
+          </p>
+
+          <div class="sources-footer-box" style="margin-top:16px">
+            <strong>Engineering References:</strong>
+            Milliken &amp; Milliken, <em>Race Car Vehicle Dynamics</em> (SAE International, Ch. 17 Suspension Geometry &amp; Ch. 18 Load Transfer) ·
+            Gillespie, <em>Fundamentals of Vehicle Dynamics</em> (SAE International) ·
+            Dixon, <em>Suspension Geometry and Computation</em> (Wiley) ·
+            Reimpell, Stoll &amp; Betzler, <em>The Automotive Chassis: Engineering Principles</em> (SAE / Butterworth-Heinemann) ·
+            ISO 4130 (Road vehicles — Three-dimensional reference system).
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Model checks: <code>node tests/verify.mjs</code> — tests the app's own kinematic formulas, not conformity with ISO 4130.</span>
+      <span>Suspension Kinematics Lab · <a href="https://xallace.github.io" target="_blank" rel="noopener noreferrer">xallace.github.io</a></span>
+    </footer>
+  </div>
+
+  <script src="model.js"></script>
+  <script src="app.js"></script>
+  <script src="/fonts/xallace-type.js" defer></script>
+</body>
+</html>

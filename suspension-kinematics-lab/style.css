@@ -1,0 +1,279 @@
+/* App-specific layout rules for Suspension Kinematics Lab.
+   All colours, surfaces, borders, and typography come from /design/xallace-ui.css tokens. */
+
+body {
+  overflow-x: clip;
+}
+
+.verdict-strip.four-up {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.spec-table th,
+.spec-table td {
+  text-align: right;
+}
+
+.spec-table th:first-child,
+.spec-table td:first-child {
+  text-align: left;
+}
+
+#hardpoint-table th:nth-child(2),
+#hardpoint-table td:nth-child(2) {
+  text-align: left;
+}
+
+.sticky-controls {
+  position: sticky;
+  top: 14px;
+  align-self: start;
+  max-height: calc(100vh - 28px);
+  overflow-y: auto;
+}
+
+.canvas-stage {
+  position: relative;
+  background: var(--draw-paper);
+}
+
+#kin-canvas {
+  display: block;
+  width: 100%;
+  height: 460px;
+  cursor: grab;
+  touch-action: none;
+}
+
+#kin-canvas.is-dragging {
+  cursor: grabbing;
+}
+
+.sweep-canvas {
+  display: block;
+  width: 100%;
+  height: 390px;
+}
+
+.ev-canvas {
+  display: block;
+  width: 100%;
+  height: 370px;
+}
+
+.canvas-status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 7px 14px;
+  border-top: 1px solid var(--border-soft);
+  background: var(--bg-panel);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.hud-accent {
+  color: var(--accent);
+}
+
+.stage-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--border-soft);
+  background: var(--bg-card-solid);
+  font-family: var(--font-sub);
+  font-size: 0.74rem;
+  color: var(--text-dim);
+}
+
+.stage-legend kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  margin-right: 4px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg-panel);
+  font-family: var(--font-mono);
+  font-size: 0.70rem;
+  color: var(--text-main);
+}
+
+.seg-group {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--bg-panel);
+}
+
+.seg-btn {
+  padding: 4px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-sub);
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+
+.seg-btn.active {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.seg-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.trim-panel {
+  margin-top: 0;
+}
+
+.trim-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.mission-brief {
+  margin: 10px 0 0;
+  padding: 9px 11px;
+  border-left: 2px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 0 6px 6px 0;
+  font-family: var(--font-ui);
+  font-size: 0.84rem;
+  line-height: 1.48;
+  color: var(--text-main);
+}
+
+.overlay-checks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+}
+
+.two-col-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.compact-head {
+  padding: 0 0 10px;
+  border-bottom: 1px solid var(--border-soft);
+  margin-bottom: 10px;
+  background: transparent;
+}
+
+.json-io-box {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--font-sub);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+#json-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--draw-paper);
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  resize: vertical;
+}
+
+#json-textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.param-group-toggle {
+  margin-top: 4px;
+}
+
+.slider-item.is-hovered {
+  background: var(--accent-soft);
+  border-radius: 6px;
+  padding: 4px 6px;
+  margin: -4px -6px 8px;
+}
+
+.status-word {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  vertical-align: middle;
+}
+
+.verdict-cell.pass .status-word {
+  background: var(--ok-bg);
+  color: var(--st-ok);
+}
+
+.verdict-cell.warn .status-word {
+  background: var(--warn-bg);
+  color: var(--st-warn);
+}
+
+.verdict-cell.fail .status-word {
+  background: var(--fail-bg);
+  color: var(--st-fail);
+}
+
+.about-sheet {
+  max-width: 880px;
+  margin: 0 auto;
+}
+
+@media (max-width: 1060px) {
+  .sticky-controls {
+    position: static;
+    max-height: none;
+    overflow-y: visible;
+  }
+
+  .verdict-strip.four-up {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .verdict-strip.four-up {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .trim-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #kin-canvas {
+    height: 360px;
+  }
+
+  .sweep-canvas,
+  .ev-canvas {
+    height: 310px;
+  }
+}
