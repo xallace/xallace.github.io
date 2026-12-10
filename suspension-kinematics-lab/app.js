@@ -1138,57 +1138,6 @@
     ctx.closePath();
   }
 
-  /* ── Print-Ready ISO-128 Light-Background SVG Export ─────────────────────── */
-
-  function exportISO128SVG(res) {
-    if (!res || !res.valid) return;
-    const W = 900, H = 560;
-    const track = Math.max(res.staticTrackWidth, 1300);
-    const scale = 680 / (track + 480);
-    const toS = (y, z) => ({ x: W / 2 + y * scale, y: H - 90 - z * scale });
-    const line = (a, b, sw, dash) =>
-      `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="#000000" stroke-width="${sw}"${dash ? ` stroke-dasharray="${dash}"` : ''} />`;
-
-    const parts = [];
-    parts.push(`<rect width="${W}" height="${H}" fill="#ffffff" />`);
-    parts.push(`<rect x="14" y="14" width="${W - 28}" height="${H - 28}" fill="none" stroke="#000000" stroke-width="1.2" />`);
-    // Ground & Centerline
-    parts.push(line({ x: 30, y: toS(0, 0).y }, { x: W - 30, y: toS(0, 0).y }, 1.4));
-    parts.push(line({ x: W / 2, y: 34 }, { x: W / 2, y: H - 50 }, 0.7, '12,4,2,4'));
-
-    // Frame
-    const fPts = res.frameOutline.map(p => { const s = toS(p.y, p.z); return `${s.x.toFixed(1)},${s.y.toFixed(1)}`; }).join(' ');
-    parts.push(`<polygon points="${fPts}" fill="none" stroke="#000000" stroke-width="1.4" />`);
-
-    if (res.topology !== M.TOPOLOGIES.LIVE_WATTS) {
-      [res.left, res.right].forEach(s => {
-        parts.push(line(toS(s.frameL.y, s.frameL.z), toS(s.lbj.y, s.lbj.z), 2.2));
-        parts.push(line(toS(s.frameU.y, s.frameU.z), toS(s.ubj.y, s.ubj.z), 2.0));
-        parts.push(line(toS(s.lbj.y, s.lbj.z), toS(s.ubj.y, s.ubj.z), 1.8));
-        parts.push(line(toS(s.contact.y, s.contact.z), toS(s.tireTop.y, s.tireTop.z), 1.0, '4,3'));
-      });
-    } else {
-      parts.push(line(toS(res.wheelCenterL.y, res.wheelCenterL.z), toS(res.wheelCenterR.y, res.wheelCenterR.z), 3.0));
-      parts.push(line(toS(res.watts.frameL.y, res.watts.frameL.z), toS(res.watts.tipTop.y, res.watts.tipTop.z), 1.8));
-      parts.push(line(toS(res.watts.frameR.y, res.watts.frameR.z), toS(res.watts.tipBot.y, res.watts.tipBot.z), 1.8));
-      parts.push(line(toS(res.watts.tipTop.y, res.watts.tipTop.z), toS(res.watts.tipBot.y, res.watts.tipBot.z), 2.4));
-      parts.push(line(toS(res.shocks.topL.y, res.shocks.topL.z), toS(res.shocks.botL.y, res.shocks.botL.z), 1.4));
-      parts.push(line(toS(res.shocks.topR.y, res.shocks.topR.z), toS(res.shocks.botR.y, res.shocks.botR.z), 1.4));
-    }
-
-    if (Number.isFinite(res.rc.z)) {
-      const sRC = toS(res.rc.y, res.rc.z);
-      parts.push(`<circle cx="${sRC.x.toFixed(1)}" cy="${sRC.y.toFixed(1)}" r="5" fill="none" stroke="#000000" stroke-width="1.4" />`);
-      parts.push(`<text x="${(sRC.x + 10).toFixed(1)}" y="${(sRC.y - 6).toFixed(1)}" font-family="monospace" font-size="11" fill="#000000">RC (${fmtNum(res.rc.y, 1)}, ${fmtNum(res.rc.z, 1)} mm)</text>`);
-    }
-
-    parts.push(`<text x="28" y="38" font-family="monospace" font-size="13" fill="#000000">SUSPENSION KINEMATICS LAB · ${state.config.name.toUpperCase()} · ${state.activeAxle.toUpperCase()} (${res.topology.toUpperCase()})</text>`);
-    parts.push(`<text x="28" y="${H - 24}" font-family="monospace" font-size="11" fill="#000000">ISO 4130 (+Y right, +Z up) · Roll ${fmtSigned(state.trim.bodyRollDeg, 1)} deg · Track ${res.trackWidth.toFixed(1)} mm · RC.z ${fmtNum(res.rc.z, 1)} mm</text>`);
-
-    const svg = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">\n${parts.join('\n')}\n</svg>`;
-    downloadText(`suspension-${state.config.id}-${state.activeAxle}.svg`, svg, 'image/svg+xml');
-  }
-
   function downloadText(filename, content, mime) {
     const blob = new Blob([content], { type: mime });
     const url = URL.createObjectURL(blob);
@@ -1722,10 +1671,6 @@
     document.getElementById('btn-axle-rear').addEventListener('click', () => setActiveAxle('rear'));
     document.getElementById('btn-animate').addEventListener('click', toggleAnimation);
     document.getElementById('btn-reset-trim').addEventListener('click', resetTrim);
-    document.getElementById('btn-export-svg').addEventListener('click', () => {
-      const res = M.solveAxle(state.config[state.activeAxle], state.trim);
-      exportISO128SVG(res);
-    });
 
     // Topology switch
     document.getElementById('sel-topology').addEventListener('change', (e) => {
