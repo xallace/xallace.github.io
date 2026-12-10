@@ -141,4 +141,23 @@ check('Sweep engine & Fusion ISO-4130 CSV export produce valid finite series', (
   assert.ok(csv.startsWith('Group,Hardpoint,X_mm_ISO4130_Rear,Y_mm_ISO4130_Right,Z_mm_ISO4130_Up'));
 });
 
+check('Topology conversion (SLA <-> MacPherson <-> Live Axle) keeps camber, KPI & assembly realistic across all presets', () => {
+  const allTopos = [M.TOPOLOGIES.SLA, M.TOPOLOGIES.MACPHERSON, M.TOPOLOGIES.LIVE_WATTS];
+  for (const [id, preset] of Object.entries(M.PRESETS)) {
+    for (const axleKey of ['front', 'rear']) {
+      for (const target of allTopos) {
+        const converted = M.convertAxleTopology(preset[axleKey], target);
+        const res = M.solveAxle(converted, ZERO_TRIM);
+        assert.equal(res.valid, true, `${id}.${axleKey} -> ${target} failed to solve`);
+        if (target !== M.TOPOLOGIES.LIVE_WATTS) {
+          assert.ok(Math.abs(res.right.camberDeg) < 3.5,
+            `${id}.${axleKey} -> ${target} unrealistic camber=${res.right.camberDeg.toFixed(2)}`);
+          assert.ok(res.right.kpiDeg >= 5 && res.right.kpiDeg <= 18,
+            `${id}.${axleKey} -> ${target} unrealistic KPI=${res.right.kpiDeg.toFixed(2)}`);
+        }
+      }
+    }
+  }
+});
+
 console.log(`\n${passed} checks passed.`);

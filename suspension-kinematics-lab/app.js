@@ -1672,16 +1672,10 @@
     document.getElementById('btn-animate').addEventListener('click', toggleAnimation);
     document.getElementById('btn-reset-trim').addEventListener('click', resetTrim);
 
-    // Topology switch
+    // Topology switch (recalibrates upper mounts/lengths so camber & KPI stay physically realistic)
     document.getElementById('sel-topology').addEventListener('change', (e) => {
       const nextTopo = e.target.value;
-      const curAxle = state.config[state.activeAxle];
-      if (nextTopo === M.TOPOLOGIES.LIVE_WATTS && curAxle.wattsPivotZ === undefined) {
-        Object.assign(curAxle, M.cloneDeep(M.PRESETS.desert_ev_baseline.rear));
-      } else if (nextTopo !== M.TOPOLOGIES.LIVE_WATTS && curAxle.ucaLength === undefined) {
-        Object.assign(curAxle, M.cloneDeep(M.PRESETS.desert_ev_baseline.front));
-      }
-      curAxle.topology = nextTopo;
+      state.config[state.activeAxle] = M.convertAxleTopology(state.config[state.activeAxle], nextTopo);
       state.view.autoFit = true;
       buildDynamicSliders();
       syncSweepControls();

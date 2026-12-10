@@ -1134,6 +1134,136 @@
     return JSON.parse(JSON.stringify(obj));
   }
 
+  /**
+   * Convert an axle configuration cleanly to another suspension topology while preserving
+   * tire sizing, ride height, and approximate track width, and recalibrating upper hardpoints
+   * so static camber (~ -0.8 deg), KPI (~ 10-13 deg), and roll center remain physically valid.
+   */
+  function convertAxleTopology(axle, targetTopology) {
+    const next = cloneDeep(axle);
+    if (next.topology === targetTopology) return next;
+
+    const zeroTrim = { bodyRollDeg: 0, leftBump: 0, rightBump: 0 };
+    const prevRes = solveAxle(axle, zeroTrim);
+    const tireM = computeTireMetrics(next.tire);
+    const prevTrack = (prevRes && prevRes.valid && Number.isFinite(prevRes.staticTrackWidth))
+      ? prevRes.staticTrackWidth
+      : (next.trackWidth || 1550);
+    const halfTrack = prevTrack * 0.5;
+    const frameBottomZ = Number.isFinite(next.frameBottomZ) ? next.frameBottomZ : 140;
+
+    if (targetTopology === TOPOLOGIES.LIVE_WATTS) {
+      const base = cloneDeep(PRESETS.desert_ev_baseline.rear);
+      base.tire = cloneDeep(next.tire);
+      base.frameBottomZ = frameBottomZ;
+      base.trackWidth = Math.round(prevTrack);
+      base.frameHalfWidth = Math.round(Math.min(640, halfTrack * 0.68));
+      base.wattsPivotZ = Math.round(Math.max(180, tireM.loadedRadius));
+      base.wattsBellHalfHeight = Math.round(Math.min(130, Math.max(80, tireM.loadedRadius * 0.30)));
+      base.wattsLinkLength = Math.round(Math.max(400, base.frameHalfWidth));
+      base.upperLinkAxleZ = Math.round(base.wattsPivotZ + 145);
+      base.shockTopY = base.frameHalfWidth;
+      base.shockBotY = Math.round(base.frameHalfWidth + 10);
+      base.shockBotZ = Math.round(Math.max(160, tireM.loadedRadius - 120));
+      base.shockTopZ = Math.round(base.shockBotZ + Math.max(540, Math.min(913, tireM.loadedRadius * 2.1)));
+      base.pinionZ = Math.round(tireM.loadedRadius - 8);
+      base.reducerOutZ = Math.round(base.pinionZ + 45);
+      base.topology = TOPOLOGIES.LIVE_WATTS;
+      return base;
+    }
+
+    // Ensure independent-suspension base fields exist if converting from LIVE_WATTS
+    if (axle.topology === TOPOLOGIES.LIVE_WATTS || next.lcaLength === undefined) {
+      const wheelOffset = Number.isFinite(next.wheelOffset) ? next.wheelOffset : 25;
+      const hubToLbjY = Math.round(Math.max(95, Math.min(135, tireM.rimDia * 0.28)));
+      const hubToLbjZ = Math.round(Math.max(85, Math.min(125, tireM.rimDia * 0.25)));
+      const hubToUbjY = Math.round(hubToLbjY + 32);
+      const hubToUbjZ = Math.round(Math.max(115, Math.min(340, tireM.loadedRadius * 0.55)));
+      const lowerMountY = Math.round(Math.max(64, halfTrack * 0.26));
+      const targetLbjY = halfTrack + wheelOffset - hubToLbjY;
+      const targetLbjZ = tireM.loadedRadius - hubToLbjZ;
+      const lowerMountZ = Math.round(Math.max(20, Math.min(160, (targetLbjZ + 20) - frameBottomZ)));
+      const lcaLength = Math.round(Math.hypot(targetLbjY - lowerMountY, targetLbjZ - (frameBottomZ + lowerMountZ)));
+
+      next.wheelOffset = wheelOffset;
+      next.hubToLbjY = hubToLbjY;
+      next.hubToLbjZ = hubToLbjZ;
+      next.hubToUbjY = hubToUbjY;
+      next.hubToUbjZ = hubToUbjZ;
+      next.lowerMountY = lowerMountY;
+      next.lowerMountZ = lowerMountZ;
+      next.lcaLength = Math.max(240, Math.min(760, lcaLength));
+      next.steeringActive = false;
+      next.hubToTieRodY = Math.round(hubToLbjY - 10);
+      next.hubToTieRodZ = 55;
+      next.steerArmLength = 135;
+    }
+
+    // Determine current static LBJ & Hub for seamless upper-hardpoint conversion
+    const refLbj = (prevRes && prevRes.valid && prevRes.right && prevRes.right.lbj)
+      ? prevRes.right.lbj
+      : {
+          y: next.lowerMountY + next.lcaLength * 0.995,
+          z: tireM.loadedRadius - next.hubToLbjZ
+        };
+    const refHub = (prevRes && prevRes.valid && prevRes.right && prevRes.right.hub)
+      ? prevRes.right.hub
+      : { y: refLbj.y + next.hubToLbjY, z: tireM.loadedRadius };
+
+    if (targetTopology === TOPOLOGIES.MACPHERSON) {
+      const strutOff = 38;
+      // Place strut top tower ~390 mm above wheel center with ~12 deg inward KPI
+      const desiredTowerZ = Math.max(frameBottomZ + 280, Math.round(refHub.z + Math.max(360, tireM.unloadedRadius * 1.15)));
+      const upperMountZ = Math.max(220, Math.min(680, desiredTowerZ - frameBottomZ));
+      const actualTowerZ = frameBottomZ + upperMountZ;
+      const dz = actualTowerZ - refLbj.z;
+      const targetKpiDeg = 12.0;
+      const upperMountY = Math.max(140, Math.min(720, Math.round(refLbj.y - dz * Math.tan(targetKpiDeg * DEG))));
+
+      // Solve exact strut axis angle at static LBJ and calibrate strutInclDeg for -0.8 deg static camber
+      const dy = upperMountY - refLbj.y;
+      const distTopToLbj = Math.hypot(dy, dz);
+      const phi = Math.atan2(dz, dy);
+      const delta = Math.asin(Math.max(-0.8, Math.min(0.8, strutOff / Math.max(strutOff + 30, distTopToLbj))));
+      const strutAxisDeg = (phi + delta) * RAD; // ~105 deg on right side
+      const targetCamberDeg = -0.8; // dAlpha = +0.8 deg on right side -> refStrutAngle = strutAxisDeg - 0.8
+      const strutInclDeg = +(180 - (strutAxisDeg + targetCamberDeg)).toFixed(1);
+
+      next.topology = TOPOLOGIES.MACPHERSON;
+      next.upperMountY = upperMountY;
+      next.upperMountZ = upperMountZ;
+      next.strutLbjOffset = strutOff;
+      next.strutInclDeg = Math.max(65, Math.min(86, strutInclDeg));
+      return next;
+    }
+
+    // Target: TOPOLOGIES.SLA (converting from MacPherson or Live Axle)
+    const hubToUbjY = next.hubToUbjY || Math.round(next.hubToLbjY + 26);
+    const hubToUbjZ = next.hubToUbjZ || Math.round(Math.max(115, tireM.loadedRadius * 0.44));
+    const targetCamberRad = -1.0 * DEG; // slight negative static camber
+    // Right side: dAlpha = -camber = +1 deg CCW
+    const dA = -targetCamberRad;
+    const relUbjY = next.hubToLbjY - hubToUbjY;
+    const relUbjZ = next.hubToLbjZ + hubToUbjZ;
+    const ubjY = refLbj.y + relUbjY * Math.cos(dA) - relUbjZ * Math.sin(dA);
+    const ubjZ = refLbj.z + relUbjY * Math.sin(dA) + relUbjZ * Math.cos(dA);
+
+    const upperMountY = Math.max(80, Math.min(Math.round(ubjY - 190), Math.round(next.lowerMountY + 60)));
+    const ucaSpanY = Math.max(190, ubjY - upperMountY);
+    // Give UCA a gentle ~5 deg upward-outward slope so UCA & LCA converge inboard (negative camber gain + positive RC)
+    const ucaInnerZ = ubjZ - ucaSpanY * Math.tan(5 * DEG);
+    const upperMountZ = Math.max(120, Math.min(620, Math.round(ucaInnerZ - frameBottomZ)));
+    const ucaLength = Math.round(Math.hypot(ubjY - upperMountY, ubjZ - (frameBottomZ + upperMountZ)));
+
+    next.topology = TOPOLOGIES.SLA;
+    next.hubToUbjY = hubToUbjY;
+    next.hubToUbjZ = hubToUbjZ;
+    next.upperMountY = upperMountY;
+    next.upperMountZ = upperMountZ;
+    next.ucaLength = Math.max(180, Math.min(620, ucaLength));
+    return next;
+  }
+
   /* ── Purpose-Driven Vehicle Presets (100% Original Engineering Studies) ─── */
 
   const PRESETS = {
@@ -1458,6 +1588,7 @@
     TOPOLOGIES,
     PRESETS,
     cloneDeep,
+    convertAxleTopology,
     fmtSigned,
     dist2D,
     rotatePoint2D,
