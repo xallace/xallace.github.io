@@ -57,13 +57,13 @@
                   <button type="button" class="mini-btn" data-look="daylight" aria-pressed="false" title="Bright, even studio">Daylight</button>
                   <button type="button" class="mini-btn" data-look="xray" aria-pressed="false" title="See through every part">X-ray</button>
                 </div>
-                <button type="button" class="mini-btn" id="fit" title="Reset zoom">Fit view</button>
+                <button type="button" class="mini-btn" id="fit" title="Reset zoom and pan">Fit view</button>
                 <button type="button" class="mini-btn" id="fullscreen" aria-label="Full screen" title="Full screen" aria-pressed="false">Fullscreen</button>
               </div>
             </div>
 
             <div class="picture" id="picture" data-look="atelier">
-              <canvas class="model-canvas" id="canvas" tabindex="0" aria-label="Orbitable three-dimensional model of two meshing spur gears. Drag to orbit. Scroll or pinch to zoom. Arrow keys orbit; plus and minus zoom; Space runs or pauses."></canvas>
+              <canvas class="model-canvas" id="canvas" tabindex="0" aria-label="Orbitable three-dimensional model of two meshing spur gears. Drag to orbit. Right-drag, Shift-drag or a two-finger drag pans. Scroll or pinch to zoom. Arrow keys orbit; Shift with arrow keys pans; plus and minus zoom; Space runs or pauses."></canvas>
               <svg id="overlay" class="projection" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
               <span id="loading" class="loading">Preparing the mechanism…</span>
             </div>
@@ -97,7 +97,7 @@
             </div>
 
             <div class="stage-hint" id="hint">
-              Drag to orbit · Scroll or pinch to zoom · Click a wheel to inspect · Double-click Studio view · Arrows orbit · +/− zoom · Space run/pause · Home reset
+              Drag to orbit · Right- or Shift-drag to pan (two fingers on touch) · Scroll or pinch to zoom · Click a wheel to inspect · Double-click Studio view · Arrows orbit · Shift+arrows pan · +/− zoom · Space run/pause · Home reset
             </div>
           </section>
 

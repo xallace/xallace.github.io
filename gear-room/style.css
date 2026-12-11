@@ -154,6 +154,7 @@ html.is-embed .site-footer {
   opacity: 1;
 }
 .model-canvas.grabbing { cursor: grabbing; }
+.model-canvas.panning { cursor: move; }
 .model-canvas.aim { cursor: pointer; }
 
 /* Geometric SVG overlay (pitch circles, line of action, exploded stack labels) */

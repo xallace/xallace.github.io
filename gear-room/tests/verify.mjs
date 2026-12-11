@@ -105,4 +105,32 @@ check('computeMetrics returns exact ratio, torque, hunting turns & speed sign', 
   assert.equal(mPrime.huntingTurns, 29);
 });
 
+check('pan moves the model by exactly the dragged pixels and keeps the camera distance', () => {
+  globalThis.GearRoomModel = M;
+  require('../engine.js');
+  const E = globalThis.GearRoomEngine;
+  const scene = E.makeScene(20, 40, true);
+  const W = 1200, H = 800;
+  const toPixel = (point, cam) => {
+    const q = E.project(point, cam.vp);
+    return [(q[0] + 1) * W / 2, (1 - q[1]) * H / 2];
+  };
+  for (const [zoom, focus, dx, dy] of [[1, 0, 120, -60], [2.4, 0, -75, 40], [1, 1, 30, 25]]) {
+    const view = { yaw: M.radians(-23), elev: M.radians(43), zoom, focus, explosion: 0 };
+    const before = E.cameras(scene, view, W, H);
+    // Same formula as app.pan(): one CSS pixel = 2·distance·tan(fov/2)/height at the target's depth.
+    const k = 2 * before.distance * before.tanY / H;
+    const off = [0, 1, 2].map(i => -(before.right[i] * dx - before.up[i] * dy) * k);
+    const after = E.cameras(scene, { ...view, offX: off[0], offY: off[1], offZ: off[2] }, W, H);
+    near(after.distance, before.distance, 1e-12);
+    for (let i = 0; i < 3; i++) near(after.target[i], before.target[i] + off[i], 1e-12);
+    const [x0, y0] = toPixel(before.target, before);
+    const [x1, y1] = toPixel(before.target, after);
+    near(x0, W / 2, 0.01);
+    near(y0, H / 2, 0.01);
+    near(x1 - x0, dx, 0.01);
+    near(y1 - y0, dy, 0.01);
+  }
+});
+
 console.log(`→ ${passed}/${passed} checks passed`);

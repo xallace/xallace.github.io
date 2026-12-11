@@ -47,6 +47,9 @@
     yaw: homeView.yaw,
     elev: homeView.elev,
     zoom: 1,
+    offX: 0,
+    offY: 0,
+    offZ: 0,
     focus: 0,
     view: 'studio',
     guides: false,
@@ -62,6 +65,9 @@
     ['yaw', 7, 2e-4],
     ['elev', 7, 2e-4],
     ['zoom', 11, 2e-4],
+    ['offX', 11, 1e-5],
+    ['offY', 11, 1e-5],
+    ['offZ', 11, 1e-5],
     ['focus', 5.5, 2e-4],
     ['explosion', 6.5, 4e-4],
     ['light', 4.5, 1e-3],
@@ -256,6 +262,7 @@
       };
       $('fit').onclick = () => {
         s.zoom = 1;
+        this.centre();
         this.invalidate();
       };
       const fullscreen = $('fullscreen');
@@ -281,6 +288,7 @@
       if (!preset) return;
       s.view = name;
       s.zoom = 1;
+      this.centre();
       s.focus = preset.focus;
       s.yaw = this.v.yaw + shortestTurn(preset.yaw - this.v.yaw);
       s.elev = preset.elev;
@@ -535,6 +543,29 @@
       this.invalidate();
     },
 
+    // Move the look-at point so the model follows the pointer: dx, dy in CSS pixels.
+    // One pixel equals 2·distance·tan(fov/2)/height world units at the target's depth.
+    pan(dx, dy, direct = false) {
+      const cam = this.camera;
+      if (!cam) return;
+      const s = this.s, v = this.v;
+      const base = direct ? v : s;
+      const k = 2 * cam.distance * cam.tanY / Math.max(1, cam.height);
+      const off = [base.offX, base.offY, base.offZ].map((o, i) => o - (cam.right[i] * dx - cam.up[i] * dy) * k);
+      const reach = Math.hypot(...off);
+      const limit = cam.span * 0.75;
+      if (reach > limit) for (let i = 0; i < 3; i++) off[i] *= limit / reach;
+      [s.offX, s.offY, s.offZ] = off;
+      if (direct) [v.offX, v.offY, v.offZ] = off;
+      if (s.view !== 'mesh') s.view = 'free';
+      if (!EMBED_MODE) this.syncView();
+      this.invalidate();
+    },
+
+    centre() {
+      this.s.offX = this.s.offY = this.s.offZ = 0;
+    },
+
     pick(clientX, clientY) {
       if (!this.camera || !this.scene) return null;
       const rect = this.canvas.getBoundingClientRect();
@@ -576,17 +607,28 @@
         const pair = [...pointers.values()];
         return Math.hypot(pair[0].x - pair[1].x, pair[0].y - pair[1].y);
       };
+      const middle = () => {
+        const pair = [...pointers.values()];
+        return [(pair[0].x + pair[1].x) / 2, (pair[0].y + pair[1].y) / 2];
+      };
+      // Mouse: left drag orbits; right drag, middle drag or Shift + left drag pans.
+      c.oncontextmenu = e => e.preventDefault();
+      c.onmousedown = e => { if (e.button === 1) e.preventDefault(); };
       c.onpointerdown = e => {
-        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        const mouse = e.pointerType === 'mouse';
+        if (mouse && e.button > 2) return;
+        if (mouse && e.button === 1) e.preventDefault();
+        const panning = mouse && (e.button === 1 || e.button === 2 || e.shiftKey);
         c.setPointerCapture(e.pointerId);
         pointers.set(e.pointerId, {
           x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY,
-          moved: false, t: e.timeStamp, vx: 0, vy: 0
+          moved: false, t: e.timeStamp, vx: 0, vy: 0,
+          mode: panning ? 'pan' : 'orbit'
         });
         this.spin = null;
-        c.classList.add('grabbing');
+        c.classList.add(panning ? 'panning' : 'grabbing');
         if (pointers.size === 2) {
-          this.pinch = { span: Math.max(1, span()), zoom: v.zoom };
+          this.pinch = { span: Math.max(1, span()), zoom: v.zoom, mid: middle() };
           for (const p of pointers.values()) p.moved = true;
         }
       };
@@ -604,8 +646,13 @@
         p.t = e.timeStamp;
         if (Math.hypot(p.x - p.sx, p.y - p.sy) > 3) p.moved = true;
         if (pointers.size === 2 && this.pinch) {
+          // Two fingers: spreading zooms, moving the pair pans.
           s.zoom = v.zoom = clamp(this.pinch.zoom * span() / this.pinch.span, MIN_ZOOM, MAX_ZOOM);
-          this.invalidate();
+          const mid = middle();
+          this.pan(mid[0] - this.pinch.mid[0], mid[1] - this.pinch.mid[1], true);
+          this.pinch.mid = mid;
+        } else if (pointers.size === 1 && p.moved && p.mode === 'pan') {
+          this.pan(dx, dy, true);
         } else if (pointers.size === 1 && p.moved) {
           p.vx = lerp(p.vx, dx / dt, 0.5);
           p.vy = lerp(p.vy, dy / dt, 0.5);
@@ -614,15 +661,15 @@
       };
       const end = (e, select) => {
         const p = pointers.get(e.pointerId);
-        if (p && select && !p.moved) this.pointSelect(e.clientX, e.clientY);
-        if (p && select && p.moved && pointers.size === 1 && !this.calm && e.timeStamp - p.t < 90) {
+        if (p && select && !p.moved && p.mode === 'orbit') this.pointSelect(e.clientX, e.clientY);
+        if (p && select && p.moved && p.mode === 'orbit' && pointers.size === 1 && !this.calm && e.timeStamp - p.t < 90) {
           const yaw = clamp(-p.vx * 8, -7, 7);
           const elev = clamp(p.vy * 7, -5, 5);
           if (Math.hypot(yaw, elev) > 0.4) this.spin = { yaw, elev };
         }
         pointers.delete(e.pointerId);
         this.pinch = null;
-        if (pointers.size === 0) c.classList.remove('grabbing');
+        if (pointers.size === 0) c.classList.remove('grabbing', 'panning');
         this.invalidate();
       };
       c.onpointerup = e => end(e, true);
@@ -643,6 +690,14 @@
         const k = e.key;
         if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '=', '-', ' ', 'Home'].includes(k)) return;
         e.preventDefault();
+        if (e.shiftKey && k.startsWith('Arrow')) {
+          const step = 40;
+          if (k === 'ArrowLeft') this.pan(-step, 0);
+          else if (k === 'ArrowRight') this.pan(step, 0);
+          else if (k === 'ArrowUp') this.pan(0, -step);
+          else this.pan(0, step);
+          return;
+        }
         if (k === 'ArrowLeft') this.orbit(-9, 0);
         else if (k === 'ArrowRight') this.orbit(9, 0);
         else if (k === 'ArrowUp') this.orbit(0, 8);

@@ -483,7 +483,9 @@
       fit *= Math.max((x1 - x0)/(2*tanX*.90), (y1 - y0)/(2*tanY*.79));
     }
     const pitchPoint = [d.ra - d.rb, 0, WHEEL_TOP];
-    const target = centre.map((c, i) => lerp(c + right[i]*panX + up[i]*panY, pitchPoint[i], view.focus));
+    // User pan: a world-space shift of the look-at point, kept while orbiting and zooming.
+    const shift = [view.offX || 0, view.offY || 0, view.offZ || 0];
+    const target = centre.map((c, i) => lerp(c + right[i]*panX + up[i]*panY, pitchPoint[i], view.focus) + shift[i]);
     const fitMesh = 5.6*d.module/Math.min(tanY, tanX);
     const distance = Math.exp(lerp(Math.log(fit), Math.log(fitMesh), view.focus)) / view.zoom;
     const eye = target.map((n, i) => n + distance*backwards[i]);
