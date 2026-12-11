@@ -166,7 +166,7 @@ body {
    Hero Section
    ========================================================================== */
 .hero-section {
-  padding: 1.25rem 0 3.75rem;
+  padding: 1.5rem 0 3.75rem;
   position: relative;
 }
 
@@ -204,7 +204,7 @@ body {
   font-weight: 400;
   line-height: 1.2;
   letter-spacing: -0.02em;
-  margin: 1.4rem 0 1.4rem;
+  margin: 2rem 0 1.75rem;
 }
 
 .gradient-text {
@@ -420,7 +420,7 @@ body {
 }
 
 .embed-frame-wrapper.gear-room-frame {
-  height: clamp(240px, calc(100vh - 245px), 560px);
+  height: clamp(240px, calc(100vh - 340px), 540px);
 }
 
 @media (max-width: 768px) {
