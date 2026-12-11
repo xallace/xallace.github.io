@@ -28,6 +28,9 @@ html.is-embed .picture {
 html.is-embed .split-layout {
   display: block;
 }
+html.is-embed .model-canvas {
+  transition: none;
+}
 html.is-embed .app-header,
 html.is-embed .control-col,
 html.is-embed .plate-card-head,
