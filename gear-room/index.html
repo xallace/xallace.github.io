@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="ochre">
+<head>
+  <meta charset="UTF-8" />
+  <script>
+    if (new URLSearchParams(location.search).get('embed') === '1') {
+      document.documentElement.classList.add('is-embed');
+    }
+  </script>
+  <link rel="stylesheet" href="/fonts/xallace-type.css">
+  <link rel="stylesheet" href="/design/xallace-ui.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Gear Room · 3D Spur Gear Pair Study</title>
+  <meta name="description" content="Interactive WebGL 2 three-dimensional study of two meshing 20-degree involute spur gears with variable tooth counts, line of action, pitch circles, and exploded bearing stack." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%23111722%22/><circle cx=%2238%22 cy=%2252%22 r=%2218%22 fill=%22none%22 stroke=%22%23ed864b%22 stroke-width=%227%22 stroke-dasharray=%229 5%22/><circle cx=%2268%22 cy=%2246%22 r=%2213%22 fill=%22none%22 stroke=%22%23e9edf5%22 stroke-width=%226%22 stroke-dasharray=%228 5%22/></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="header-left">
+        <a href="https://xallace.github.io/#hero" class="pill-btn back-chip" title="Back to the portfolio">← Portfolio</a>
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="13" r="4.8" stroke-dasharray="2.6 1.8"/>
+            <circle cx="9" cy="13" r="1.6"/>
+            <circle cx="17" cy="9.5" r="3.4" stroke-dasharray="2.2 1.6"/>
+            <circle cx="17" cy="9.5" r="1.1"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>The Gear Room <span class="sub-tag">3D SPUR GEAR STUDY</span></h1>
+          <p class="source-ref">20° involute spur gear pair · brass driver &amp; nickel follower · WebGL 2 PBR studio</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <span class="chip ok" id="status-chip">ASSEMBLED · RUNNING</span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <div class="split-layout gear-layout">
+        <!-- Left: 3D Showcase Stage + Transport + Object Notes -->
+        <div class="stage-col">
+          <section class="plate-card stage-plate" id="scene" aria-label="Interactive 3D assembly">
+            <div class="plate-card-head">
+              <span class="plate-fig-label">FIG. 1 · INTERACTIVE 3D SPUR GEAR ASSEMBLY</span>
+              <div class="plate-head-controls">
+                <div class="seg-group" role="group" aria-label="Camera orientation">
+                  <button type="button" class="mini-btn active" data-view="studio" aria-pressed="true" title="Three-quarter studio view">Studio</button>
+                  <button type="button" class="mini-btn" data-view="plan" aria-pressed="false" title="Straight down on the wheels">Top</button>
+                  <button type="button" class="mini-btn" data-view="edge" aria-pressed="false" title="Low, along the bed">Side</button>
+                  <button type="button" class="mini-btn" data-view="mesh" aria-pressed="false" title="Close-up of the teeth in contact">Mesh</button>
+                </div>
+                <div class="seg-group" role="group" aria-label="Studio lighting and lens">
+                  <button type="button" class="mini-btn active" data-look="atelier" aria-pressed="true" title="Dark studio, warm key light">Atelier</button>
+                  <button type="button" class="mini-btn" data-look="daylight" aria-pressed="false" title="Bright, even studio">Daylight</button>
+                  <button type="button" class="mini-btn" data-look="xray" aria-pressed="false" title="See through every part">X-ray</button>
+                </div>
+                <button type="button" class="mini-btn" id="fit" title="Reset zoom">Fit view</button>
+                <button type="button" class="mini-btn" id="fullscreen" aria-label="Full screen" title="Full screen" aria-pressed="false">Fullscreen</button>
+              </div>
+            </div>
+
+            <div class="picture" id="picture" data-look="atelier">
+              <canvas class="model-canvas" id="canvas" tabindex="0" aria-label="Orbitable three-dimensional model of two meshing spur gears. Drag to orbit. Scroll or pinch to zoom. Arrow keys orbit; plus and minus zoom; Space runs or pauses."></canvas>
+              <svg id="overlay" class="projection" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+              <span id="loading" class="loading">Preparing the mechanism…</span>
+            </div>
+
+            <div class="transport-bar">
+              <div class="transport-actions">
+                <button type="button" id="run" class="pill-btn solid run-btn" aria-pressed="false">
+                  <svg class="play" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.2v9.6L10.5 6z"/></svg>
+                  <svg class="pause" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.4 1.5h2.6v9H2.4zM7 1.5h2.6v9H7z"/></svg>
+                  <span>Run</span>
+                </button>
+                <button type="button" id="reverse" class="pill-btn reverse-btn" aria-label="Reverse drive direction" title="Reverse drive direction" aria-pressed="false">
+                  <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 6.2h11.2M11.4 3.2l3 3-3 3M15 11.8H3.8M6.6 8.8l-3 3 3 3"/></svg>
+                  <span>Reverse</span>
+                </button>
+              </div>
+              <div class="slider-item">
+                <div class="slider-head">
+                  <label for="rpm">Drive speed</label>
+                  <strong id="rpmval">2 rpm</strong>
+                </div>
+                <input type="range" id="rpm" min="0.5" max="24" value="2" step="0.5" aria-label="Drive speed in rpm">
+              </div>
+              <div class="slider-item">
+                <div class="slider-head">
+                  <label for="phase">Index the driver</label>
+                  <strong id="phaseval">16°</strong>
+                </div>
+                <input type="range" id="phase" min="0" max="360" value="16" step="1" aria-label="Driver angular phase in degrees">
+              </div>
+            </div>
+
+            <div class="stage-hint" id="hint">
+              Drag to orbit · Scroll or pinch to zoom · Click a wheel to inspect · Double-click Studio view · Arrows orbit · +/− zoom · Space run/pause · Home reset
+            </div>
+          </section>
+
+          <section class="panel-card inspector-card" aria-label="Component inspector">
+            <div class="inspector-head">
+              <div class="section-label">Object notes</div>
+              <div class="preset-grid" role="group" aria-label="Component notes">
+                <button class="preset-btn" data-part="a" type="button" aria-pressed="true">01 · Driver</button>
+                <button class="preset-btn" data-part="b" type="button" aria-pressed="false">02 · Follower</button>
+                <button class="preset-btn" data-part="stack" type="button" aria-pressed="false">03 · Stack</button>
+                <button class="preset-btn" data-part="mesh" type="button" aria-pressed="false">04 · Mesh</button>
+              </div>
+            </div>
+            <div aria-live="polite">
+              <h2 class="plate-heading" id="part-title">Brass driver · the input wheel</h2>
+              <p class="plate-prose" id="part-note"></p>
+            </div>
+          </section>
+
+          <div class="sources-footer-box">
+            <details class="scope-details">
+              <summary>Model scope &amp; geometric assumptions</summary>
+              <p>This interactive WebGL 2 exhibit models an external 20° involute spur gear pair sharing a single module with standard full-depth proportions (addendum 1 m, dedendum 1.25 m) and 3% flank thinning for backlash. Where a small pinion would cause tip interference, the mating tips are shortened to the interference limit; undercut and profile shift are not modelled. Root fillets, lightening windows, bearings, finishes, and hardware are illustrative, and displayed linear dimensions assume a nominal 2 mm module. This is a kinematic exhibit, not a tolerance, strength, wear, or manufacturing analysis.</p>
+              <p>Input and output rotate in opposite senses. Ideal torque scales by follower-to-driver tooth count (loss-free), and contact points travel along the 20° line of action with the follower held against the driving flank so reversing takes up backlash. Explosion is an inspection layout: reassemble to run the drive.</p>
+            </details>
+          </div>
+        </div>
+
+        <!-- Right: Usual xallace parameter panel -->
+        <aside class="control-col">
+          <div class="panel-card">
+            <div class="control-section">
+              <div class="section-label">Input turns : output turns</div>
+              <div class="ratio-row">
+                <div class="ratio-readout">
+                  <strong class="ratio-value" id="ratio">2 : 1</strong>
+                  <span class="chip info" id="category">Reduction</span>
+                </div>
+                <svg class="dial" viewBox="0 0 80 80" aria-hidden="true">
+                  <circle class="track" cx="40" cy="40" r="33"/>
+                  <circle class="arc a" id="dial-a" cx="40" cy="40" r="33" pathLength="100" stroke-dasharray="0 100"/>
+                  <circle class="track" cx="40" cy="40" r="24"/>
+                  <circle class="arc b" id="dial-b" cx="40" cy="40" r="24" pathLength="100" stroke-dasharray="0 100"/>
+                </svg>
+              </div>
+              <p class="ratio-note" id="note"></p>
+              <p class="turns-row" aria-hidden="true">
+                <span><i class="dot-swatch"></i>in <b id="turns-a">0.00</b></span>
+                <span><i class="dot-swatch follower"></i>out <b id="turns-b">0.00</b> turns</span>
+              </p>
+              <div class="preset-grid" role="group" aria-label="Gear count presets">
+                <button type="button" class="preset-btn" data-set="20,40" aria-pressed="true">Reducer</button>
+                <button type="button" class="preset-btn" data-set="32,32" aria-pressed="false">Direct</button>
+                <button type="button" class="preset-btn" data-set="40,20" aria-pressed="false">Overdrive</button>
+              </div>
+            </div>
+
+            <div class="control-section">
+              <div class="section-label">Wheel geometry</div>
+              <div class="slider-item">
+                <div class="slider-head">
+                  <label for="teeth-a"><i class="dot-swatch"></i>Driver teeth</label>
+                  <strong id="acount">20</strong>
+                </div>
+                <input type="range" id="teeth-a" min="12" max="60" step="1" value="20">
+              </div>
+              <div class="slider-item">
+                <div class="slider-head">
+                  <label for="teeth-b"><i class="dot-swatch follower"></i>Follower teeth</label>
+                  <strong id="bcount">40</strong>
+                </div>
+                <input type="range" id="teeth-b" min="12" max="80" step="1" value="40">
+              </div>
+            </div>
+
+            <div class="control-section">
+              <div class="section-label">Mesh data · 2 mm module</div>
+              <div class="table-scroll">
+                <table class="spec-table">
+                  <tbody>
+                    <tr><th>Output speed</th><td><span id="d-speed">−1</span> rpm</td></tr>
+                    <tr><th>Torque, ideal</th><td id="d-torque">× 2</td></tr>
+                    <tr><th>Contact ratio</th><td id="d-contact">1.63</td></tr>
+                    <tr><th>Tooth passes</th><td><span id="d-mesh">0.67</span> / s</td></tr>
+                    <tr><th>Centre distance</th><td><span id="d-centre">60</span> mm</td></tr>
+                    <tr><th>Same teeth meet</th><td>every <span id="d-hunt">2</span> <span id="d-hunt-unit">turns</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="control-section">
+              <div class="section-label">Inspect the stack</div>
+              <div class="slider-item">
+                <div class="slider-head">
+                  <label for="explode">Exploded view</label>
+                  <strong id="exval">0%</strong>
+                </div>
+                <input type="range" id="explode" min="0" max="100" step="1" value="0">
+              </div>
+              <div class="switch-grid">
+                <button type="button" id="guides" class="mini-btn" aria-pressed="false">Pitch circles</button>
+                <button type="button" id="action" class="mini-btn" aria-pressed="false">Line of action</button>
+                <button type="button" id="reassemble" class="mini-btn">Explode</button>
+                <button type="button" id="reset" class="mini-btn">Reset study</button>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <span>Model checks: <code>node tests/verify.mjs</code> (involute gear geometry and kinematics)</span>
+      <span>The Gear Room · <a href="https://xallace.github.io" target="_blank" rel="noopener noreferrer">xallace.github.io</a></span>
+    </footer>
+  </div>
+
+  <script src="model.js"></script>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+  <script src="/fonts/xallace-type.js" defer></script>
+</body>
+</html>

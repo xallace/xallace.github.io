@@ -1,0 +1,424 @@
+/* ==========================================================================
+   The Gear Room · App-specific layout rules only.
+   All colours, surfaces, borders, and type roles come from
+   /design/xallace-ui.css and /fonts/xallace-type.css (Design Freeze v1.0).
+   ========================================================================== */
+
+body { overflow-x: clip; }
+
+/* Embed mode: full-bleed 3D showcase inside the portfolio hero iframe */
+html.is-embed,
+html.is-embed body,
+html.is-embed .app,
+html.is-embed .workspace,
+html.is-embed .split-layout,
+html.is-embed .stage-col,
+html.is-embed .stage-plate,
+html.is-embed .picture {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  max-width: none;
+  overflow: hidden;
+}
+html.is-embed .split-layout {
+  display: block;
+}
+html.is-embed .app-header,
+html.is-embed .control-col,
+html.is-embed .plate-card-head,
+html.is-embed .transport-bar,
+html.is-embed .stage-hint,
+html.is-embed .inspector-card,
+html.is-embed .sources-footer-box,
+html.is-embed .site-footer {
+  display: none !important;
+}
+
+/* Split layout: generous 3D viewport left, sticky parameter panel right */
+.gear-layout {
+  grid-template-columns: minmax(0, 1.52fr) minmax(300px, 376px);
+}
+@media (min-width: 1061px) {
+  .gear-layout > .control-col {
+    position: sticky;
+    top: 16px;
+    align-self: start;
+  }
+}
+
+/* Segmented button groups in the stage header (matching Mechanism Labs) */
+.seg-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-card-solid);
+}
+.seg-group .mini-btn {
+  border-color: transparent;
+  background: transparent;
+  padding: 3px 9px;
+}
+.seg-group .mini-btn.active,
+.seg-group .mini-btn[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.mini-btn[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.mini-btn:disabled,
+.pill-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* 3D Viewport stage */
+.stage-plate {
+  display: flex;
+  flex-direction: column;
+}
+.stage-plate:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+}
+.stage-plate:fullscreen .picture {
+  height: auto;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.picture {
+  position: relative;
+  width: 100%;
+  height: clamp(340px, 42vw, 580px);
+  min-height: 320px;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--draw-paper);
+  --o-text: var(--draw-ink);
+  --o-halo: var(--bg-app);
+  --o-plate: var(--bg-glass);
+  --o-line: var(--draw-ink-soft);
+  --o-a: var(--accent);
+  --o-b: var(--st-info);
+  --o-hot: var(--st-warn);
+}
+.picture[data-look="daylight"] {
+  --o-text: var(--on-accent);
+  --o-halo: rgba(255, 255, 255, 0.9);
+  --o-plate: rgba(255, 255, 255, 0.9);
+  --o-line: var(--on-accent);
+  --o-a: var(--on-accent);
+  --o-b: var(--on-accent);
+  --o-hot: var(--st-fail);
+}
+.picture[data-look="xray"] {
+  --o-a: var(--accent);
+  --o-b: var(--st-info);
+  --o-hot: var(--draw-ink);
+}
+
+.model-canvas,
+.projection {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.model-canvas {
+  touch-action: none;
+  cursor: grab;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.picture[data-ready="true"] .model-canvas {
+  opacity: 1;
+}
+.model-canvas.grabbing { cursor: grabbing; }
+.model-canvas.aim { cursor: pointer; }
+
+/* Geometric SVG overlay (pitch circles, line of action, exploded stack labels) */
+.projection {
+  pointer-events: none;
+  overflow: hidden;
+}
+.projection text {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  fill: var(--o-text);
+  paint-order: stroke;
+  stroke: var(--o-halo);
+  stroke-width: 3.6px;
+  stroke-linejoin: round;
+}
+.projection .halo { fill: none; stroke: var(--o-halo); stroke-width: 4.2; opacity: 0.55; }
+.projection .pitch { fill: none; stroke-width: 1.6; stroke-dasharray: 7 5; }
+.projection .base { fill: none; stroke-width: 1.1; stroke-dasharray: 1.5 4.5; stroke-linecap: round; opacity: 0.85; }
+.projection .a { stroke: var(--o-a); }
+.projection .b { stroke: var(--o-b); }
+.projection .action { fill: none; stroke: var(--o-hot); stroke-width: 1.2; stroke-dasharray: 3 4; opacity: 0.9; }
+.projection .active { fill: none; stroke: var(--o-hot); stroke-width: 2.8; stroke-linecap: round; }
+.projection .glow { fill: var(--o-hot); opacity: 0.3; }
+.projection .contact { fill: #ffffff; stroke: var(--o-hot); stroke-width: 2; }
+.projection .tangent { fill: var(--o-hot); }
+.projection .pitchpoint { fill: var(--o-halo); stroke: var(--o-text); stroke-width: 1.4; }
+.projection .leader { fill: none; stroke: var(--o-line); stroke-width: 1; }
+.projection .dot { fill: var(--o-text); stroke: var(--o-halo); stroke-width: 1; }
+.projection .tag { fill: var(--o-plate); stroke: var(--o-line); stroke-width: 1; }
+.projection .tag-text { stroke: none; font-size: 10px; letter-spacing: 0.08em; }
+
+.loading {
+  position: absolute;
+  z-index: 3;
+  inset: 50% 0 auto;
+  text-align: center;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.loading[hidden] { display: none; }
+
+/* Transport bar below the 3D viewport */
+.transport-bar {
+  display: grid;
+  grid-template-columns: auto minmax(110px, 0.85fr) minmax(130px, 1.15fr);
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--border-soft);
+  background: var(--bg-panel);
+}
+.transport-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.transport-bar .slider-item {
+  margin-bottom: 0;
+}
+.run-btn svg {
+  width: 11px;
+  height: 11px;
+  fill: currentColor;
+  flex: none;
+}
+.run-btn .pause,
+.run-btn[aria-pressed="true"] .play {
+  display: none;
+}
+.run-btn[aria-pressed="true"] .pause {
+  display: block;
+}
+.reverse-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.3s ease;
+}
+.reverse-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  color: var(--accent);
+}
+.reverse-btn[aria-pressed="true"] svg {
+  transform: rotate(180deg);
+}
+
+/* Keybinding legend strip directly below viewport */
+.stage-hint {
+  padding: 6px 14px;
+  border-top: 1px solid var(--border-soft);
+  background: var(--bg-card-solid);
+  font-family: var(--font-small);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+  line-height: 1.35;
+}
+
+/* Inspector card beneath stage */
+.inspector-card {
+  margin-bottom: 12px;
+}
+.inspector-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.inspector-head .section-label {
+  margin-bottom: 0;
+}
+.inspector-card .plate-heading {
+  margin-bottom: 5px;
+}
+.inspector-card .plate-prose {
+  margin-bottom: 0;
+}
+
+/* Right-hand control panel: ratio readout & turn dial */
+.ratio-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.ratio-readout {
+  min-width: 0;
+}
+.ratio-value {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 2.35rem;
+  line-height: 1.02;
+  color: var(--accent);
+  font-variant-numeric: lining-nums;
+  white-space: nowrap;
+  margin-bottom: 4px;
+}
+.dial {
+  width: 68px;
+  height: 68px;
+  flex: none;
+  transform: rotate(-90deg);
+}
+.dial circle {
+  fill: none;
+  stroke-width: 4.5;
+}
+.dial .track {
+  stroke: var(--border-soft);
+}
+.dial .arc {
+  stroke-linecap: round;
+}
+.dial .arc.a {
+  stroke: var(--accent);
+}
+.dial .arc.b {
+  stroke: var(--st-info);
+}
+
+.ratio-note {
+  font-size: 0.78rem;
+  line-height: 1.42;
+  color: var(--text-muted);
+  margin: 4px 0 8px;
+}
+.turns-row {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+}
+.turns-row b {
+  font-weight: 600;
+}
+.dot-swatch {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+  background: var(--accent);
+}
+.dot-swatch.follower {
+  background: var(--st-info);
+}
+
+.preset-btn[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+/* 2x2 action grid for stack & overlay switches */
+.switch-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+.switch-grid .mini-btn {
+  padding: 6px 8px;
+  text-align: center;
+}
+
+/* Model scope disclosure */
+.scope-details summary {
+  cursor: pointer;
+  font-family: var(--font-sub);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+.scope-details p {
+  margin-top: 8px;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+/* Responsive adjustments */
+@media (max-width: 1060px) {
+  .gear-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .picture {
+    height: clamp(320px, 56vw, 480px);
+  }
+}
+@media (max-width: 640px) {
+  .transport-bar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .picture {
+    height: clamp(260px, 68vw, 360px);
+    min-height: 260px;
+  }
+  .plate-head-controls {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .model-canvas,
+  .reverse-btn svg {
+    transition: none !important;
+  }
+}
