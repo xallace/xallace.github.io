@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="vermilion">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="stylesheet" href="/fonts/xallace-type.css">
+  <link rel="stylesheet" href="/design/xallace-ui.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Walter Lehn · Protected CV</title>
+  <meta name="description" content="Password-protected curriculum vitae and interactive career timeline of Walter Lehn." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%23111722%22/><rect x=%2218%22 y=%2224%22 width=%2246%22 height=%2212%22 rx=%224%22 fill=%22%2356a8e4%22/><rect x=%2236%22 y=%2244%22 width=%2246%22 height=%2212%22 rx=%224%22 fill=%22%2358b691%22/><rect x=%2222%22 y=%2264%22 width=%2256%22 height=%2212%22 rx=%224%22 fill=%22%23ed864b%22/><line x1=%2262%22 y1=%2214%22 x2=%2262%22 y2=%2286%22 stroke=%22%23ff7d61%22 stroke-width=%225%22/></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="header-left">
+        <a href="https://xallace.github.io/" class="pill-btn back-chip" title="Back to Portfolio">← Portfolio</a>
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="11" height="4" rx="1"/>
+            <rect x="7" y="10" width="14" height="4" rx="1"/>
+            <rect x="3" y="16" width="13" height="4" rx="1"/>
+            <line x1="15" y1="2" x2="15" y2="22"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Walter Lehn <span class="sub-tag">CV · PROTECTED</span></h1>
+          <p class="source-ref" id="cvHeaderSubtitle">Password-protected curriculum vitae · AES-256-GCM encrypted</p>
+        </div>
+      </div>
+      <nav class="main-tabs hidden" id="cvMainTabs" role="tablist" aria-label="CV Views">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-view="timeline">1 · Timeline &amp; Infographic</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="chronology">2 · Tag Chronology &amp; Projects</button>
+      </nav>
+    </header>
+
+    <main class="gate-stage" id="cvGate">
+      <section class="gate-card" aria-labelledby="gateHeading">
+        <div class="gate-kicker">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="4" y="11" width="16" height="10" rx="2"/>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+          </svg>
+          <span>PROTECTED ACCESS · AES-256-GCM</span>
+        </div>
+        <h2 class="gate-title" id="gateHeading">Curriculum Vitae &amp; Career Timeline</h2>
+        <p class="gate-desc">
+          This section is encrypted client-side. Enter the password provided with your application documents to decrypt and view the full interactive CV locally in your browser.
+        </p>
+
+        <form class="gate-form" id="cvGateForm" autocomplete="off">
+          <label class="gate-label" for="cvPasswordInput">Password</label>
+          <div class="gate-input-row">
+            <input
+              id="cvPasswordInput"
+              class="gate-input"
+              type="password"
+              placeholder="Enter password…"
+              autocomplete="current-password"
+              required
+            />
+            <button type="button" class="pill-btn gate-toggle" id="cvToggleVis" aria-pressed="false">Show</button>
+            <button type="submit" class="pill-btn accent gate-submit" id="cvUnlockBtn">Unlock CV</button>
+          </div>
+          <p class="gate-error hidden" id="cvGateError" role="alert"></p>
+        </form>
+
+        <div class="gate-contact">
+          <span>Password available on request:</span>
+          <a href="mailto:walter.lehn@gmail.com?subject=CV%20Access%20Request">walter.lehn@gmail.com</a>
+        </div>
+      </section>
+    </main>
+
+    <main class="workspace hidden" id="cvWorkspaceMount"></main>
+
+    <footer class="site-footer">
+      <span>Model checks: <code>node cv/tests/verify.mjs</code></span>
+      <span>Walter Lehn · <a href="https://xallace.github.io" target="_blank" rel="noopener noreferrer">xallace.github.io</a></span>
+    </footer>
+  </div>
+
+  <div class="nle-tooltip" id="nleTooltip"></div>
+
+  <script src="model.js"></script>
+  <script src="app.js"></script>
+  <script src="gate.js"></script>
+  <script src="/fonts/xallace-type.js" defer></script>
+</body>
+</html>
