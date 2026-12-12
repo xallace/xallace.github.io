@@ -1,5 +1,9 @@
 /* App-specific rules only. Tokens and components come from /design/xallace-ui.css. */
 
+/* ---------- header: link to the factory (top right) ---------- */
+.header-right { justify-content: flex-end; margin-left: auto; }
+.factory-link { padding: 8px 12px; }
+
 /* ---------- video and current stop ---------- */
 .tour-video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--draw-paper); }
 .now-strip { padding: 12px 14px 14px; border-top: 1px solid var(--border-soft); }
@@ -54,6 +58,8 @@
   .chapter-list { max-height: 60vh; }
 }
 @media (max-width: 640px) {
+  .header-right { width: 100%; }
+  .factory-link { width: 100%; justify-content: center; }
   .chapter-btn { grid-template-columns: 88px minmax(0, 1fr); }
   .chapter-btn img { width: 88px; height: 50px; }
   .bom-table tbody th { white-space: normal; }
