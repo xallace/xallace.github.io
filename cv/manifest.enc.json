@@ -7,19 +7,23 @@
   "salt": "1DtpG6fIKEE5DjeDYEz+yQ==",
   "slots": [
     {
-      "iv": "BeB9hWVYIB/R8fVG",
-      "wk": "NMdP2IyB9bIacUg60MDg3e9lvsQIaNVtlThBtiCrEX1oCWk9DpOSCiVMx0OjUg8P"
+      "iv": "N8b4rk1HgXOZg5vG",
+      "wk": "Le6JNt5xdOwZMv6Tl1j00YtXodAdv7F6/ulzsIXhuCWgdWpYjY3Z8xZgrLcMkq8I"
+    },
+    {
+      "iv": "22J9Vn2Te9GgvLOX",
+      "wk": "7EHw6hX4hN9vkKTUmHhY17BI4d33p1EDRhcaRoIAwvQlwqEdYdC44M5BXEJY9ugC"
     }
   ],
   "decks": {
     "de": {
       "file": "deck-de.enc.bin",
-      "iv": "7AEBDvWi6LIgxP6w",
+      "iv": "aAkKWrc6sHb3/Sbj",
       "bytes": 3990150
     },
     "en": {
       "file": "deck-en.enc.bin",
-      "iv": "qoIRC0lImHtGM2G3",
+      "iv": "9fF9iTWrUq6zdyqU",
       "bytes": 3989867
     }
   }
