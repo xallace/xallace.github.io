@@ -1,40 +1,69 @@
 #!/usr/bin/env node
 /* ==========================================================================
-   CV Multi-Key Encryption Tool · Zero-Plaintext AES-256-GCM Envelope (v2)
-   - Reads local plaintext CV sources from cv/.private/ (git-excluded).
+   CV 3D-Deck Multi-Key Encryption Tool · Zero-Plaintext AES-256-GCM (v3)
+   - Reads built standalone DE & EN 3D decks (gzipped + AES-256-GCM binary).
    - Stores ONLY one-way PBKDF2-SHA256 (310,000 iterations) derived KEKs in
      cv/.private/access.json — NO plaintext passwords are ever saved to disk,
      Google Drive, or GitHub.
-   - Zero labels or company names are ever written to cv/payload.enc.json.
+   - Outputs:
+       cv/manifest.enc.json   (~500 B — KDF salt, shuffled wrapped DEK slots, IVs)
+       cv/deck-de.enc.bin     (~3.8 MB — raw gzipped AES-256-GCM German deck)
+       cv/deck-en.enc.bin     (~3.8 MB — raw gzipped AES-256-GCM English deck)
 
    Usage:
-     node cv/encrypt.mjs                       Re-encrypt with all active KEKs (or init)
+     node cv/encrypt.mjs                       Re-encrypt decks with all active KEKs
      node cv/encrypt.mjs add <label>           Add/update key for <label> (hidden prompt)
      node cv/encrypt.mjs add <label> --gen     Auto-generate strong password (shown once)
      node cv/encrypt.mjs revoke <label>        Revoke <label>, rotate DEK & re-encrypt
      node cv/encrypt.mjs list                  List active access labels
-     CV_PASSWORD=... node cv/encrypt.mjs       Non-interactive single-key build (testing)
    ========================================================================== */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createRequire } from 'node:module';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const require = createRequire(import.meta.url);
 
 const PRIV_DIR = path.join(__dirname, '.private');
-const PLAIN_MODEL = path.join(PRIV_DIR, 'model.plain.js');
-const PLAIN_WORKSPACE = path.join(PRIV_DIR, 'workspace.html');
 const ACCESS_FILE = path.join(PRIV_DIR, 'access.json');
-const OUT_FILE = path.join(__dirname, 'payload.enc.json');
+const DECK_DIR_CONFIG = path.join(PRIV_DIR, 'deck-dir.txt');
+const MANIFEST_FILE = path.join(__dirname, 'manifest.enc.json');
+const OUT_DE = path.join(__dirname, 'deck-de.enc.bin');
+const OUT_EN = path.join(__dirname, 'deck-en.enc.bin');
 
 const KDF_ITERATIONS = 310000;
 const KEY_LEN = 32; // AES-256
 const SALT_LEN = 16;
 const IV_LEN = 12;  // GCM standard nonce
+
+function readConfiguredDeckDir() {
+  if (process.env.CV_DECK_DIR) return process.env.CV_DECK_DIR.trim();
+  if (fs.existsSync(DECK_DIR_CONFIG)) {
+    const line = fs.readFileSync(DECK_DIR_CONFIG, 'utf8')
+      .split(/\r?\n/)
+      .map(s => s.trim())
+      .find(Boolean);
+    if (line) return line;
+  }
+  return null;
+}
+
+function resolveDeckPath(lang) {
+  const envKey = lang === 'de' ? 'CV_DECK_DE' : 'CV_DECK_EN';
+  const fileName = lang === 'de' ? 'walter-lehn-lebenslauf.html' : 'walter-lehn-cv-en.html';
+  const configuredDir = readConfiguredDeckDir();
+  const candidates = [
+    process.env[envKey],
+    configuredDir ? path.join(configuredDir, fileName) : null,
+    path.join(PRIV_DIR, fileName)
+  ].filter(Boolean);
+  for (const p of candidates) {
+    if (fs.existsSync(p)) return p;
+  }
+  throw new Error(`Could not find ${lang.toUpperCase()} deck (${fileName}). Set ${envKey}, CV_DECK_DIR, cv/.private/deck-dir.txt, or place it in cv/.private/.`);
+}
 
 function promptHidden(label) {
   return new Promise((resolve, reject) => {
@@ -120,11 +149,7 @@ function shuffleArray(arr) {
   return copy;
 }
 
-/**
- * Encrypt payloadObj using pre-derived 32-byte KEK buffers + their KDF salt.
- * Generates a fresh random 256-bit DEK and fresh IVs on every call.
- */
-export function encryptFromKeks(payloadObj, kekBuffers, saltBuf, iter = KDF_ITERATIONS) {
+export function encryptDecksFromKeks(decksMap, kekBuffers, saltBuf, iter = KDF_ITERATIONS) {
   const uniqueHex = new Map();
   for (const k of kekBuffers) {
     if (k && k.length === KEY_LEN) uniqueHex.set(k.toString('hex'), k);
@@ -133,64 +158,55 @@ export function encryptFromKeks(payloadObj, kekBuffers, saltBuf, iter = KDF_ITER
   if (keks.length === 0) throw new Error('At least one active key is required.');
 
   const dek = crypto.randomBytes(KEY_LEN);
-  const payloadPlain = Buffer.from(JSON.stringify(payloadObj), 'utf8');
-  const { iv: payloadIv, ct: payloadCt } = aesGcmEncrypt(dek, payloadPlain);
-
   const slots = keks.map(kek => {
     const { iv: wrapIv, ct: wrappedDek } = aesGcmEncrypt(kek, dek);
-    return {
-      iv: wrapIv.toString('base64'),
-      wk: wrappedDek.toString('base64')
-    };
+    return { iv: wrapIv.toString('base64'), wk: wrappedDek.toString('base64') };
   });
 
-  return {
-    v: 2,
+  const decksMeta = {};
+  const binaries = {};
+  for (const [lang, htmlBuf] of Object.entries(decksMap)) {
+    const gz = zlib.gzipSync(htmlBuf, { level: 6 });
+    const { iv, ct } = aesGcmEncrypt(dek, gz);
+    const file = `deck-${lang}.enc.bin`;
+    decksMeta[lang] = { file, iv: iv.toString('base64'), bytes: ct.length };
+    binaries[lang] = ct;
+  }
+
+  const manifest = {
+    v: 3,
     kdf: 'PBKDF2-SHA256',
     iter,
     cipher: 'AES-256-GCM',
+    compression: 'gzip',
     salt: saltBuf.toString('base64'),
-    iv: payloadIv.toString('base64'),
     slots: shuffleArray(slots),
-    ct: payloadCt.toString('base64')
+    decks: decksMeta
   };
+
+  return { manifest, binaries };
 }
 
-export function encryptMultiKey(payloadObj, passwords) {
-  const uniquePws = [...new Set(passwords.filter(Boolean))];
-  if (uniquePws.length === 0) throw new Error('At least one active password is required.');
-  const salt = crypto.randomBytes(SALT_LEN);
-  const keks = uniquePws.map(pw => deriveKek(pw, salt, KDF_ITERATIONS));
-  return encryptFromKeks(payloadObj, keks, salt, KDF_ITERATIONS);
-}
-
-export function encryptPayload(payloadObj, password) {
-  return encryptMultiKey(payloadObj, [password]);
-}
-
-export function decryptWithKek(bundle, kekBuf) {
-  if (bundle.v === 2 && Array.isArray(bundle.slots)) {
-    let dek = null;
-    for (const slot of bundle.slots) {
-      try {
-        dek = aesGcmDecrypt(kekBuf, Buffer.from(slot.iv, 'base64'), Buffer.from(slot.wk, 'base64'));
-        break;
-      } catch {
-        // try next slot
-      }
+export function unwrapDekWithKek(manifest, kekBuf) {
+  for (const slot of manifest.slots || []) {
+    try {
+      return aesGcmDecrypt(kekBuf, Buffer.from(slot.iv, 'base64'), Buffer.from(slot.wk, 'base64'));
+    } catch {
+      // try next slot
     }
-    if (!dek) throw new Error('Invalid key (no matching key slot).');
-    const plain = aesGcmDecrypt(dek, Buffer.from(bundle.iv, 'base64'), Buffer.from(bundle.ct, 'base64'));
-    return JSON.parse(plain.toString('utf8'));
   }
-  const plain = aesGcmDecrypt(kekBuf, Buffer.from(bundle.iv, 'base64'), Buffer.from(bundle.ct, 'base64'));
-  return JSON.parse(plain.toString('utf8'));
+  throw new Error('Invalid key (no matching key slot).');
 }
 
-export function decryptPayload(bundle, password) {
-  const salt = Buffer.from(bundle.salt, 'base64');
-  const kek = deriveKek(password, salt, bundle.iter);
-  return decryptWithKek(bundle, kek);
+export function decryptDeckBuffer(manifest, lang, cipherBuf, kekOrPassword, isRawKek = false) {
+  const kek = isRawKek
+    ? kekOrPassword
+    : deriveKek(kekOrPassword, Buffer.from(manifest.salt, 'base64'), manifest.iter);
+  const dek = unwrapDekWithKek(manifest, kek);
+  const meta = manifest.decks[lang];
+  if (!meta) throw new Error(`Unknown deck language "${lang}".`);
+  const gz = aesGcmDecrypt(dek, Buffer.from(meta.iv, 'base64'), cipherBuf);
+  return zlib.gunzipSync(gz);
 }
 
 function loadAccessStore() {
@@ -203,44 +219,10 @@ function loadAccessStore() {
       keys: []
     };
   }
-  const raw = JSON.parse(fs.readFileSync(ACCESS_FILE, 'utf8'));
-  // Transparent one-time migration from legacy plaintext access.json -> zero-plaintext KEK store
-  const hasLegacyPlaintext = !raw.salt || (Array.isArray(raw.keys) && raw.keys.some(k => typeof k.password === 'string'));
-  if (hasLegacyPlaintext) {
-    let saltB64 = raw.salt;
-    if (!saltB64 && fs.existsSync(OUT_FILE)) {
-      try {
-        const curBundle = JSON.parse(fs.readFileSync(OUT_FILE, 'utf8'));
-        if (curBundle && curBundle.salt) saltB64 = curBundle.salt;
-      } catch { /* ignore */ }
-    }
-    if (!saltB64) saltB64 = crypto.randomBytes(SALT_LEN).toString('base64');
-    const saltBuf = Buffer.from(saltB64, 'base64');
-    const migratedKeys = (raw.keys || []).map(k => {
-      const kekB64 = k.kek || deriveKek(k.password, saltBuf, KDF_ITERATIONS).toString('base64');
-      return {
-        label: k.label,
-        kek: kekB64,
-        active: k.active !== false,
-        updatedAt: k.updatedAt || new Date().toISOString().slice(0, 16).replace('T', ' ')
-      };
-    });
-    const migrated = {
-      v: 2,
-      kdf: 'PBKDF2-SHA256',
-      iter: KDF_ITERATIONS,
-      salt: saltB64,
-      keys: migratedKeys
-    };
-    saveAccessStore(migrated);
-    console.log(`Migrated ${migratedKeys.length} key(s) in cv/.private/access.json to zero-plaintext PBKDF2-KEK format.`);
-    return migrated;
-  }
-  return raw;
+  return JSON.parse(fs.readFileSync(ACCESS_FILE, 'utf8'));
 }
 
 function saveAccessStore(store) {
-  // Enforce invariant: never serialize a plaintext password field
   for (const k of store.keys || []) {
     if ('password' in k) delete k.password;
   }
@@ -249,31 +231,36 @@ function saveAccessStore(store) {
 }
 
 function rebuildFromStore(store, infoLabel) {
-  if (!fs.existsSync(PLAIN_MODEL) || !fs.existsSync(PLAIN_WORKSPACE)) {
-    throw new Error('Missing local plaintext sources in cv/.private/ (model.plain.js & workspace.html).');
-  }
   const active = store.keys.filter(k => k.active !== false);
   const keks = active.map(k => Buffer.from(k.kek, 'base64'));
   const saltBuf = Buffer.from(store.salt, 'base64');
   const iter = store.iter || KDF_ITERATIONS;
 
-  const plainModel = require(PLAIN_MODEL);
-  const workspaceHtml = fs.readFileSync(PLAIN_WORKSPACE, 'utf8');
-  const payload = { cvData: plainModel.CV_DATA, workspaceHtml };
+  const dePath = resolveDeckPath('de');
+  const enPath = resolveDeckPath('en');
+  const deRaw = fs.readFileSync(dePath);
+  const enRaw = fs.readFileSync(enPath);
 
-  const bundle = encryptFromKeks(payload, keks, saltBuf, iter);
-  fs.writeFileSync(OUT_FILE, JSON.stringify(bundle, null, 2) + '\n', 'utf8');
+  const { manifest, binaries } = encryptDecksFromKeks({ de: deRaw, en: enRaw }, keks, saltBuf, iter);
 
-  // Round-trip self-test for EVERY active derived KEK
+  fs.writeFileSync(MANIFEST_FILE, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+  fs.writeFileSync(OUT_DE, binaries.de);
+  fs.writeFileSync(OUT_EN, binaries.en);
+
+  // Round-trip self-test for EVERY active derived KEK on BOTH decks
   for (const kek of keks) {
-    const verified = decryptWithKek(bundle, kek);
-    if (!verified?.cvData?.entries || verified.cvData.entries.length !== plainModel.CV_DATA.entries.length) {
-      throw new Error('Round-trip verification failed!');
+    const deBack = decryptDeckBuffer(manifest, 'de', binaries.de, kek, true);
+    const enBack = decryptDeckBuffer(manifest, 'en', binaries.en, kek, true);
+    if (!deBack.equals(deRaw) || !enBack.equals(enRaw)) {
+      throw new Error('Round-trip binary verification failed!');
     }
   }
 
-  console.log(`Encrypted ${plainModel.CV_DATA.entries.length} CV entries + workspace for ${bundle.slots.length} key slot(s) (${infoLabel}) -> cv/payload.enc.json (${fs.statSync(OUT_FILE).size} bytes).`);
-  console.log('Zero plaintext passwords stored anywhere (GitHub or local disk). Push cv/payload.enc.json to publish.');
+  const deMB = (binaries.de.length / 1048576).toFixed(2);
+  const enMB = (binaries.en.length / 1048576).toFixed(2);
+  console.log(`Encrypted DE (${deMB} MB) & EN (${enMB} MB) 3D decks for ${manifest.slots.length} key slot(s) (${infoLabel}).`);
+  console.log(`Outputs: cv/manifest.enc.json (${fs.statSync(MANIFEST_FILE).size} B), cv/deck-de.enc.bin, cv/deck-en.enc.bin`);
+  console.log('Zero plaintext passwords stored anywhere (GitHub or local disk).');
 }
 
 async function promptNewPassword(label) {
@@ -390,7 +377,7 @@ async function main() {
       rebuildFromStore(store, `${active.length} active label(s)`);
       return;
     }
-    console.log('CV Multi-Key Encryption (Zero-Plaintext AES-256-GCM Envelope · 310,000 PBKDF2 iterations)');
+    console.log('CV 3D-Deck Multi-Key Encryption (Zero-Plaintext AES-256-GCM · 310,000 PBKDF2 iterations)');
     const pw = await promptNewPassword('general');
     const saltBuf = Buffer.from(store.salt, 'base64');
     const now = new Date().toISOString().slice(0, 16).replace('T', ' ');

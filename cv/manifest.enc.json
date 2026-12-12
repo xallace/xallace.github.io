@@ -1,0 +1,26 @@
+{
+  "v": 3,
+  "kdf": "PBKDF2-SHA256",
+  "iter": 310000,
+  "cipher": "AES-256-GCM",
+  "compression": "gzip",
+  "salt": "1DtpG6fIKEE5DjeDYEz+yQ==",
+  "slots": [
+    {
+      "iv": "BeB9hWVYIB/R8fVG",
+      "wk": "NMdP2IyB9bIacUg60MDg3e9lvsQIaNVtlThBtiCrEX1oCWk9DpOSCiVMx0OjUg8P"
+    }
+  ],
+  "decks": {
+    "de": {
+      "file": "deck-de.enc.bin",
+      "iv": "7AEBDvWi6LIgxP6w",
+      "bytes": 3990150
+    },
+    "en": {
+      "file": "deck-en.enc.bin",
+      "iv": "qoIRC0lImHtGM2G3",
+      "bytes": 3989867
+    }
+  }
+}

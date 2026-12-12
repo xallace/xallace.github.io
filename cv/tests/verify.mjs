@@ -1,16 +1,18 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { encryptMultiKey, decryptPayload, generateReadablePassword } from '../encrypt.mjs';
+import {
+  deriveKek,
+  encryptDecksFromKeks,
+  decryptDeckBuffer,
+  generateReadablePassword
+} from '../encrypt.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const cvDir = path.resolve(__dirname, '..');
-const require = createRequire(import.meta.url);
-
-const M = require('../model.js');
 
 let passed = 0;
 function test(name, fn) {
@@ -19,165 +21,104 @@ function test(name, fn) {
   console.log(`  PASS  ${name}`);
 }
 
-console.log('CV Timeline & Career Infographic · model & multi-key encryption verification');
+console.log('CV 3D-Deck Password Gate · encryption & privacy verification');
 
-test('Encrypted payload bundle exists with strong AES-256-GCM + PBKDF2 metadata', () => {
-  const encPath = path.join(cvDir, 'payload.enc.json');
-  assert.ok(fs.existsSync(encPath), 'cv/payload.enc.json missing — run node cv/encrypt.mjs');
-  const bundle = JSON.parse(fs.readFileSync(encPath, 'utf8'));
-  assert.ok(bundle.v === 1 || bundle.v === 2, `Unsupported bundle version ${bundle.v}`);
-  assert.equal(bundle.kdf, 'PBKDF2-SHA256');
-  assert.ok(bundle.iter >= 100000, `Expected >= 100k PBKDF2 iterations, got ${bundle.iter}`);
-  assert.equal(bundle.cipher, 'AES-256-GCM');
-  assert.ok(Buffer.from(bundle.salt, 'base64').length === 16);
-  assert.ok(Buffer.from(bundle.iv, 'base64').length === 12);
-  assert.ok(Buffer.from(bundle.ct, 'base64').length > 1000);
-  if (bundle.v === 2) {
-    assert.ok(Array.isArray(bundle.slots) && bundle.slots.length >= 1, 'v2 bundle must have >= 1 slot');
-    for (const s of bundle.slots) {
-      assert.equal(Buffer.from(s.iv, 'base64').length, 12);
-      assert.equal(Buffer.from(s.wk, 'base64').length, 48); // 32B DEK + 16B GCM tag
-      assert.deepEqual(Object.keys(s).sort(), ['iv', 'wk'], 'Slots must not leak label metadata');
-    }
+test('Encrypted manifest and DE/EN binary decks exist with v3 AES-256-GCM + gzip metadata', () => {
+  const manifestPath = path.join(cvDir, 'manifest.enc.json');
+  assert.ok(fs.existsSync(manifestPath), 'cv/manifest.enc.json missing — run node cv/encrypt.mjs');
+  const m = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  assert.equal(m.v, 3);
+  assert.equal(m.kdf, 'PBKDF2-SHA256');
+  assert.ok(m.iter >= 100000, `Expected >= 100k PBKDF2 iterations, got ${m.iter}`);
+  assert.equal(m.cipher, 'AES-256-GCM');
+  assert.equal(m.compression, 'gzip');
+  assert.equal(Buffer.from(m.salt, 'base64').length, 16);
+  assert.ok(Array.isArray(m.slots) && m.slots.length >= 1, 'Manifest must have >= 1 key slot');
+
+  for (const s of m.slots) {
+    assert.equal(Buffer.from(s.iv, 'base64').length, 12);
+    assert.equal(Buffer.from(s.wk, 'base64').length, 48); // 32B DEK + 16B GCM tag
+    assert.deepEqual(Object.keys(s).sort(), ['iv', 'wk'], 'Slots must not leak label metadata');
+  }
+
+  for (const lang of ['de', 'en']) {
+    const d = m.decks[lang];
+    assert.ok(d && d.file, `Missing deck metadata for ${lang}`);
+    assert.equal(Buffer.from(d.iv, 'base64').length, 12);
+    const binPath = path.join(cvDir, d.file);
+    assert.ok(fs.existsSync(binPath), `Missing binary ${d.file}`);
+    const stat = fs.statSync(binPath);
+    assert.equal(stat.size, d.bytes, `Byte size mismatch for ${d.file}`);
+    assert.ok(stat.size > 1_000_000, `Encrypted ${lang} deck unexpectedly small (${stat.size} B)`);
   }
 });
 
-test('Public CV files contain zero leaked plaintext career details', () => {
-  const publicFiles = ['index.html', 'model.js', 'app.js', 'gate.js', 'payload.enc.json'];
-  const schemaLeakMarkers = [
-    /"dateLabel"\s*:/,
-    /"threadNote"\s*:/,
-    /"org"\s*:/,
+test('Public text files contain zero leaked personal CV details', () => {
+  const publicFiles = ['index.html', 'style.css', 'gate.js', 'manifest.enc.json'];
+  const forbidden = [
     /\+49\s*1\d{2}/,
-    /92\/100/
+    /92\/100/,
+    /sprechernotizen/i,
+    /speaker-notes/i
   ];
   for (const file of publicFiles) {
     const content = fs.readFileSync(path.join(cvDir, file), 'utf8');
-    for (const rx of schemaLeakMarkers) {
-      assert.ok(!rx.test(content), `Plaintext leak (${rx}) found in public cv/${file}`);
+    for (const rx of forbidden) {
+      assert.ok(!rx.test(content), `Leak (${rx}) found in public cv/${file}`);
     }
   }
 });
 
-test('Multi-Key v2 envelope unlocks with any active password and revokes individually', () => {
-  const sample = { ok: true, count: 24, note: 'Multi-Key AES-GCM' };
+test('v3 multi-key envelope unlocks both DE/EN with any active key and revokes individually', () => {
+  const salt = crypto.randomBytes(16);
   const pwA = generateReadablePassword();
   const pwB = generateReadablePassword();
-  const pwC = 'custom-recruiter-pw';
+  const pwC = 'recruiter-custom-2026';
   assert.match(pwA, /^cv-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}$/);
 
-  const bundle3 = encryptMultiKey(sample, [pwA, pwB, pwC]);
-  assert.equal(bundle3.v, 2);
-  assert.equal(bundle3.slots.length, 3);
-  assert.deepEqual(decryptPayload(bundle3, pwA), sample);
-  assert.deepEqual(decryptPayload(bundle3, pwB), sample);
-  assert.deepEqual(decryptPayload(bundle3, pwC), sample);
-  assert.throws(() => decryptPayload(bundle3, 'wrong-password'));
+  const kA = deriveKek(pwA, salt);
+  const kB = deriveKek(pwB, salt);
+  const kC = deriveKek(pwC, salt);
+  const deSample = Buffer.from('<!DOCTYPE html><html lang="de"><body>Deutsch · 15 Sheets</body></html>', 'utf8');
+  const enSample = Buffer.from('<!DOCTYPE html><html lang="en"><body>English · 15 Sheets</body></html>', 'utf8');
 
-  // Simulate revoking pwB -> fresh DEK & salt, only pwA & pwC remain valid
-  const bundle2 = encryptMultiKey(sample, [pwA, pwC]);
-  assert.equal(bundle2.slots.length, 2);
-  assert.notEqual(bundle2.salt, bundle3.salt);
-  assert.deepEqual(decryptPayload(bundle2, pwA), sample);
-  assert.deepEqual(decryptPayload(bundle2, pwC), sample);
-  assert.throws(() => decryptPayload(bundle2, pwB));
+  const { manifest: m3, binaries: b3 } = encryptDecksFromKeks({ de: deSample, en: enSample }, [kA, kB, kC], salt);
+  assert.equal(m3.slots.length, 3);
+  assert.equal(decryptDeckBuffer(m3, 'de', b3.de, pwA).toString('utf8'), deSample.toString('utf8'));
+  assert.equal(decryptDeckBuffer(m3, 'en', b3.en, pwB).toString('utf8'), enSample.toString('utf8'));
+  assert.equal(decryptDeckBuffer(m3, 'de', b3.de, pwC).toString('utf8'), deSample.toString('utf8'));
+  assert.throws(() => decryptDeckBuffer(m3, 'de', b3.de, 'wrong-password'));
+
+  // Revoke pwB -> fresh DEK, only pwA & pwC remain valid
+  const { manifest: m2, binaries: b2 } = encryptDecksFromKeks({ de: deSample, en: enSample }, [kA, kC], salt);
+  assert.equal(m2.slots.length, 2);
+  assert.equal(decryptDeckBuffer(m2, 'de', b2.de, pwA).toString('utf8'), deSample.toString('utf8'));
+  assert.equal(decryptDeckBuffer(m2, 'en', b2.en, pwC).toString('utf8'), enSample.toString('utf8'));
+  assert.throws(() => decryptDeckBuffer(m2, 'en', b2.en, pwB));
 });
 
 const accessStorePath = path.join(cvDir, '.private', 'access.json');
 if (fs.existsSync(accessStorePath)) {
-  test('Local access.json stores zero plaintext passwords (only derived 32B KEKs)', () => {
+  test('Local access.json stores zero plaintext passwords and decrypts both live decks', () => {
     const store = JSON.parse(fs.readFileSync(accessStorePath, 'utf8'));
+    const manifest = JSON.parse(fs.readFileSync(path.join(cvDir, 'manifest.enc.json'), 'utf8'));
+    const deBin = fs.readFileSync(path.join(cvDir, manifest.decks.de.file));
+    const enBin = fs.readFileSync(path.join(cvDir, manifest.decks.en.file));
+
     assert.equal(store.v, 2);
     assert.equal(Buffer.from(store.salt, 'base64').length, 16);
     for (const k of store.keys) {
-      assert.ok(!('password' in k), `Plaintext password field found in access.json for "${k.label}"`);
-      assert.equal(Buffer.from(k.kek, 'base64').length, 32, `Invalid KEK length for "${k.label}"`);
-    }
-  });
-}
-
-const plainModelPath = path.join(cvDir, '.private', 'model.plain.js');
-if (fs.existsSync(plainModelPath)) {
-  const plain = require(plainModelPath);
-  M.setData(plain.CV_DATA);
-  const { CV_DATA } = M;
-
-  test('All 24 entries present with unique IDs and valid tracks', () => {
-    assert.equal(CV_DATA.entries.length, 24);
-    const ids = new Set(CV_DATA.entries.map(e => e.id));
-    assert.equal(ids.size, 24);
-    const trackIds = new Set(CV_DATA.tracks.map(t => t.id));
-    for (const e of CV_DATA.entries) {
-      assert.ok(trackIds.has(e.track), `Unknown track ${e.track}`);
-      assert.ok(e.segments.length >= 1);
-      for (const s of e.segments) {
-        assert.ok(M.ymToIdx(s.start) <= M.ymToIdx(s.end), `Invalid range in ${e.id}`);
+      assert.ok(!('password' in k), `Plaintext password found in access.json for "${k.label}"`);
+      const kek = Buffer.from(k.kek, 'base64');
+      assert.equal(kek.length, 32);
+      if (k.active !== false) {
+        const deHtml = decryptDeckBuffer(manifest, 'de', deBin, kek, true).toString('utf8');
+        const enHtml = decryptDeckBuffer(manifest, 'en', enBin, kek, true).toString('utf8');
+        assert.ok(deHtml.startsWith('<!DOCTYPE html>') && deHtml.includes('<html lang="de">'), 'DE deck sanity failed');
+        assert.ok(enHtml.startsWith('<!DOCTYPE html>') && enHtml.includes('<html lang="en">'), 'EN deck sanity failed');
       }
     }
   });
-
-  test('Track counts match 11 experience, 5 internship, 3 education, 5 continuing', () => {
-    const stats = Object.fromEntries(M.computeTrackStats().map(s => [s.track.id, s]));
-    assert.equal(stats.experience.count, 11);
-    assert.equal(stats.internship.count, 5);
-    assert.equal(stats.education.count, 3);
-    assert.equal(stats.continuing.count, 5);
-  });
-
-  test('Multi-segment Automotive Engineering study duration equals 66 months (48 + 18)', () => {
-    const study = CV_DATA.entries.find(e => e.id === 'e18');
-    assert.equal(study.segments.length, 2);
-    assert.equal(M.entryDurationMonths(study), 66);
-    assert.equal(M.formatDuration(66), '5y 6m');
-  });
-
-  test('Overlap detection captures parallel tracks accurately', () => {
-    const byId = Object.fromEntries(CV_DATA.entries.map(e => [e.id, e]));
-    assert.equal(M.entriesOverlap(byId.e03, byId.e04), true);
-    assert.equal(M.entriesOverlap(byId.e18, byId.e22), true);
-    assert.equal(M.entriesOverlap(byId.e18, byId.e21), true);
-    assert.equal(M.entriesOverlap(byId.e18, byId.e19), true);
-    assert.equal(M.entriesOverlap(byId.e06, byId.e07), true);
-    assert.equal(M.entriesOverlap(byId.e24, byId.e01), true);
-    assert.equal(M.entriesOverlap(byId.e23, byId.e01), false);
-  });
-
-  test('Concurrency density peaks at 3 parallel tracks over 292-month span', () => {
-    assert.equal(M.TOTAL_MONTHS, 292);
-    const { series, peak } = M.computeConcurrencySeries();
-    assert.equal(series.length, 292);
-    assert.equal(peak, 3);
-  });
-
-  test('Sub-lane clip packing produces zero horizontal collisions across widths & directions', () => {
-    for (const w of [720, 1080, 2400]) {
-      for (const rev of [false, true]) {
-        for (const t of CV_DATA.tracks) {
-          const { items } = M.layoutTrackClips(t.id, w, rev);
-          const byRow = new Map();
-          for (const it of items) {
-            if (!byRow.has(it.subRow)) byRow.set(it.subRow, []);
-            byRow.get(it.subRow).push(it);
-          }
-          for (const rowItems of byRow.values()) {
-            rowItems.sort((a, b) => a.left - b.left);
-            for (let i = 0; i < rowItems.length - 1; i++) {
-              const gap = rowItems[i + 1].left - (rowItems[i].left + rowItems[i].width);
-              assert.ok(gap >= 2.9, `Overlap on ${t.id} at width ${w} (gap=${gap})`);
-            }
-          }
-        }
-      }
-    }
-  });
-
-  test('Public portfolio privacy & no-photo invariant holds', () => {
-    const dump = JSON.stringify(CV_DATA);
-    assert.ok(!/\+49\s*1\d{2}/.test(dump), 'Mobile phone number leaked');
-    assert.ok(!/image\/jpeg|portrait|\.jpg|\.png/i.test(dump), 'Photo reference leaked');
-  });
-} else {
-  console.log('  INFO  cv/.private/model.plain.js not present — ran public & crypto checks only.');
 }
 
 console.log(`→ ${passed} checks passed.`);
