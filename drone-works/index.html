@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="ochre">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="/fonts/xallace-type.css">
+<link rel="stylesheet" href="/design/xallace-ui.css">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090d16">
+<title>JM35 Drone Works · Interactive Factory</title>
+<meta name="description" content="Interactive 3D factory for the JM35 FPV quad: carbon cutting, PCB soldering, final assembly, quality gate, packing, palletizing, storage and shipping, plus a part viewer for the JM35 CAD assembly.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111722'/%3E%3Cpath d='m6 6 20 20m0-20L6 26' stroke='%23ed864b' stroke-width='4'/%3E%3Cg fill='%23ed864b'%3E%3Ccircle cx='6' cy='6' r='4'/%3E%3Ccircle cx='6' cy='26' r='4'/%3E%3Ccircle cx='26' cy='26' r='4'/%3E%3Ccircle cx='26' cy='6' r='4'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>
+  <symbol id="i-drone" viewBox="0 0 32 32">
+    <circle cx="7.5" cy="7.5" r="5"/><circle cx="24.5" cy="7.5" r="5"/>
+    <circle cx="7.5" cy="24.5" r="5"/><circle cx="24.5" cy="24.5" r="5"/>
+    <path d="M7.5 7.5l17 17m0-17-17 17" stroke-width="2.6"/><rect x="13" y="11" width="6" height="10" rx="2.2" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5V13"/></symbol>
+  <symbol id="i-store" viewBox="0 0 24 24"><path d="M3 21V3m18 18V3M3 11h18M3 19h18M6 11V5h5v6m2 0V5h5v6m-10 8v-5h8v5"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24"><path d="M3.5 17H2V5h12v12h-5m5-9h4l4 5v4h-2m-6 0h2M16 9v4h5"/><circle cx="6" cy="17.5" r="2.3"/><circle cx="18" cy="17.5" r="2.3"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9.3a3 3 0 1 1 5 2.2c-1.1 1-2 1.3-2 2.5m0 3h.01"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5m11 5V4h-5M4 15v5h5m11-5v5h-5"/></symbol>
+  <symbol id="i-focus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12S5 5 12 5s10 7 10 7-3 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 3v9h9M3 16h5V3"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 21V4l6 2.5V4l6 2.5V4l6 2.5V21zM7 21v-6h10v6M7 10h2m2 0h2m2 0h2"/></symbol>
+  <symbol id="i-tour" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l6-4v12l-6-4z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 12 8-12 8z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 5v5h5m-5 0a8.4 8.4 0 1 1 .5 6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M4 12h16M10 6l-6 6 6 6"/></symbol>
+  <symbol id="i-orbit" viewBox="0 0 24 24"><path d="M13 6a10 5 0 1 0 8.6 6.5M9 2l4 4-4 4"/><path d="M11 15v6m3-7v4m3-5v2"/></symbol>
+</defs></svg>
+<header class="bar">
+  <a href="https://xallace.github.io/#simulations" class="pill-btn back-chip" title="Back to the portfolio" aria-label="Back to the portfolio">←<span class="back-text"> Portfolio</span></a>
+  <button class="brand" id="home" title="Factory overview (0)" aria-label="JM35 · Factory overview"><svg><use href="#i-drone"/></svg><strong>JM35</strong><i class="brand-divider"></i><span class="brand-name">Drone Works</span></button>
+  <span class="badge" data-plant>SIMULATION</span>
+  <div class="counters" data-plant>
+    <div class="counter" title="Sealed boxes, including the initial work in progress"><span class="counterName"><svg><use href="#i-box"/></svg>Packed</span><b id="cartons">04</b></div>
+    <div class="counter qcCounter" title="Units diverted for rework"><span class="counterName"><svg viewBox="0 0 24 24"><path d="M8 4 3 9l5 5M3 9h12a6 6 0 0 1 0 12h-4"/></svg>Rework</span><b id="rejects">00</b></div>
+    <div class="counter" title="Pallets delivered to storage"><span class="counterName"><svg><use href="#i-store"/></svg>Stored</span><b id="stored">00</b></div>
+    <div class="counter" title="Pallets shipped"><span class="counterName"><svg><use href="#i-truck"/></svg>Shipped</span><b id="shipped">00</b></div>
+  </div>
+  <span class="divider mobile-hide" data-plant></span>
+  <div class="actions">
+    <button class="product-button" id="product" data-plant title="Inspect the CAD model (D)"><svg><use href="#i-cube"/></svg><span>3D drone</span></button>
+    <button class="icon" id="showHelp" aria-label="Help" title="Controls and notes (?)"><svg><use href="#i-help"/></svg></button>
+    <button class="icon" id="fullScreen" aria-label="Fullscreen" title="Toggle fullscreen (F)"><svg><use href="#i-full"/></svg></button>
+  </div>
+</header>
+<main id="scene">
+  <canvas id="world" aria-label="Interactive drone factory"></canvas>
+  <div id="markers" data-plant></div>
+  <div id="activeNote" class="glass" data-plant><i class="blip"></i><span id="lotMessage">Palletizing</span><span class="note-id" id="lotStatus">3 / 4</span></div>
+  <div id="partViewHeader" data-product><div class="kicker">CAD · Assembly</div><h1>JM35</h1><p>59 installed parts · 31 unique modules</p></div>
+  <div id="partCaption" class="glass" data-product>Select a part to highlight it</div>
+  <aside id="station" class="glass" hidden data-plant>
+    <button class="icon close" id="closeStation" title="Back to overview (0)"><svg><use href="#i-close"/></svg></button>
+    <div id="stageNumber" class="kicker"></div>
+    <h2 id="stageName"></h2>
+    <p id="stageDescription"></p>
+    <div id="stageActivity"><span id="stageAction"></span><span id="stageUnit"></span></div>
+    <div class="localPanel" id="cutControl" hidden>
+      <div class="group" aria-label="Cutting technology">
+        <button data-cut="laser" aria-pressed="true">Laser</button><button data-cut="cnc" aria-pressed="false">CNC router</button>
+      </div>
+    </div>
+    <div class="localPanel" id="qcControl" hidden>
+      <div class="qcNext"><span>Next test</span><span id="qcSerial"></span></div>
+      <div class="group" aria-label="Override the next inspection">
+        <button data-qc="auto" aria-pressed="true" title="One simulated fault in six">Auto</button>
+        <button data-qc="pass" aria-pressed="false" title="Pass the next ungraded unit">Pass</button>
+        <button data-qc="fail" aria-pressed="false" title="Divert the next ungraded unit to rework">Fail</button>
+      </div>
+    </div>
+    <div id="stageTrack"><div id="stageProgress"></div></div>
+  </aside>
+  <div id="viewButtons" class="glass">
+    <button class="icon on" id="signs" data-plant title="Toggle station markers (B)" aria-label="Station markers" aria-pressed="true"><svg><use href="#i-eye"/></svg></button>
+    <button class="icon" id="plan" title="Top view (T)" aria-label="Top view"><svg><use href="#i-map"/></svg></button>
+    <button class="icon" id="recenter" title="Reframe view (R)" aria-label="Reframe view"><svg><use href="#i-focus"/></svg></button>
+  </div>
+  <div id="toast" role="status"></div>
+  <div id="loading"><svg><use href="#i-drone"/></svg><b id="loadText">Starting the factory …</b></div>
+  <noscript>Enable JavaScript to view the factory.</noscript>
+</main>
+<footer>
+  <nav id="stationList" aria-label="Camera view" data-plant></nav>
+  <div class="transport" data-plant>
+    <div class="align">
+      <button id="play" class="icon" title="Pause / resume (Space)" aria-label="Pause"><svg><use id="playIcon" href="#i-pause"/></svg></button>
+      <button class="icon" id="reset" title="Reset production" aria-label="Reset production"><svg><use href="#i-reset"/></svg></button>
+    </div>
+    <div id="readout"><span id="appState">RUNNING</span><span id="clock">00:00:00</span></div>
+    <span class="divider"></span>
+    <div class="group" id="speed" aria-label="Speed">
+      <button data-speed="0.5" title="Slow motion">½×</button><button data-speed="1" aria-pressed="true">1×</button><button data-speed="2">2×</button><button data-speed="4">4×</button><button data-speed="8">8×</button>
+    </div>
+    <button id="toggleTour" title="Follow one unit through the factory (K)"><svg><use href="#i-tour"/></svg><span id="tourText"><span class="wide">Factory </span>Tour</span></button>
+    <div class="route">
+      <span class="headLabel">Pallet route</span>
+      <div class="group" id="routing" aria-label="Next pallet destination">
+        <button data-mode="auto" aria-pressed="true" title="Alternate between storage and shipping">Alternate</button><button data-mode="store">Storage</button><button data-mode="ship">Ship</button>
+      </div>
+    </div>
+  </div>
+  <div id="modelControls" data-product>
+    <button id="return"><svg><use href="#i-back"/></svg>Factory</button>
+    <div id="expandControls"><label for="explode">Explode</label><input type="range" id="explode" min="0" max="100" value="0" aria-label="Exploded view"><output id="explodeValue" for="explode">0 %</output></div>
+    <div class="align">
+      <button id="automove" title="Auto-rotate the view"><svg><use href="#i-orbit"/></svg><span class="wide">Rotate</span></button>
+      <button id="spin" title="Spin rotors"><svg><use href="#i-drone"/></svg><span class="wide">Rotors</span></button>
+    </div>
+  </div>
+</footer>
+<dialog id="help">
+  <div class="content">
+    <button class="icon close" id="closeHelp" title="Close"><svg><use href="#i-close"/></svg></button>
+    <div class="kicker">JM35 · Simulation</div><h2>Explore the factory</h2>
+    <dl>
+      <dt>Orbit</dt><dd>Drag with the left mouse button or swipe with one finger.</dd>
+      <dt>Zoom &amp; pan</dt><dd>Scroll to zoom and right-drag to pan, or use two fingers. Double-click to focus.</dd>
+      <dt>Stations</dt><dd>Choose a marker, the bottom bar or keys 1–8. Press 0 for the overview, R to reframe, T for the top view.</dd>
+      <dt>Follow a unit · K</dt><dd>The tour follows one unit to its destination. Press Space to pause the line.</dd>
+      <dt>Frame cutting</dt><dd>Station 01 shows an industrial laser concept and a CNC router. Cured carbon/epoxy plates are normally CNC-routed. Laser cutting can heat-damage the resin.</dd>
+      <dt>Quality gate</dt><dd>In automatic mode, one unit in six is flagged for rework. This is a demo setting, not a measured defect rate. Use Pass or Fail at station 04 to override the next undecided test. Only passes enter packing.</dd>
+      <dt>Dispatch</dt><dd>Four boxes make a pallet. Alternate sends successive pallets to storage and shipping. Changing the destination affects the next departure.</dd>
+      <dt>Drone · D</dt><dd>Inspect any part, spin the rotors or separate the assembly. Factory time stops in the model viewer.</dd>
+    </dl>
+    <p>Illustrative simulation, not live production data. The line starts with work in progress. Packed and Rework count units; Stored and Shipped count pallets delivered since the start. Parts are enlarged for visibility. Layout, movements and cycle times are illustrative. The JM35 meshes come from the JM35 CAD assembly.</p>
+    <p class="help-meta">Model checks: <code>node tests/verify.mjs</code> · <a href="https://xallace.github.io/#simulations">xallace.github.io</a></p>
+  </div>
+</dialog>
+<script>
+'use strict';
+function showFailure(message) {
+    const splash = document.getElementById('loading');
+    splash.classList.remove('gone');
+    splash.querySelector('svg').style.animation = 'none';
+    document.getElementById('loadText').textContent = message;
+}
+window.addEventListener('error', event => {
+    if (event.message) showFailure('The 3D view could not load: ' + event.message);
+});
+</script>
+<script src="vendor/three/three-r160.js"></script>
+<script src="models/jm35-cad.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+<script src="/fonts/xallace-type.js" defer></script>
+</body>
+</html>

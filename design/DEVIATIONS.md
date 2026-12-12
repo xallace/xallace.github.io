@@ -108,7 +108,7 @@ Levels: **error** = breaks a hard rule, **warn** = should be fixed, **note** = i
 - **note** `favicon` index.html: no <link rel="icon">: the browser asks for /favicon.ico (404)
 - **note** `ui-css` index.html: not on /design/xallace-ui.css yet (legacy styles, own copy of the tokens)
 
-### xallace.github.io (hub pages: index, cv, pla-100, packstation, redirects)
+### xallace.github.io (hub pages: index, cv, pla-100, redirects)
 - **warn** `dark-only` .: no color-scheme: dark (form controls and scrollbars render light)
 - **warn** `palette` style.css: 172 colour value(s) outside the frozen palette: rgb(56,189,248)×34, rgb(212,175,55)×11, #38bdf8×9, rgb(24,23,21)×6, rgb(168,85,247)×6, #030712×5
 - **note** `favicon` cv.html: no <link rel="icon">: the browser asks for /favicon.ico (404)
@@ -118,7 +118,7 @@ Levels: **error** = breaks a hard rule, **warn** = should be fixed, **note** = i
 - **note** `redirect` kfz-dynamik.html: redirect stub, skipped
 - **note** `ui-css` cv.html: not on /design/xallace-ui.css yet (legacy styles, own copy of the tokens)
 - **note** `ui-css` index.html: not on /design/xallace-ui.css yet (legacy styles, own copy of the tokens)
-- **note** `ui-css` packstation.html: not on /design/xallace-ui.css yet (legacy styles, own copy of the tokens)
+- **note** `redirect` packstation.html: redirect stub to drone-works/, skipped (12.12.2026: Packstation replaced by JM35 Drone Works, built on v1.0: 0 errors, 0 warnings)
 - **note** `ui-css` pla-100.html: not on /design/xallace-ui.css yet (legacy styles, own copy of the tokens)
 
 ### iso1101-straightness
