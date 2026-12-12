@@ -27,7 +27,7 @@ import Part
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODELS_DIR = os.path.join(REPO_ROOT, "models")
-STEP_SRC = sys.argv[1] if len(sys.argv) > 1 else r"C:\Users\walte\Downloads\PLA-100 v3 Modular Linear Axis.step"
+STEP_SRC = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("PLA100_STEP_SRC", os.path.join(MODELS_DIR, "PLA-100-00-00_Gesamtbaugruppe.step"))
 STEP_DST = os.path.join(MODELS_DIR, "PLA-100-00-00_Gesamtbaugruppe.step")
 
 # Material densities (g/cm^3 -> g/mm^3 = density * 1e-3)

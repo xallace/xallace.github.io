@@ -53,7 +53,7 @@ Portfolio of Walter Lehn, Technical Product Designer (IHK): interactive physics 
 
 2. **Push Local Files:**
    ```bash
-   cd "G:\My Drive\agy\demos\xallace.github.io"
+   cd xallace.github.io
    git init
    git remote add origin https://github.com/xallace/xallace.github.io.git
    git add .
