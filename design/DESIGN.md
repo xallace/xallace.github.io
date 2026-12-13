@@ -1,7 +1,7 @@
-# xallace design freeze · v1.0
+# xallace design freeze · v1.1
 
-**Status:** frozen since 21.11.2026 · **Owner:** Walter Lehn · **Applies to:** every app and page on `xallace.github.io`
-(the hub repo, its subfolders and the separate app repos served under it).
+**Status:** frozen since 21.11.2026, v1.1 since 13.12.2026 · **Owner:** Walter Lehn · **Applies to:** every app and page on
+`xallace.github.io` (the hub repo, its subfolders and the separate app repos served under it).
 
 Read this before building or changing a portfolio app, whether you are Claude, agy or anyone else.
 
@@ -12,6 +12,7 @@ Read this before building or changing a portfolio app, whether you are Claude, a
 | [`template/`](template/) | Starter app: copy it to start a new app. |
 | [`check.mjs`](check.mjs) | Compliance check. Run it before every push. |
 | [`DEVIATIONS.md`](DEVIATIONS.md) | Where the existing apps differ from v1.0, as of the freeze. |
+| [`PRECISION-LAB.md`](PRECISION-LAB.md) | Second design language, for apps Walter picks (opt-in per app). Replaces §3–5 for those apps. |
 | `/fonts/xallace-type.css`, `/fonts/xallace-type.js` | Type system (self-hosted fonts, OFL 1.1), part of the freeze. |
 
 ---
@@ -26,6 +27,12 @@ Read this before building or changing a portfolio app, whether you are Claude, a
 - App-specific CSS is allowed for layout and for parts that exist only in that app. It must use the tokens, not new values.
 - Existing apps made before the freeze are *legacy*. Bring one in line with v1.0 only when Walter asks for that app
   (see `DEVIATIONS.md`).
+- **Two design languages (v1.1):**
+  - This file is the default.
+  - [`PRECISION-LAB.md`](PRECISION-LAB.md) is the alternative. An app uses it only when Walter chooses it for that app.
+  - Such an app carries `<html data-design="precision-lab">` on every page.
+  - It replaces §3–5 for that app. Everything else in this file still applies.
+  - Do not mix the two in one app.
 
 ## 2 · Page skeleton (mandatory)
 
@@ -194,6 +201,9 @@ node tests/verify.mjs                              # inside the app
   - console errors and failed requests;
   - light background;
   - rendered body and h1 fonts.
+- **Precision Lab apps** (`data-design="precision-lab"` on every page): checked against `PRECISION-LAB.md` §6.
+  - Its sixteen tokens and the Iosevka Charon Mono readouts are checked instead of the v1.0 palette and type.
+  - The `xallace-ui.css`, Libre Caslon and GFS Didot notes are skipped.
 - A new app must pass with **0 errors and 0 warnings**.
 
 ## 11 · Working on it (Claude and agy)
@@ -201,7 +211,7 @@ node tests/verify.mjs                              # inside the app
 - Before writing under `My Drive`, read `agy/KOORDINATION.md` and claim the folder there.
 - New app:
   1. copy `design/template/` into a new repo;
-  2. pick an accent;
+  2. pick an accent (or, if Walter chose Precision Lab for it, follow `PRECISION-LAB.md` instead of the template's look);
   3. replace the model, the tests and the UI;
   4. run the checks;
   5. push;
@@ -214,3 +224,4 @@ node tests/verify.mjs                              # inside the app
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 21.11.2026 | Freeze. Tokens and components extracted from `iso22081-profile-lab`; five accents; type system from 21.11. (`/fonts/`); style guide, template, `check.mjs`, deviation list. |
+| 1.1 | 13.12.2026 | Second design language Precision Lab (`PRECISION-LAB.md`), opt-in per app with `<html data-design="precision-lab">`; `check.mjs` checks those apps against it. v1.0 stays the default; its look is unchanged. Reference apps: `gps-grundlagen`, `solar-utc-clock`. |

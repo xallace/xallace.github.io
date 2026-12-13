@@ -3,6 +3,7 @@
 As of 21.11.2026, measured with `node design/check.mjs <app> --browser` (390 and 1440 px, headless Edge).
 These apps were built before the freeze. They are legacy and are brought in line **app by app, only when Walter asks**.
 Re-run the check after a fix and update this list in the same commit.
+Apps on the second design language (`data-design="precision-lab"`, since v1.1) are measured against `PRECISION-LAB.md` instead.
 
 Levels: **error** = breaks a hard rule, **warn** = should be fixed, **note** = information (e.g. not on `xallace-ui.css` yet, hard-coded drawing colours).
 
@@ -13,7 +14,7 @@ Levels: **error** = breaks a hard rule, **warn** = should be fixed, **note** = i
 | iso1101-straightness | 0 | 5 | 4 | wording×3, back-link, palette |
 | beam-calculator | 0 | 4 | 3 | wording×3, palette |
 | dostojewski-presentation | 0 | 4 | 2 | dark-only, tests, lang, back-link |
-| gps-grundlagen | 0 | 1 | 4 | palette (Walter's Precision Engineering Experience palette, 13.12.2026) |
+| gps-grundlagen | 0 | 1 | 2 | pl-tokens (Precision Lab app since 13.12.2026, checked against `PRECISION-LAB.md`) |
 | web-cad-studio | 0 | 4 | 4 | dark-only, tests, back-link, palette |
 | city-qr | 0 | 3 | 2 | dark-only, tests, palette |
 | gravrallye | 0 | 3 | 2 | tests, lang, back-link |
@@ -21,7 +22,7 @@ Levels: **error** = breaks a hard rule, **warn** = should be fixed, **note** = i
 | iso22081-profile-lab | 0 | 3 | 1 | wording×2, palette |
 | iso2692-mmr-lab | 0 | 3 | 2 | wording×2, palette |
 | iso5459-datum-lab | 0 | 3 | 2 | wording×2, palette |
-| solar-utc-clock | 0 | 3 | 2 | dark-only, tests, back-link |
+| solar-utc-clock | 0 | 0 | 0 | none (Precision Lab app since 13.12.2026) |
 | hub | 0 | 2 | 9 | dark-only, palette |
 | kfz-dynamik | 0 | 2 | 9 | dark-only, palette |
 | sol-system-orrery | 0 | 2 | 3 | back-link, palette |
@@ -95,8 +96,10 @@ Levels: **error** = breaks a hard rule, **warn** = should be fixed, **note** = i
 - **note** `ui-css` tangents-polygons\index.html: not on /design/xallace-ui.css yet (legacy styles, own copy of the tokens)
 
 ### xallace.github.io/gps-grundlagen/
-- **warn** `palette` style.css: intentional Precision Engineering Experience functional palette (`#090D16`, `#172332`, `#61C5FF`, `#FF846A`, `#7FE7B6`, `#FF626B`) + calm instrument sans with `Iosevka Charon Mono` readouts, per Walter's explicit design direction (13.12.2026). `0` errors; `178` model checks pass (`node gps-grundlagen/tests/verify.mjs`).
-- **note** `ui-css` index.html: uses its own Precision Engineering Experience instrument tokens rather than `/design/xallace-ui.css` (Walter's decision, 13.12.2026).
+Precision Lab app since 13.12.2026 (`data-design="precision-lab"`), checked against `PRECISION-LAB.md`. `178` model checks pass (`node gps-grundlagen/tests/verify.mjs`).
+- **warn** `pl-tokens` .: two tokens differ from the guide: `--bg-card #121e2d` (guide `#111d2b`), `--bad #ff626b` (guide `#ff7b82`). Align only when Walter asks.
+- **note** `palette` style.css: 95 colour values besides the sixteen tokens (shades, e.g. `#0b1320`, `#324359`, `#b7e6ff`).
+- **note** `palette` app.js: 33 hard-coded colours in the 3D scene and canvas (e.g. `#edf5ff`, `#0c1621`).
 
 ### gravrallye
 - **warn** `back-link` index.html: no link back to the portfolio
@@ -177,11 +180,7 @@ Levels: **error** = breaks a hard rule, **warn** = should be fixed, **note** = i
 - **note** `ui-css` index.html: not on /design/xallace-ui.css yet (legacy styles, own copy of the tokens)
 
 ### solar-utc-clock
-- **warn** `back-link` index.html: no link back to the portfolio
-- **warn** `dark-only` .: no color-scheme: dark (form controls and scrollbars render light)
-- **warn** `tests` .: no tests/ folder (model checks: node tests/verify.mjs)
-- **note** `favicon` index.html: no <link rel="icon">: the browser asks for /favicon.ico (404)
-- **note** `ui-css` index.html: not on /design/xallace-ui.css yet (legacy styles, own copy of the tokens)
+Precision Lab app since 13.12.2026 (redesign 9d40719, `data-design="precision-lab"`): 0 errors, 0 warnings, 0 notes. `13` model checks pass (`node tests/verify.mjs`).
 
 ### web-cad-studio
 - **warn** `back-link` index.html: no link back to the portfolio

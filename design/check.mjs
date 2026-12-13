@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 /* ==========================================================================
-   xallace design check · freeze v1.0 (21.11.2026) · rules: design/DESIGN.md
+   xallace design check · freeze v1.1 (13.12.2026) · rules: design/DESIGN.md
+   Apps whose pages all carry <html data-design="precision-lab"> are checked
+   against design/PRECISION-LAB.md instead of the v1.0 palette and type.
    Usage:
      node design/check.mjs <app folder> [--browser] [--depth N] [--json out.json]
                            [--root <xallace.github.io clone>] [--browser-path <exe>]
@@ -52,10 +54,24 @@ const js = files.filter(f => /\.(m?js)$/i.test(f) && !/\.min\.js$/i.test(f) && p
 const read = f => readFileSync(f, 'utf8');
 const stripComments = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '');
 
-/* ---------- palette from xallace-ui.css ---------- */
+/* ---------- design language: v1.0 freeze or Precision Lab (PRECISION-LAB.md) ---------- */
+const PL_TOKENS = {
+  '--bg-app': '#090d16', '--bg-panel': '#101927', '--bg-card': '#111d2b', '--bg-alt': '#0e1722',
+  '--border': '#2b394a', '--border-subtle': '#223043', '--ink': '#edf4ff', '--text': '#e7eef9',
+  '--muted': '#a4b5cc', '--dim': '#8da2bc', '--light': '#8496b1', '--primary': '#61c5ff',
+  '--accent': '#ff846a', '--accent-2': '#f4ac63', '--ok': '#7fe7b6', '--bad': '#ff7b82'
+};
+const realPages = html.filter(f => { const t = read(f); return /<head[\s>]/i.test(t) && !/<meta[^>]+http-equiv=["']refresh/i.test(stripComments(t)); });
+const isPL = f => /<html[^>]*\bdata-design=["']precision-lab["']/i.test(read(f));
+const precision = realPages.length > 0 && realPages.every(isPL);
+if (!precision && realPages.some(isPL)) add('warn', 'design', null, 'only some pages carry data-design="precision-lab"; checked against v1.0');
+
+/* ---------- palette from xallace-ui.css (v1.0) or the 16 Precision Lab colours ---------- */
 const uiCss = path.join(root, 'design', 'xallace-ui.css');
 const palette = new Set();
-if (existsSync(uiCss)) {
+const tripletOf = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(',');
+if (precision) Object.values(PL_TOKENS).forEach(c => { palette.add(c); palette.add(tripletOf(c)); });
+else if (existsSync(uiCss)) {
   const t = read(uiCss);
   for (const m of t.matchAll(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi)) palette.add(m[0].toLowerCase());
   for (const m of t.matchAll(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/gi)) palette.add(`${m[1]},${m[2]},${m[3]}`);
@@ -91,7 +107,7 @@ for (const f of html) {
   if (!live.includes('/fonts/xallace-type.css')) add('error', 'fonts', f, 'does not link /fonts/xallace-type.css');
   if (!live.includes('/fonts/xallace-type.js')) add('error', 'fonts', f, 'does not load /fonts/xallace-type.js (canvas redraw after webfonts)');
   if (live.includes('/design/xallace-ui.css')) usesUiCss = true;
-  else add('note', 'ui-css', f, 'not on /design/xallace-ui.css yet (legacy styles, own copy of the tokens)');
+  else if (!precision) add('note', 'ui-css', f, 'not on /design/xallace-ui.css yet (legacy styles, own copy of the tokens)');
   if (!/<meta[^>]+name=["']viewport/i.test(live)) add('error', 'viewport', f, 'no viewport meta');
   if (!/<html[^>]*\blang=["']en/i.test(live)) add('warn', 'lang', f, '<html lang="en"> missing (UI language is English)');
   const inHubRoot = path.dirname(path.resolve(appDir, f)) === root;
@@ -115,7 +131,8 @@ for (const f of css) {
   if (BOOKPLATE_RE.test(t)) add('warn', 'wording', f, '"1967 Book Plate" in a comment');
   const bad = offPalette(t);
   const n = [...bad.values()].reduce((a, b) => a + b, 0);
-  if (n) add('warn', 'palette', f, `${n} colour value(s) outside the frozen palette: ${topList(bad)}`);
+  if (n && precision) add('note', 'palette', f, `${n} colour value(s) besides the 16 Precision Lab colours (shades are fine, prefer tokens): ${topList(bad)}`);
+  else if (n) add('warn', 'palette', f, `${n} colour value(s) outside the frozen palette: ${topList(bad)}`);
   // VT323 role above 0.70rem
   for (const m of live.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const body = m[2];
@@ -136,6 +153,18 @@ for (const f of js) {
   if (n) add('note', 'palette', f, `${n} hard-coded colour(s) outside the palette (prefer tokens): ${topList(bad)}`);
 }
 if (!usesUiCss && !hasColorScheme) add('warn', 'dark-only', null, 'no color-scheme: dark (form controls and scrollbars render light)');
+if (precision) {
+  // PRECISION-LAB.md §3/§4: the 16 tokens with their fixed values, readouts in Iosevka Charon Mono.
+  const styleText = [...html.map(f => (stripComments(read(f)).match(/<style[^>]*>[\s\S]*?<\/style>/gi) || []).join('\n')),
+                     ...css.map(f => stripComments(read(f)))].join('\n');
+  const defined = new Map();
+  for (const m of styleText.matchAll(/(--[a-z0-9-]+)\s*:\s*(#[0-9a-f]{6})\b/gi)) if (!defined.has(m[1])) defined.set(m[1], m[2].toLowerCase());
+  const missing = Object.keys(PL_TOKENS).filter(k => !defined.has(k));
+  const wrong = Object.entries(PL_TOKENS).filter(([k, v]) => defined.has(k) && defined.get(k) !== v).map(([k, v]) => `${k} ${defined.get(k)} (should be ${v})`);
+  if (missing.length) add('warn', 'pl-tokens', null, `Precision Lab token(s) not defined: ${missing.join(', ')}`);
+  if (wrong.length) add('warn', 'pl-tokens', null, `Precision Lab token(s) with other values: ${wrong.join('; ')}`);
+  if (!/Iosevka Charon Mono|--xt-mono/i.test(styleText)) add('warn', 'type', null, 'readouts not set in Iosevka Charon Mono (PRECISION-LAB.md §4)');
+}
 const testsDir = (dir, depth) => existsSync(path.join(dir, 'tests')) || (depth > 0 && readdirSync(dir).some(n =>
   !n.startsWith('.') && !SKIP_DIRS.has(n) && statSync(path.join(dir, n)).isDirectory() && testsDir(path.join(dir, n), depth - 1)));
 const hasTests = testsDir(appDir, 2) || files.some(f => /(^|[\\/])(verify|test)[^\\/]*\.m?js$/i.test(f));
@@ -230,8 +259,12 @@ async function browserChecks() {
         if (r.sw > r.iw + 1) add('error', 'overflow', f, `horizontal scroll at ${w} px: page ${r.sw} px wide${r.wide.length ? ' (' + r.wide.join(', ') + ')' : ''}`);
         if (w === 1440) {
           if (r.lum !== null && r.lum > 0.45) add('error', 'dark-only', f, 'light page background');
-          if (!/Libre Caslon/i.test(r.body) && !usesUiCss) add('note', 'type', f, 'body text is not Libre Caslon Text (' + r.body.split(',')[0] + ')');
-          if (r.h1 && !/GFS Didot/i.test(r.h1)) add('note', 'type', f, 'h1 is not GFS Didot (' + r.h1.split(',')[0] + ')');
+          if (precision) {
+            if (!/Segoe UI|system-ui/i.test(r.body)) add('note', 'type', f, 'body text is not Segoe UI / system-ui (' + r.body.split(',')[0] + ')');
+          } else {
+            if (!/Libre Caslon/i.test(r.body) && !usesUiCss) add('note', 'type', f, 'body text is not Libre Caslon Text (' + r.body.split(',')[0] + ')');
+            if (r.h1 && !/GFS Didot/i.test(r.h1)) add('note', 'type', f, 'h1 is not GFS Didot (' + r.h1.split(',')[0] + ')');
+          }
         }
       }
       for (const l of new Set(logs.get(sid))) {
@@ -253,8 +286,8 @@ if (flag('--browser')) await browserChecks();
 const order = { error: 0, warn: 1, note: 2 };
 findings.sort((a, b) => order[a.level] - order[b.level] || a.file.localeCompare(b.file));
 const count = l => findings.filter(x => x.level === l).length;
-console.log(`xallace design check v1.0 · ${path.basename(appDir)} · ${html.length} page(s)${flag('--browser') ? ' · browser' : ''}`);
+console.log(`xallace design check v1.1 · ${path.basename(appDir)} · ${html.length} page(s)${precision ? ' · precision-lab' : ''}${flag('--browser') ? ' · browser' : ''}`);
 for (const x of findings) console.log(`  ${x.level.toUpperCase().padEnd(5)} [${x.rule}] ${x.file}: ${x.msg}`);
 console.log(`  → ${count('error')} error(s), ${count('warn')} warning(s), ${count('note')} note(s)`);
-if (opt('--json')) writeFileSync(opt('--json'), JSON.stringify({ app: path.basename(appDir), findings }, null, 1));
+if (opt('--json')) writeFileSync(opt('--json'), JSON.stringify({ app: path.basename(appDir), design: precision ? 'precision-lab' : 'v1.0', findings }, null, 1));
 process.exit(count('error') ? 1 : 0);
