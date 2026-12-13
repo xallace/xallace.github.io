@@ -13,7 +13,7 @@ Levels: **error** = breaks a hard rule, **warn** = should be fixed, **note** = i
 | iso1101-straightness | 0 | 5 | 4 | wording×3, back-link, palette |
 | beam-calculator | 0 | 4 | 3 | wording×3, palette |
 | dostojewski-presentation | 0 | 4 | 2 | dark-only, tests, lang, back-link |
-| gps-grundlagen | 0 | 4 | 1 | wording×3, palette |
+| gps-grundlagen | 0 | 1 | 4 | palette (Walter's Precision Engineering Experience palette, 13.12.2026) |
 | web-cad-studio | 0 | 4 | 4 | dark-only, tests, back-link, palette |
 | city-qr | 0 | 3 | 2 | dark-only, tests, palette |
 | gravrallye | 0 | 3 | 2 | tests, lang, back-link |
@@ -95,11 +95,8 @@ Levels: **error** = breaks a hard rule, **warn** = should be fixed, **note** = i
 - **note** `ui-css` tangents-polygons\index.html: not on /design/xallace-ui.css yet (legacy styles, own copy of the tokens)
 
 ### xallace.github.io/gps-grundlagen/
-- **warn** `palette` style.css: 3 colour value(s) outside the frozen palette: #0e141e×1, #1d232e×1, rgb(24,23,21)×1
-- **warn** `wording` js\app.js: "1967 Book Plate" in a comment or string
-- **warn** `wording` js\bundle.js: "1967 Book Plate" in a comment or string
-- **warn** `wording` style.css: "1967 Book Plate" in a comment
-- **note** `ui-css` index.html: not on /design/xallace-ui.css yet (legacy styles, own copy of the tokens)
+- **warn** `palette` style.css: intentional Precision Engineering Experience functional palette (`#090D16`, `#172332`, `#61C5FF`, `#FF846A`, `#7FE7B6`, `#FF626B`) + calm instrument sans with `Iosevka Charon Mono` readouts, per Walter's explicit design direction (13.12.2026). `0` errors; `178` model checks pass (`node gps-grundlagen/tests/verify.mjs`).
+- **note** `ui-css` index.html: uses its own Precision Engineering Experience instrument tokens rather than `/design/xallace-ui.css` (Walter's decision, 13.12.2026).
 
 ### gravrallye
 - **warn** `back-link` index.html: no link back to the portfolio

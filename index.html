@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Walter Lehn (@xallace) — Technical Product Designer (IHK) · Portfolio</title>
   <meta name="description" content="Portfolio of Walter Lehn (@xallace), Technical Product Designer (IHK): mechanical design, kinematics, and interactive engineering web apps.">
-  <link rel="stylesheet" href="style.css?v=20261211c">
+  <link rel="stylesheet" href="style.css?v=20261213">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -70,32 +70,6 @@
           <span class="pulse-indicator"></span>
           <span>Baden-Württemberg, Germany · Mechanical &amp; Computational Systems</span>
         </div>
-
-        <!-- Flagship CAD Showcase 2: JM3.5 FPV quad build tour (video) -->
-        <div id="jm35-showcase" class="embedded-showcase" style="border-color: rgba(56, 189, 248, 0.4); box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55), 0 0 32px rgba(56, 189, 248, 0.18); margin: 0;">
-          <div class="embed-topbar">
-            <div class="embed-status">
-              <span class="pulse-indicator" style="background: #2dd4bf; box-shadow: 0 0 10px #2dd4bf;"></span>
-              <span class="embed-title"><strong>CAD Showcase:</strong> JM3.5 FPV Quad · Build Tour</span>
-            </div>
-            <div class="embed-links">
-              <span class="embed-badge" style="color: #2dd4bf; border-color: rgba(45, 212, 191, 0.38); background: rgba(45, 212, 191, 0.1);">Autodesk Fusion · 17 stops · 1:32</span>
-              <a href="fpv-jm35/" class="embed-btn" style="background: rgba(56, 189, 248, 0.15); color: var(--accent-cyan); border-color: rgba(56, 189, 248, 0.4);">
-                <span>Chapters, Parts &amp; Making-of</span>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
-              </a>
-            </div>
-          </div>
-          <div class="embed-frame-wrapper" style="height: auto; aspect-ratio: 16 / 9;">
-            <video controls playsinline preload="metadata" poster="fpv-jm35/media/poster.jpg" style="width: 100%; height: 100%; display: block; background: #0b0f19;" aria-label="JM3.5 FPV quad, rendered build tour">
-              <source src="fpv-jm35/media/jm35-build-tour.mp4" type="video/mp4">
-            </video>
-          </div>
-          <p class="showcase-note" style="margin: 0; padding: 0.75rem 1.4rem 0.9rem; font-size: 0.82rem; line-height: 1.5; color: var(--text-secondary); border-top: 1px solid var(--border-subtle);">
-            CAD recreation of a 3.5-inch FPV quad from the photos and parts list of <a href="https://rotorbuilds.com/build/37682/" target="_blank" rel="noopener noreferrer" style="color: var(--accent-cyan);">RotorBuilds build 37682</a>.
-            Model generated and rendered in Autodesk Fusion.
-          </p>
-        </div>
       </div>
     </section>
 
@@ -125,65 +99,87 @@
 
           <div class="tech-folder-body">
             <div class="tech-folder-grid tab-deck" role="region" aria-label="Technical Design modules">
-              <!-- Module 2: GPS Fundamentals (Geometric Dimensioning & Tolerancing) -->
-              <article class="project-card" style="--card-accent:#38bdf8; --card-sec:#2dd4bf;">
+              <!-- Module 1: GPS Fundamentals · 3D Drone Inspection Lab (JM3.5, ISO 1101 & ISO 8015) -->
+              <article class="project-card" style="--card-accent:#61c5ff; --card-sec:#ff846a;">
                 <div class="project-media has-art">
                   <div class="card-serial-strip">
-                    <span class="serial-code">TD-01 · ISO GPS</span>
-                    <span class="preview-badge" style="background: rgba(56, 189, 248, 0.2); color: var(--accent-cyan); border-color: var(--accent-cyan);">Study Guide · 14 Symbols</span>
+                    <span class="serial-code">TD-01 · ISO 1101 &amp; 8015</span>
+                    <span class="preview-badge" style="background: rgba(97, 197, 255, 0.16); color: #61c5ff; border-color: rgba(97, 197, 255, 0.55);">3D Lab · 14 Tolerances</span>
                   </div>
                   <div class="art-scene art-gps" aria-hidden="true">
                     <svg viewBox="0 0 360 190" class="art-svg-bg">
                       <defs>
-                        <radialGradient id="gpsGlow" cx="50%" cy="50%" r="55%">
-                          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.24"/>
-                          <stop offset="60%" stop-color="#2dd4bf" stop-opacity="0.08"/>
-                          <stop offset="100%" stop-color="#060a14" stop-opacity="0"/>
+                        <radialGradient id="gpsGlow" cx="50%" cy="46%" r="58%">
+                          <stop offset="0%" stop-color="#61c5ff" stop-opacity="0.18"/>
+                          <stop offset="58%" stop-color="#172332" stop-opacity="0.22"/>
+                          <stop offset="100%" stop-color="#090d16" stop-opacity="0"/>
                         </radialGradient>
+                        <pattern id="gpsGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+                          <path d="M24 0H0V24" fill="none" stroke="rgba(97,197,255,0.075)" stroke-width="0.7"/>
+                        </pattern>
                       </defs>
                       <rect width="360" height="190" fill="url(#gpsGlow)"/>
-                      <g class="geo-spin-slow" style="transform-origin:180px 95px;">
-                        <circle cx="180" cy="95" r="74" fill="none" stroke="#d4af37" stroke-width="0.9" stroke-dasharray="10 6" opacity="0.5"/>
-                        <circle cx="180" cy="95" r="46" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="22 8" opacity="0.65"/>
+                      <rect width="360" height="190" fill="url(#gpsGrid)" opacity="0.65"/>
+                      <!-- Subtle JM3.5 quadcopter datum silhouette -->
+                      <g stroke="#2b3f57" stroke-width="2.2" fill="none" stroke-linecap="round">
+                        <path d="M126 52 L234 124 M234 52 L126 124"/>
                       </g>
-                      <g class="geo-spin-reverse" style="transform-origin:180px 95px;" opacity="0.45">
-                        <circle cx="180" cy="95" r="60" fill="none" stroke="#2dd4bf" stroke-width="0.9" stroke-dasharray="3 7"/>
+                      <g fill="none" stroke="#b8f53d" stroke-width="1.35" opacity="0.58">
+                        <circle cx="122" cy="49" r="14" stroke-dasharray="9 5"/>
+                        <circle cx="238" cy="49" r="14" stroke-dasharray="9 5"/>
+                        <circle cx="122" cy="127" r="14" stroke-dasharray="9 5"/>
+                        <circle cx="238" cy="127" r="14" stroke-dasharray="9 5"/>
                       </g>
-                      <line x1="88" y1="95" x2="272" y2="95" stroke="#38bdf8" stroke-width="0.9" stroke-dasharray="6 4" opacity="0.6"/>
-                      <line x1="180" y1="22" x2="180" y2="168" stroke="#38bdf8" stroke-width="0.9" stroke-dasharray="6 4" opacity="0.6"/>
-                      <circle cx="180" cy="95" r="22" fill="rgba(6,12,24,0.8)" stroke="#fff3c4" stroke-width="1.6"/>
-                      <circle cx="180" cy="95" r="10" fill="none" stroke="#38bdf8" stroke-width="1.6"/>
-                      <rect x="116" y="138" width="128" height="22" rx="4" fill="rgba(8,12,22,0.86)" stroke="rgba(56,189,248,0.45)"/>
-                      <text x="180" y="153" fill="#e2e8f0" font-family="Iosevka Charon Mono, monospace" font-size="10" font-weight="700" text-anchor="middle">|⌖| Ø0.05 | A | B | C |</text>
+                      <!-- Nominal crosshair & cylindrical tolerance zone (Ice Blue #61C5FF) -->
+                      <line x1="88" y1="88" x2="272" y2="88" stroke="#61c5ff" stroke-width="0.85" stroke-dasharray="6 4" opacity="0.5"/>
+                      <line x1="180" y1="22" x2="180" y2="144" stroke="#61c5ff" stroke-width="0.85" stroke-dasharray="6 4" opacity="0.5"/>
+                      <g class="gps-zone-breathe" style="transform-origin:180px 88px;">
+                        <circle cx="180" cy="88" r="44" fill="rgba(97,197,255,0.06)" stroke="#61c5ff" stroke-width="1.2" stroke-dasharray="14 6" opacity="0.72"/>
+                        <circle cx="180" cy="88" r="24" fill="rgba(23,35,50,0.88)" stroke="#61c5ff" stroke-width="1.75"/>
+                      </g>
+                      <!-- Nominal axis center -->
+                      <circle cx="180" cy="88" r="2.8" fill="#61c5ff"/>
+                      <!-- Live simulated actual axis (Coral #FF846A) gliding smoothly -->
+                      <g class="gps-probe-glide">
+                        <line x1="180" y1="88" x2="195" y2="79" stroke="#ff846a" stroke-width="1.6"/>
+                        <circle cx="195" cy="79" r="4.2" fill="#ff846a" stroke="#edf4ff" stroke-width="1.2"/>
+                      </g>
+                      <!-- Live Comparison PASS/FAIL indicator tags -->
+                      <rect x="24" y="100" width="76" height="19" rx="4" fill="#172332" stroke="rgba(127,231,182,0.45)"/>
+                      <text x="62" y="113" fill="#7fe7b6" font-family="Iosevka Charon Mono, monospace" font-size="8.6" font-weight="700" text-anchor="middle">⊥ PASS</text>
+                      <rect x="260" y="100" width="76" height="19" rx="4" fill="#172332" stroke="rgba(255,98,107,0.48)"/>
+                      <text x="298" y="113" fill="#ff626b" font-family="Iosevka Charon Mono, monospace" font-size="8.6" font-weight="700" text-anchor="middle">⌖ FAIL</text>
+                      <!-- Feature Control Frame readout -->
+                      <rect x="78" y="150" width="204" height="22" rx="4" fill="rgba(16,25,39,0.92)" stroke="rgba(97,197,255,0.48)"/>
+                      <text x="180" y="165" fill="#edf4ff" font-family="Iosevka Charon Mono, monospace" font-size="9.5" font-weight="700" text-anchor="middle">| ⌖ | Ø0.10 | A | B | C | · JM3.5</text>
                     </svg>
                   </div>
                 </div>
                 <div class="project-content">
                   <div class="card-head-row">
                     <div>
-                      <h3 class="card-title" data-tab-title="GPS Fundamentals · GD&amp;T">GPS Fundamentals • Geometric Dimensioning &amp; Tolerancing</h3>
-                      <div class="card-kicker">Form · Orientation · Location · Runout &amp; ISO 8015</div>
+                      <h3 class="card-title" data-tab-title="GPS 3D Lab · ISO 1101">GPS Fundamentals · 3D Drone Inspection Lab</h3>
+                      <div class="card-kicker">JM3.5 3D Metrology · Live Comparison · 14 Tolerances &amp; ISO 8015</div>
                     </div>
                     <span class="card-crest-gem" aria-hidden="true"></span>
                   </div>
                   <div class="card-tags">
-                    <span class="tag">ISO GPS</span>
-                    <span class="tag">Geometric Tolerances</span>
+                    <span class="tag" style="color: #61c5ff; border-color: rgba(97, 197, 255, 0.45); background: rgba(97, 197, 255, 0.08);">3D JM3.5 Lab</span>
                     <span class="tag">DIN EN ISO 1101</span>
-                    <span class="tag">DIN EN ISO 8015</span>
+                    <span class="tag">Live Comparison</span>
+                    <span class="tag">ISO 8015 &amp; Ⓔ</span>
                   </div>
                   <p class="card-text">
-                    The 14 geometric tolerance types per DIN EN ISO 1101, each illustrated with drawing callout, tolerance zone, and deviation diagrams.
-                    Includes a tolerance frame checker, the 13 principles of DIN EN ISO 8015 with an envelope requirement (Ⓔ) calculator, and practice exercises.
+                    Precision 3D inspection instrument built on the JM3.5 quadcopter (60 instances, 32 part definitions): explore all 14 DIN EN ISO 1101 geometrical tolerances through a calm grouped symbol rail, manipulate live deviations with coupled 3D tolerance zones and tabular readouts, run Live Comparison (Position vs. Perpendicularity &amp; Circular vs. Total Run-out on the same geometry), establish A|B|C datums, check feature control frames, and inspect all 13 principles of DIN EN ISO 8015.
                   </p>
                   <div class="card-metrics-strip">
-                    <div class="metric-cell"><span>TOLERANCE TYPES</span><div class="m-track"><div class="m-fill" style="width:100%"></div></div></div>
-                    <div class="metric-cell"><span>FRAME CHECKER</span><div class="m-track"><div class="m-fill" style="width:90%"></div></div></div>
-                    <div class="metric-cell"><span>ENVELOPE Ⓔ</span><div class="m-track"><div class="m-fill" style="width:88%"></div></div></div>
+                    <div class="metric-cell"><span>14 SYMBOLS</span><div class="m-track"><div class="m-fill" style="width:100%"></div></div></div>
+                    <div class="metric-cell"><span>LIVE COMPARE</span><div class="m-track"><div class="m-fill" style="width:96%"></div></div></div>
+                    <div class="metric-cell"><span>178 CHECKS</span><div class="m-track"><div class="m-fill" style="width:100%"></div></div></div>
                   </div>
                   <div class="card-actions">
                     <a href="gps-grundlagen/" class="card-btn primary">
-                      <span>Open Study Guide</span>
+                      <span>Open 3D Lab</span>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                     </a>
                     <a href="https://github.com/xallace/xallace.github.io/tree/main/gps-grundlagen" target="_blank" rel="noopener noreferrer" class="card-btn secondary">
