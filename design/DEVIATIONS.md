@@ -14,7 +14,7 @@ Levels: **error** = breaks a hard rule, **warn** = should be fixed, **note** = i
 | iso1101-straightness | 0 | 5 | 4 | wording×3, back-link, palette |
 | beam-calculator | 0 | 4 | 3 | wording×3, palette |
 | dostojewski-presentation | 0 | 4 | 2 | dark-only, tests, lang, back-link |
-| gps-grundlagen | 0 | 1 | 2 | pl-tokens (Precision Lab app since 13.12.2026, checked against `PRECISION-LAB.md`) |
+| gps-grundlagen | 0 | 0 | 2 | none (Precision Lab app since 13.12.2026, checked against `PRECISION-LAB.md`) |
 | web-cad-studio | 0 | 4 | 4 | dark-only, tests, back-link, palette |
 | city-qr | 0 | 3 | 2 | dark-only, tests, palette |
 | gravrallye | 0 | 3 | 2 | tests, lang, back-link |
@@ -97,8 +97,8 @@ Levels: **error** = breaks a hard rule, **warn** = should be fixed, **note** = i
 
 ### xallace.github.io/gps-grundlagen/
 Precision Lab app since 13.12.2026 (`data-design="precision-lab"`), checked against `PRECISION-LAB.md`. `178` model checks pass (`node gps-grundlagen/tests/verify.mjs`).
-- **warn** `pl-tokens` .: two tokens differ from the guide: `--bg-card #121e2d` (guide `#111d2b`), `--bad #ff626b` (guide `#ff7b82`). Align only when Walter asks.
-- **note** `palette` style.css: 95 colour values besides the sixteen tokens (shades, e.g. `#0b1320`, `#324359`, `#b7e6ff`).
+- `--bg-card` and `--bad` aligned to the guide on 13.12.2026 (were `#121e2d` and `#ff626b`, Walter's OK).
+- **note** `palette` style.css: 91 colour values besides the sixteen tokens (shades, e.g. `#0b1320`, `#324359`, `#b7e6ff`).
 - **note** `palette` app.js: 33 hard-coded colours in the 3D scene and canvas (e.g. `#edf5ff`, `#0c1621`).
 
 ### gravrallye

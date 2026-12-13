@@ -18,7 +18,7 @@ input, and details open at the object itself.
 
 | App | Since | Notes |
 |---|---|---|
-| [`gps-grundlagen/`](https://xallace.github.io/gps-grundlagen/) (GPS Fundamentals · 3D Drone Lab) | 13.12.2026 | Reference app; two token values differ, see [`DEVIATIONS.md`](DEVIATIONS.md). |
+| [`gps-grundlagen/`](https://xallace.github.io/gps-grundlagen/) (GPS Fundamentals · 3D Drone Lab) | 13.12.2026 | Reference app; 0 errors, 0 warnings (notes: shades and 3D scene colours, see [`DEVIATIONS.md`](DEVIATIONS.md)). |
 | [`solar-utc-clock`](https://xallace.github.io/solar-utc-clock/) (Helios & Chronos) | 13.12.2026 | Reference app; 0 errors, 0 warnings, 0 notes. |
 
 - **Still binding from `DESIGN.md`:**

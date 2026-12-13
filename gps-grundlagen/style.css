@@ -1,14 +1,14 @@
 /* GPS Fundamentals · 3D Drone Inspection Lab
  * Precision Engineering Experience — functional instrument palette:
  *   Graphite #090D16 · Steel Blue #172332 · Ice Blue #61C5FF
- *   Coral #FF846A · Mint #7FE7B6 · Warm Red #FF626B
+ *   Coral #FF846A · Mint #7FE7B6 · Warm Red #FF7B82
  */
 :root {
   color-scheme: dark;
   --bg-app: #090d16;
   --bg-control: #172332;
   --bg-panel: #101927;
-  --bg-card: #121e2d;
+  --bg-card: #111d2b;
   --bg-alt: #0e1722;
   --dia-plain: #0a131f;
   --jm-dark: #0b1320;
@@ -24,7 +24,7 @@
   --accent: #ff846a;
   --accent-2: #f4ac63;
   --ok: #7fe7b6;
-  --bad: #ff626b;
+  --bad: #ff7b82;
   --accent-green: var(--ok);
   --jm-zone: var(--primary);
   --jm-actual: var(--accent);
@@ -288,7 +288,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-v
 .readout .limit strong { font-size: 1.1rem; letter-spacing: -.02em; color: #c3d2e6; min-width: 5ch; }
 
 [data-status="pass"] { --decision: var(--ok); --tint: rgba(127, 231, 182, 0.12); }
-[data-status="fail"] { --decision: var(--bad); --tint: rgba(255, 98, 107, 0.14); }
+[data-status="fail"] { --decision: var(--bad); --tint: rgba(255, 123, 130, 0.14); }
 .status-pill {
   margin: 0 0 3px auto; padding: 6px 9px;
   background: var(--tint); color: var(--decision);
@@ -425,7 +425,7 @@ input[type="checkbox"] { accent-color: var(--primary); cursor: pointer; margin: 
   background: var(--bg-panel);
 }
 .checks li.ok { border-left-color: var(--ok); background: rgba(127, 231, 182, 0.08); }
-.checks li.bad { border-left-color: var(--bad); background: rgba(255, 98, 107, 0.10); }
+.checks li.bad { border-left-color: var(--bad); background: rgba(255, 123, 130, 0.10); }
 .checks li.warn { border-left-color: var(--accent-2); background: rgba(244, 172, 99, 0.10); }
 
 .jm-figure-switch { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 4px; }
