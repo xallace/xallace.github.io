@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 190" width="360" height="190">
+  <style>
+    text { font-family: 'Cascadia Mono', Consolas, ui-monospace, monospace; }
+  </style>
+  <defs>
+    <radialGradient id="stackGlow" cx="50%" cy="48%" r="55%">
+      <stop offset="0%" stop-color="#7FE7B6" stop-opacity="0.24"/>
+      <stop offset="55%" stop-color="#61C5FF" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="360" height="190" fill="url(#stackGlow)"/>
+  <!-- Signed vector loop at top -->
+  <line x1="54" y1="44" x2="302" y2="44" stroke="#7FE7B6" stroke-width="2"/>
+  <polygon points="306,44 298,40 298,48" fill="#7FE7B6"/>
+  <line x1="302" y1="56" x2="188" y2="56" stroke="#61C5FF" stroke-width="1.8" stroke-dasharray="5 3"/>
+  <polygon points="184,56 192,52 192,60" fill="#61C5FF"/>
+  <line x1="184" y1="68" x2="80" y2="68" stroke="#61C5FF" stroke-width="1.8" stroke-dasharray="5 3"/>
+  <polygon points="76,68 84,64 84,72" fill="#61C5FF"/>
+  <line x1="54" y1="78" x2="76" y2="78" stroke="#FF846A" stroke-width="2.2"/>
+  <text x="180" y="38" fill="#A4B5CC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8.2" text-anchor="middle">A1 +38.00 → A2 −12.00 → A3 −22.35 → GAP G</text>
+  <!-- 10,000-trial Gaussian distribution + LSL/USL gates -->
+  <path d="M58,140 L108,140 C138,140 154,84 180,84 C206,84 222,140 252,140 L302,140 Z" fill="rgba(127,231,182,0.22)" stroke="#7FE7B6" stroke-width="2"/>
+  <line x1="94" y1="84" x2="94" y2="144" stroke="#ff695d" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="266" y1="84" x2="266" y2="144" stroke="#ff695d" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="180" y1="80" x2="180" y2="144" stroke="#E7EEF9" stroke-width="1.2" opacity="0.7"/>
+  <text x="94" y="152" fill="#ff695d" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8" text-anchor="middle">LSL</text>
+  <text x="266" y="152" fill="#ff695d" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8" text-anchor="middle">USL</text>
+  <rect x="82" y="156" width="196" height="22" rx="4" fill="rgba(8,12,22,0.90)" stroke="rgba(127,231,182,0.52)"/>
+  <text x="180" y="171" fill="#E7EEF9" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="9.4" font-weight="700" text-anchor="middle">Cpk 2.32 · 10k MC · ISO 286-2</text>
+</svg>

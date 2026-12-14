@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 190" width="360" height="190">
+  <style>
+    text { font-family: 'Cascadia Mono', Consolas, ui-monospace, monospace; }
+  </style>
+  <defs>
+    <radialGradient id="profGlow" cx="50%" cy="48%" r="55%">
+      <stop offset="0%" stop-color="#FF846A" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#7FE7B6" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="360" height="190" fill="url(#profGlow)"/>
+  <!-- Stepped Housing Outer/Inner Profile ⌓ Skin -->
+  <path d="M96,128 L264,128 L264,74 Q264,46 214,46 L160,46 L160,72 L96,72 Z" fill="rgba(127,231,182,0.12)" stroke="#7FE7B6" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <path d="M108,118 L252,118 L252,74 Q252,56 214,56 L172,56 L172,82 L108,82 Z" fill="rgba(8,12,22,0.55)" stroke="#fff3c4" stroke-width="1.8"/>
+  <!-- Shifted actual contour breaching right shoulder -->
+  <path d="M114,121 L258,116 L259,70 Q258,42 214,42 L176,53 L176,80 L112,80 Z" fill="none" stroke="#fb923c" stroke-width="2"/>
+  <!-- Surface Profile Symbol Badge -->
+  <circle cx="294" cy="50" r="15" fill="rgba(8,12,22,0.88)" stroke="#fb923c" stroke-width="1.6"/>
+  <path d="M285 55 A9 9 0 0 1 303 55 Z" fill="none" stroke="#fff3c4" stroke-width="1.7" stroke-linejoin="round"/>
+  <rect x="86" y="146" width="188" height="22" rx="4" fill="rgba(8,12,22,0.88)" stroke="rgba(255,132,106,0.55)"/>
+  <text x="180" y="161" fill="#fff3c4" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="9.6" font-weight="700" text-anchor="middle">| ⌓ | 0.40 | A | B | C |</text>
+</svg>

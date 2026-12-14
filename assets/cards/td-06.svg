@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 190" width="360" height="190">
+  <style>
+    text { font-family: 'Cascadia Mono', Consolas, ui-monospace, monospace; }
+    .geo-spin-slow { animation: slowOrbitSpin 38s linear infinite; }
+  @keyframes slowOrbitSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <defs>
+    <radialGradient id="isoGlow" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#f97316" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#61C5FF" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="isoPlane" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fb923c" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#61C5FF" stop-opacity="0.08"/>
+    </linearGradient>
+  </defs>
+  <rect width="360" height="190" fill="url(#isoGlow)"/>
+  <g class="geo-spin-slow" style="transform-origin:180px 96px;" opacity="0.35">
+    <circle cx="180" cy="96" r="76" fill="none" stroke="#F4AC63" stroke-width="0.9" stroke-dasharray="6 9"/>
+    <circle cx="180" cy="96" r="54" fill="none" stroke="#61C5FF" stroke-width="0.8" stroke-dasharray="16 6"/>
+  </g>
+  <polygon points="82,118 232,68 278,104 128,154" fill="url(#isoPlane)" stroke="#fb923c" stroke-width="1.3"/>
+  <path d="M96 122 C136 96, 178 134, 214 98 S256 110, 266 92" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/>
+  <line x1="92" y1="86" x2="262" y2="58" stroke="#61C5FF" stroke-width="1.1" stroke-dasharray="4 3"/>
+  <circle cx="178" cy="111" r="4.5" fill="#fb923c" stroke="#fff3c4" stroke-width="1.4"/>
+  <rect x="116" y="42" width="128" height="22" rx="4" fill="rgba(8,12,22,0.85)" stroke="rgba(244,172,99,0.5)"/>
+  <text x="180" y="57" fill="#fff3c4" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle">—  ⟨[ // | A ]  MZS</text>
+</svg>

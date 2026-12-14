@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 190" width="360" height="190">
+  <style>
+    text { font-family: 'Cascadia Mono', Consolas, ui-monospace, monospace; }
+  </style>
+  <defs>
+    <radialGradient id="stageDeckGlow" cx="54%" cy="48%" r="58%">
+      <stop offset="0%" stop-color="#61C5FF" stop-opacity="0.24"/>
+      <stop offset="60%" stop-color="#7FE7B6" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#090d16" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="360" height="190" fill="url(#stageDeckGlow)"/>
+  <!-- Static PDF slide lifting off on left -->
+  <rect x="26" y="42" width="56" height="76" rx="4" fill="rgba(15,21,31,0.88)" stroke="#8DA2BC" stroke-width="1.2" transform="rotate(-8 54 80)"/>
+  <line x1="34" y1="56" x2="72" y2="51" stroke="#61C5FF" stroke-width="1.6"/>
+  <line x1="36" y1="68" x2="68" y2="64" stroke="#A4B5CC" stroke-width="1" opacity="0.6"/>
+  <line x1="38" y1="78" x2="64" y2="75" stroke="#A4B5CC" stroke-width="1" opacity="0.5"/>
+  <text x="54" y="102" fill="#FF846A" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.5" text-anchor="middle" transform="rotate(-8 54 102)">PDF → 3D</text>
+  <!-- Polar studio baseline -->
+  <ellipse cx="212" cy="134" rx="108" ry="15" fill="none" stroke="#61C5FF" stroke-width="0.85" stroke-dasharray="5 4" opacity="0.48"/>
+  <!-- Concept EV-800X silhouette + MRI section plane -->
+  <path d="M116,120 L128,99 L164,90 L196,69 L252,69 L288,90 L314,98 L322,120 L302,120 A19,19 0 0 0 264,120 L172,120 A19,19 0 0 0 134,120 Z" fill="rgba(97,197,255,0.12)" stroke="#E7EEF9" stroke-width="1.7" stroke-linejoin="round"/>
+  <!-- Exploded floating roof contour -->
+  <path d="M194,54 L254,54 L274,66 L176,66 Z" fill="rgba(127,231,182,0.12)" stroke="#7FE7B6" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <!-- Live MRI vertical X-cut plane -->
+  <line x1="214" y1="42" x2="214" y2="142" stroke="#61C5FF" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <rect x="197" y="34" width="34" height="13" rx="3" fill="#111722" stroke="#61C5FF" stroke-width="1"/>
+  <text x="214" y="43" fill="#61C5FF" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.2" text-anchor="middle">X-CUT</text>
+  <!-- Structural 800-V battery cells inside floor -->
+  <rect x="178" y="110" width="80" height="8" rx="2" fill="rgba(127,231,182,0.34)" stroke="#7FE7B6" stroke-width="1.1"/>
+  <!-- Wheels -->
+  <circle cx="153" cy="120" r="13.5" fill="#111722" stroke="#61C5FF" stroke-width="1.8"/>
+  <circle cx="153" cy="120" r="4.5" fill="none" stroke="#E7EEF9" stroke-width="1.1"/>
+  <circle cx="283" cy="120" r="13.5" fill="#111722" stroke="#61C5FF" stroke-width="1.8"/>
+  <circle cx="283" cy="120" r="4.5" fill="none" stroke="#E7EEF9" stroke-width="1.1"/>
+  <!-- Smooth C1 Bézier callout leaders -->
+  <path d="M250,114 C272,114 282,56 302,56" fill="none" stroke="#FF846A" stroke-width="1.4"/>
+  <circle cx="250" cy="114" r="3.2" fill="#FF846A"/>
+  <rect x="302" y="48" width="44" height="16" rx="3" fill="#111722" stroke="#FF846A" stroke-width="1"/>
+  <text x="324" y="59" fill="#E7EEF9" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.5" text-anchor="middle">800 V</text>
+  <path d="M196,60 C166,60 156,42 138,42" fill="none" stroke="#7FE7B6" stroke-width="1.4"/>
+  <circle cx="196" cy="60" r="3.2" fill="#7FE7B6"/>
+  <rect x="92" y="34" width="46" height="16" rx="3" fill="#111722" stroke="#7FE7B6" stroke-width="1"/>
+  <text x="115" y="45" fill="#E7EEF9" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.5" text-anchor="middle">C1 PIN</text>
+  <text x="180" y="168" fill="#61C5FF" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="9.4" text-anchor="middle">11 SLIDES · 33 BEATS · 57 GLB NODES · ON-SLIDE SLICERS</text>
+</svg>

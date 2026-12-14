@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 190" width="360" height="190">
+  <style>
+    text { font-family: 'Cascadia Mono', Consolas, ui-monospace, monospace; }
+  </style>
+  <defs>
+    <radialGradient id="cityGlow" cx="50%" cy="55%" r="55%">
+      <stop offset="0%" stop-color="#61C5FF" stop-opacity="0.26"/>
+      <stop offset="65%" stop-color="#61C5FF" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="360" height="190" fill="url(#cityGlow)"/>
+  <g fill="rgba(168,85,247,0.22)" stroke="#61C5FF" stroke-width="1.2">
+    <rect x="78" y="88" width="22" height="52" rx="2"/>
+    <rect x="108" y="64" width="26" height="76" rx="2"/>
+    <rect x="142" y="48" width="28" height="92" rx="2" stroke="#61C5FF"/>
+    <rect x="178" y="72" width="24" height="68" rx="2"/>
+    <rect x="210" y="56" width="26" height="84" rx="2" stroke="#61C5FF"/>
+    <rect x="244" y="82" width="24" height="58" rx="2"/>
+  </g>
+  <text x="180" y="164" fill="#61C5FF" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="10" font-weight="700" text-anchor="middle">3D Skyline ⇄ Scannable Level-H QR</text>
+</svg>

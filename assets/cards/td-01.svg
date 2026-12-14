@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 190" width="360" height="190">
+  <style>
+    text { font-family: 'Cascadia Mono', Consolas, ui-monospace, monospace; }
+    .gps-zone-breathe { animation: gpsZoneBreathe 7s ease-in-out infinite; }
+  @keyframes gpsZoneBreathe { 0%, 100% { transform: scale(1); opacity: 0.92; } 50% { transform: scale(1.03); opacity: 1; } }
+    .gps-probe-glide { animation: gpsProbeGlide 6s ease-in-out infinite; }
+  @keyframes gpsProbeGlide { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(8px, -4px); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <defs>
+    <radialGradient id="gpsGlow" cx="50%" cy="46%" r="58%">
+      <stop offset="0%" stop-color="#61c5ff" stop-opacity="0.18"/>
+      <stop offset="58%" stop-color="#172332" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#090d16" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="gpsGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="rgba(97,197,255,0.075)" stroke-width="0.7"/>
+    </pattern>
+  </defs>
+  <rect width="360" height="190" fill="url(#gpsGlow)"/>
+  <rect width="360" height="190" fill="url(#gpsGrid)" opacity="0.65"/>
+  <!-- Subtle JM3.5 quadcopter datum silhouette -->
+  <g stroke="#2b3f57" stroke-width="2.2" fill="none" stroke-linecap="round">
+    <path d="M126 52 L234 124 M234 52 L126 124"/>
+  </g>
+  <g fill="none" stroke="#b8f53d" stroke-width="1.35" opacity="0.58">
+    <circle cx="122" cy="49" r="14" stroke-dasharray="9 5"/>
+    <circle cx="238" cy="49" r="14" stroke-dasharray="9 5"/>
+    <circle cx="122" cy="127" r="14" stroke-dasharray="9 5"/>
+    <circle cx="238" cy="127" r="14" stroke-dasharray="9 5"/>
+  </g>
+  <!-- Nominal crosshair & cylindrical tolerance zone (Ice Blue #61C5FF) -->
+  <line x1="88" y1="88" x2="272" y2="88" stroke="#61c5ff" stroke-width="0.85" stroke-dasharray="6 4" opacity="0.5"/>
+  <line x1="180" y1="22" x2="180" y2="144" stroke="#61c5ff" stroke-width="0.85" stroke-dasharray="6 4" opacity="0.5"/>
+  <g class="gps-zone-breathe" style="transform-origin:180px 88px;">
+    <circle cx="180" cy="88" r="44" fill="rgba(97,197,255,0.06)" stroke="#61c5ff" stroke-width="1.2" stroke-dasharray="14 6" opacity="0.72"/>
+    <circle cx="180" cy="88" r="24" fill="rgba(23,35,50,0.88)" stroke="#61c5ff" stroke-width="1.75"/>
+  </g>
+  <!-- Nominal axis center -->
+  <circle cx="180" cy="88" r="2.8" fill="#61c5ff"/>
+  <!-- Live simulated actual axis (Coral #FF846A) gliding smoothly -->
+  <g class="gps-probe-glide">
+    <line x1="180" y1="88" x2="195" y2="79" stroke="#ff846a" stroke-width="1.6"/>
+    <circle cx="195" cy="79" r="4.2" fill="#ff846a" stroke="#edf4ff" stroke-width="1.2"/>
+  </g>
+  <!-- Live Comparison PASS/FAIL indicator tags -->
+  <rect x="24" y="100" width="76" height="19" rx="4" fill="#172332" stroke="rgba(127,231,182,0.45)"/>
+  <text x="62" y="113" fill="#7fe7b6" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8.6" font-weight="700" text-anchor="middle">⊥ PASS</text>
+  <rect x="260" y="100" width="76" height="19" rx="4" fill="#172332" stroke="rgba(255,98,107,0.48)"/>
+  <text x="298" y="113" fill="#ff626b" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8.6" font-weight="700" text-anchor="middle">⌖ FAIL</text>
+  <!-- Feature Control Frame readout -->
+  <rect x="78" y="150" width="204" height="22" rx="4" fill="rgba(16,25,39,0.92)" stroke="rgba(97,197,255,0.48)"/>
+  <text x="180" y="165" fill="#edf4ff" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="9.5" font-weight="700" text-anchor="middle">| ⌖ | Ø0.10 | A | B | C | · JM3.5</text>
+</svg>

@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 436 336" width="436" height="336">
+  <style>
+    text { font-family: 'Cascadia Mono', Consolas, ui-monospace, monospace; }
+    .geo-spin-slow { animation: slowOrbitSpin 38s linear infinite; }
+  @keyframes slowOrbitSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <defs>
+    <radialGradient id="sim-03-glow" cx="50%" cy="48%" r="58%">
+      <stop offset="0%" stop-color="#8da2bc" stop-opacity="0.20"/>
+      <stop offset="56%" stop-color="#ff846a" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#090d16" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="sim-03-clip-1"><rect x="10" y="6" width="203" height="101" rx="8"/></clipPath>
+    <clipPath id="sim-03-clip-2"><rect x="223" y="6" width="203" height="101" rx="8"/></clipPath>
+    <clipPath id="sim-03-clip-3"><rect x="10" y="116" width="416" height="104" rx="8"/></clipPath>
+    <clipPath id="sim-03-clip-4"><rect x="10" y="229" width="203" height="101" rx="8"/></clipPath>
+    <clipPath id="sim-03-clip-5"><rect x="223" y="229" width="203" height="101" rx="8"/></clipPath>
+  </defs>
+  <rect width="436" height="336" fill="url(#sim-03-glow)"/>
+  <g clip-path="url(#sim-03-clip-1)">
+    <rect x="10" y="6" width="203" height="101" rx="8" fill="rgba(14,23,34,0.88)"/>
+    <svg x="10" y="6" width="203" height="101" viewBox="0 0 160 112" preserveAspectRatio="xMidYMid meet">
+      <g stroke="rgba(231,238,249,0.065)" stroke-width="0.7">
+        <line x1="0" y1="36" x2="160" y2="36"/><line x1="0" y1="74" x2="160" y2="74"/>
+        <line x1="56" y1="18" x2="56" y2="112"/><line x1="110" y1="18" x2="110" y2="112"/>
+      </g>
+      <text x="8" y="13" fill="#7FE7B6" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8.2" font-weight="700">LAB 1</text>
+      <text x="152" y="13" fill="#8DA2BC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.4" text-anchor="end">§2.1 · fR</text>
+      <!-- Road + deflected contact patch -->
+      <line x1="10" y1="74" x2="108" y2="74" stroke="#8DA2BC" stroke-width="1.2"/>
+      <line x1="42" y1="74" x2="72" y2="74" stroke="#7FE7B6" stroke-width="2.6" stroke-linecap="round"/>
+      <!-- Deflected radial tyre + slowly turning spokes -->
+      <path d="M42.5 74 A24 24 0 1 1 71.5 74 Z" fill="rgba(231,238,249,0.065)" stroke="#E7EEF9" stroke-width="1.6"/>
+      <circle cx="57" cy="54" r="14" fill="#0E1722" stroke="#A4B5CC" stroke-width="1.1"/>
+      <g class="geo-spin-slow" style="transform-origin: 57px 54px;" stroke="#8DA2BC" stroke-width="1">
+        <line x1="57" y1="41" x2="57" y2="67"/>
+        <line x1="44.6" y1="49.8" x2="69.4" y2="58.2"/>
+        <line x1="49.3" y1="64.5" x2="64.7" y2="43.5"/>
+      </g>
+      <circle cx="57" cy="54" r="2.6" fill="#7FE7B6"/>
+      <!-- Shifted asymmetric contact-pressure lobe q(x) -->
+      <path d="M42.5 74 Q51 89 61 95 Q68 97 71.5 74 Z" fill="rgba(127,231,182,0.22)" stroke="#7FE7B6" stroke-width="1.4"/>
+      <line x1="57" y1="26" x2="57" y2="102" stroke="#8DA2BC" stroke-width="0.8" stroke-dasharray="3 2"/>
+      <line x1="63" y1="101" x2="63" y2="77" stroke="#E7EEF9" stroke-width="1.4"/>
+      <polygon points="63,75 60.5,80 65.5,80" fill="#E7EEF9"/>
+      <text x="68" y="102" fill="#7FE7B6" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.5" font-weight="700">e</text>
+      <!-- Mini fR(v) speed curve on right -->
+      <path d="M114 82 L152 82 M114 82 L114 34" fill="none" stroke="#8DA2BC" stroke-width="0.9"/>
+      <path d="M114 75 Q132 73 141 62 T151 37" fill="none" stroke="#7FE7B6" stroke-width="1.6"/>
+      <circle cx="144" cy="57" r="2.5" fill="#7FE7B6"/>
+      <text x="151" y="93" fill="#A4B5CC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="6.8" text-anchor="end">fR(v)</text>
+    </svg>
+  </g>
+  <rect x="10.5" y="6.5" width="202" height="100" rx="8" fill="none" stroke="rgba(127,231,182,0.42)" stroke-width="1"/>
+  <g clip-path="url(#sim-03-clip-2)">
+    <rect x="223" y="6" width="203" height="101" rx="8" fill="rgba(14,23,34,0.88)"/>
+    <svg x="223" y="6" width="203" height="101" viewBox="0 0 160 112" preserveAspectRatio="xMidYMid meet">
+      <g stroke="rgba(231,238,249,0.065)" stroke-width="0.7">
+        <line x1="0" y1="62" x2="160" y2="62"/><line x1="80" y1="18" x2="80" y2="112"/>
+      </g>
+      <text x="8" y="13" fill="#61C5FF" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8.2" font-weight="700">LAB 3</text>
+      <text x="152" y="13" fill="#8DA2BC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.4" text-anchor="end">§2.3 · KAMM</text>
+      <!-- Axes & Kamm limit circle -->
+      <line x1="22" y1="62" x2="138" y2="62" stroke="#8DA2BC" stroke-width="0.9" stroke-dasharray="3 2"/>
+      <line x1="80" y1="22" x2="80" y2="102" stroke="#8DA2BC" stroke-width="0.9" stroke-dasharray="3 2"/>
+      <circle cx="80" cy="62" r="36" fill="rgba(97,197,255,0.07)" stroke="#ff7d61" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <!-- HSRI slip envelope & constant-alpha curves -->
+      <ellipse cx="80" cy="62" rx="34" ry="29" fill="none" stroke="#E7EEF9" stroke-width="1.5"/>
+      <path d="M80 42 Q101 44 111 62" fill="none" stroke="#A4B5CC" stroke-width="0.9" opacity="0.65"/>
+      <path d="M80 51 Q95 53 102 62" fill="none" stroke="#A4B5CC" stroke-width="0.9" opacity="0.45"/>
+      <!-- Animated resultant force vector (Fx, Fy) -->
+      <g>
+        <animateTransform attributeName="transform" type="rotate" values="-16 80 62; 14 80 62; -16 80 62" dur="7s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
+        <line x1="80" y1="62" x2="105" y2="41" stroke="#61C5FF" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="105" cy="41" r="3.4" fill="#61C5FF" stroke="#E7EEF9" stroke-width="0.9"/>
+      </g>
+      <text x="139" y="59" fill="#A4B5CC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.2" text-anchor="end">Fx</text>
+      <text x="85" y="27" fill="#A4B5CC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.2">Fy</text>
+    </svg>
+  </g>
+  <rect x="223.5" y="6.5" width="202" height="100" rx="8" fill="none" stroke="rgba(97,197,255,0.42)" stroke-width="1"/>
+  <g clip-path="url(#sim-03-clip-3)">
+    <rect x="10" y="116" width="416" height="104" rx="8" fill="rgba(14,23,34,0.90)"/>
+    <svg x="10" y="116" width="416" height="104" viewBox="0 0 330 108" preserveAspectRatio="xMidYMid meet">
+      <g stroke="rgba(231,238,249,0.065)" stroke-width="0.7">
+        <line x1="0" y1="36" x2="330" y2="36"/><line x1="0" y1="72" x2="330" y2="72"/>
+        <line x1="82" y1="18" x2="82" y2="108"/><line x1="165" y1="18" x2="165" y2="108"/><line x1="248" y1="18" x2="248" y2="108"/>
+      </g>
+      <text x="9" y="13" fill="#8DA2BC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8.2" font-weight="700">LAB 19 · CLOTHOID &amp; CROSSWIND</text>
+      <text x="321" y="13" fill="#8DA2BC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.4" text-anchor="end">§22.4–22.6 · lP / wy</text>
+      <!-- Straight -> Clothoid -> Arc reference path & crosswind drift -->
+      <path d="M18 82 L130 82 C192 82 238 72 272 48 C291 35 304 26 314 21" fill="none" stroke="#E7EEF9" stroke-width="1.8"/>
+      <path d="M18 82 L130 82 C188 82 230 80 264 60 C286 47 302 35 314 27" fill="none" stroke="#8DA2BC" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.78"/>
+      <!-- Top-down single-track car -->
+      <g transform="translate(116, 82) rotate(-4)">
+        <rect x="-24" y="-9.5" width="48" height="19" rx="3.5" fill="rgba(141,162,188,0.22)" stroke="#E7EEF9" stroke-width="1.3"/>
+        <rect x="-18" y="-12" width="10" height="3.2" rx="1" fill="#E7EEF9"/>
+        <rect x="-18" y="8.8" width="10" height="3.2" rx="1" fill="#E7EEF9"/>
+        <rect x="10" y="-12.5" width="10" height="3.2" rx="1" fill="#8DA2BC" transform="rotate(-11 15 -11)"/>
+        <rect x="10" y="9.3" width="10" height="3.2" rx="1" fill="#8DA2BC" transform="rotate(-11 15 11)"/>
+        <circle cx="0" cy="0" r="2.5" fill="#E7EEF9"/>
+      </g>
+      <!-- Preview sightline lP & glowing preview point P with tangent arrow -->
+      <line x1="140" y1="80" x2="218" y2="69" stroke="#8DA2BC" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <line x1="218" y1="69" x2="251" y2="55" stroke="#61C5FF" stroke-width="1.6"/>
+      <polygon points="254,54 247,54 249.5,58.5" fill="#61C5FF"/>
+      <circle cx="218" cy="69" r="7" fill="rgba(141,162,188,0.20)">
+        <animate attributeName="r" values="5.5;8.5;5.5" dur="4s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0.35;0.1;0.35" dur="4s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="218" cy="69" r="3.4" fill="#8DA2BC" stroke="#E7EEF9" stroke-width="0.9"/>
+      <text x="176" y="70" fill="#A4B5CC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.4" text-anchor="middle">lP</text>
+      <text x="220" y="92" fill="#8DA2BC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.6" font-weight="700">P (θP)</text>
+      <!-- Gently animated crosswind streamlines wy -->
+      <g stroke="#FF846A" stroke-width="1.2" fill="none" stroke-linecap="round">
+        <animateTransform attributeName="transform" type="translate" values="0 -4; 0 4; 0 -4" dur="5.5s" repeatCount="indefinite"/>
+        <path d="M52 26 L52 46 M49 42 L52 46 L55 42"/>
+        <path d="M74 24 L74 44 M71 40 L74 44 L77 40"/>
+        <path d="M96 26 L96 46 M93 42 L96 46 L99 42"/>
+      </g>
+      <text x="108" y="38" fill="#FF846A" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.4" font-weight="700">wy</text>
+    </svg>
+  </g>
+  <rect x="10.5" y="116.5" width="415" height="103" rx="8" fill="none" stroke="rgba(141,162,188,0.48)" stroke-width="1"/>
+  <g clip-path="url(#sim-03-clip-4)">
+    <rect x="10" y="229" width="203" height="101" rx="8" fill="rgba(14,23,34,0.88)"/>
+    <svg x="10" y="229" width="203" height="101" viewBox="0 0 160 112" preserveAspectRatio="xMidYMid meet">
+      <g stroke="rgba(231,238,249,0.065)" stroke-width="0.7">
+        <line x1="22" y1="58" x2="148" y2="58"/><line x1="85" y1="22" x2="85" y2="96"/>
+      </g>
+      <text x="8" y="13" fill="#ff7d61" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8.2" font-weight="700">LAB 10</text>
+      <text x="152" y="13" fill="#8DA2BC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.4" text-anchor="end">§9.4–9.12</text>
+      <!-- Axes + constant-z diagonals -->
+      <path d="M22 24 L22 95 L148 95" fill="none" stroke="#8DA2BC" stroke-width="1"/>
+      <g stroke="#8DA2BC" stroke-width="0.65" opacity="0.45">
+        <line x1="68" y1="95" x2="22" y2="62"/><line x1="112" y1="95" x2="48" y2="48"/><line x1="146" y1="90" x2="86" y2="44"/>
+      </g>
+      <!-- Ideal parabola, kinked installed curve, failed-circuit line -->
+      <path d="M22 95 Q68 42 142 30" fill="none" stroke="#E7EEF9" stroke-width="1.6"/>
+      <path d="M22 95 L80 62 L142 48" fill="none" stroke="#ff7d61" stroke-width="1.9"/>
+      <circle cx="80" cy="62" r="2.8" fill="#ff7d61"/>
+      <path d="M22 95 L142 79" fill="none" stroke="#ff7d61" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.78"/>
+      <!-- Miniature 4-wheel dual-circuit glyph -->
+      <g transform="translate(32, 27)">
+        <rect x="0" y="0" width="28" height="17" rx="3" fill="rgba(17,23,34,0.9)" stroke="#8DA2BC" stroke-width="0.8"/>
+        <rect x="4" y="2.5" width="7" height="3.2" rx="1" fill="#7FE7B6"/>
+        <rect x="4" y="11.3" width="7" height="3.2" rx="1" fill="#7FE7B6"/>
+        <rect x="17" y="2.5" width="7" height="3.2" rx="1" fill="none" stroke="#ff7d61" stroke-width="1" stroke-dasharray="2 1"/>
+        <rect x="17" y="11.3" width="7" height="3.2" rx="1" fill="none" stroke="#ff7d61" stroke-width="1" stroke-dasharray="2 1"/>
+      </g>
+      <text x="148" y="106" fill="#A4B5CC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="6.8" text-anchor="end">BV / G</text>
+    </svg>
+  </g>
+  <rect x="10.5" y="229.5" width="202" height="100" rx="8" fill="none" stroke="rgba(255,125,97,0.42)" stroke-width="1"/>
+  <g clip-path="url(#sim-03-clip-5)">
+    <rect x="223" y="229" width="203" height="101" rx="8" fill="rgba(14,23,34,0.88)"/>
+    <svg x="223" y="229" width="203" height="101" viewBox="0 0 160 112" preserveAspectRatio="xMidYMid meet">
+      <g stroke="rgba(231,238,249,0.065)" stroke-width="0.7">
+        <line x1="0" y1="54" x2="160" y2="54"/><line x1="68" y1="18" x2="68" y2="112"/>
+      </g>
+      <text x="8" y="13" fill="#FF846A" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8.2" font-weight="700">LAB 12</text>
+      <text x="152" y="13" fill="#8DA2BC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.4" text-anchor="end">§13.4 · 3-MASS</text>
+      <!-- Road cosine bump -->
+      <path d="M8 94 L20 94 Q34 76 48 94 L66 94" fill="none" stroke="#E7EEF9" stroke-width="1.5"/>
+      <!-- 3-mass quarter-car stack (gentle bobbing animation) -->
+      <g>
+        <animateTransform attributeName="transform" type="translate" values="0 0; 0 -3.5; 0 1.5; 0 0" dur="4.2s" repeatCount="indefinite"/>
+        <rect x="23" y="25" width="22" height="9" rx="2" fill="rgba(255,132,106,0.28)" stroke="#FF846A" stroke-width="1.2"/>
+        <line x1="34" y1="34" x2="34" y2="43" stroke="#A4B5CC" stroke-width="1.1"/>
+        <rect x="19" y="43" width="30" height="11" rx="2" fill="rgba(231,238,249,0.10)" stroke="#E7EEF9" stroke-width="1.2"/>
+        <path d="M29 54 L26 58 L32 61 L26 64 L32 67 L29 70" fill="none" stroke="#FF846A" stroke-width="1.2"/>
+        <line x1="40" y1="54" x2="40" y2="70" stroke="#A4B5CC" stroke-width="1.1"/>
+        <circle cx="34" cy="76" r="6.5" fill="#0E1722" stroke="#E7EEF9" stroke-width="1.4"/>
+        <circle cx="34" cy="76" r="2" fill="#FF846A"/>
+      </g>
+      <!-- Right: damped wheel & seat response waveforms -->
+      <line x1="72" y1="62" x2="152" y2="62" stroke="#8DA2BC" stroke-width="0.8" stroke-dasharray="2 2"/>
+      <path d="M72 62 L82 62 C87 62 90 36 96 38 S106 82 114 70 S125 56 134 64 T152 62" fill="none" stroke="#FF846A" stroke-width="1.7"/>
+      <path d="M72 48 L86 48 C93 48 98 40 106 42 S120 55 130 50 T152 48" fill="none" stroke="#A4B5CC" stroke-width="1.2" stroke-dasharray="4 2"/>
+      <text x="150" y="98" fill="#A4B5CC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="6.8" text-anchor="end">z1 · z2 · z3</text>
+    </svg>
+  </g>
+  <rect x="223.5" y="229.5" width="202" height="100" rx="8" fill="none" stroke="rgba(255,132,106,0.42)" stroke-width="1"/>
+</svg>

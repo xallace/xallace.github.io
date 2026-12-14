@@ -208,6 +208,8 @@ h1.hero-title { font-family:var(--xt-title,'GFS Didot',Didot,'Bodoni MT',Georgia
   .js .project-pages > .project-card > .project-media { height:100%; min-height:0; }
   .js .project-pages > .project-card .art-scene { flex:1 1 auto; min-height:0; display:flex; align-items:center; justify-content:center; margin:42px 0 8px; }
   .js .project-pages > .project-card .art-scene svg { width:100%; height:auto; max-height:100%; }
+  .js .project-pages > .project-card .art-scene img { width:100%; height:100%; max-height:100%; display:block; object-fit:contain; }
+  .js .project-pages > .project-card .art-scene img[data-fit="cover"] { object-fit:cover; }
   .js .project-pages > .project-card .art-scene.multi-art { display:grid; margin:0; height:100%; min-height:0; padding:52px 12px 12px!important; }
   .js .project-pages > .project-card .art-scene.multi-art > div { min-height:0; }
   .js .project-pages > .project-card .art-scene.multi-art svg { width:100%; height:100%; max-height:100%; }
@@ -230,6 +232,8 @@ h1.hero-title { font-family:var(--xt-title,'GFS Didot',Didot,'Bodoni MT',Georgia
 .art-scene { position:relative; margin:44px 0 8px; }
 .art-scene svg { display:block; width:100%; height:auto; }
 .art-scene svg text { font-family:var(--mono); }
+.art-scene img { display:block; width:100%; height:100%; object-fit:contain; }
+.art-scene img[data-fit="cover"] { object-fit:cover; }
 .multi-art { position:relative; height:100%; min-height:330px; margin:0; }
 .art-scene.multi-art { padding:60px 12px 14px!important; }
 .project-content { min-width:0; display:flex; flex-direction:column; justify-content:center; }
@@ -798,1602 +802,19 @@ html:not(.js) .stage-actions button,html:not(.js) .gesture { display:none; }
       <div class="collection" id="technical-design-panel">
         <details class="tech-folder" open>
           <summary class="collection-caption"><h2>Technical Design</h2><span>ISO GPS · Dimensions, datums &amp; tolerances</span><span class="collapse-label"><svg width="15" height="15" class="ico i-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-chevron"/></svg></span></summary>
-          <div class="tech-folder-grid tab-deck" role="region" aria-label="Technical Design">
-          <!-- TD-01 · GPS 3D Drone Lab -->
-          <article id="deck1-1-card" class="project-card" data-project="td-01">
-            <div class="project-media has-art">
-              <div class="card-serial-strip"><span class="serial-code">TD-01 · ISO 1101 &amp; 8015</span><span class="preview-badge">3D Lab · 14 Tolerances</span></div>
-              <div class="art-scene art-gps" aria-hidden="true">
-                                  <svg viewBox="0 0 360 190" class="art-svg-bg">
-                                    <defs>
-                                      <radialGradient id="gpsGlow" cx="50%" cy="46%" r="58%">
-                                        <stop offset="0%" stop-color="#61c5ff" stop-opacity="0.18"/>
-                                        <stop offset="58%" stop-color="#172332" stop-opacity="0.22"/>
-                                        <stop offset="100%" stop-color="#090d16" stop-opacity="0"/>
-                                      </radialGradient>
-                                      <pattern id="gpsGrid" width="24" height="24" patternUnits="userSpaceOnUse">
-                                        <path d="M24 0H0V24" fill="none" stroke="rgba(97,197,255,0.075)" stroke-width="0.7"/>
-                                      </pattern>
-                                    </defs>
-                                    <rect width="360" height="190" fill="url(#gpsGlow)"/>
-                                    <rect width="360" height="190" fill="url(#gpsGrid)" opacity="0.65"/>
-                                    <!-- Subtle JM3.5 quadcopter datum silhouette -->
-                                    <g stroke="#2b3f57" stroke-width="2.2" fill="none" stroke-linecap="round">
-                                      <path d="M126 52 L234 124 M234 52 L126 124"/>
-                                    </g>
-                                    <g fill="none" stroke="#b8f53d" stroke-width="1.35" opacity="0.58">
-                                      <circle cx="122" cy="49" r="14" stroke-dasharray="9 5"/>
-                                      <circle cx="238" cy="49" r="14" stroke-dasharray="9 5"/>
-                                      <circle cx="122" cy="127" r="14" stroke-dasharray="9 5"/>
-                                      <circle cx="238" cy="127" r="14" stroke-dasharray="9 5"/>
-                                    </g>
-                                    <!-- Nominal crosshair & cylindrical tolerance zone (Ice Blue #61C5FF) -->
-                                    <line x1="88" y1="88" x2="272" y2="88" stroke="#61c5ff" stroke-width="0.85" stroke-dasharray="6 4" opacity="0.5"/>
-                                    <line x1="180" y1="22" x2="180" y2="144" stroke="#61c5ff" stroke-width="0.85" stroke-dasharray="6 4" opacity="0.5"/>
-                                    <g class="gps-zone-breathe" style="transform-origin:180px 88px;">
-                                      <circle cx="180" cy="88" r="44" fill="rgba(97,197,255,0.06)" stroke="#61c5ff" stroke-width="1.2" stroke-dasharray="14 6" opacity="0.72"/>
-                                      <circle cx="180" cy="88" r="24" fill="rgba(23,35,50,0.88)" stroke="#61c5ff" stroke-width="1.75"/>
-                                    </g>
-                                    <!-- Nominal axis center -->
-                                    <circle cx="180" cy="88" r="2.8" fill="#61c5ff"/>
-                                    <!-- Live simulated actual axis (Coral #FF846A) gliding smoothly -->
-                                    <g class="gps-probe-glide">
-                                      <line x1="180" y1="88" x2="195" y2="79" stroke="#ff846a" stroke-width="1.6"/>
-                                      <circle cx="195" cy="79" r="4.2" fill="#ff846a" stroke="#edf4ff" stroke-width="1.2"/>
-                                    </g>
-                                    <!-- Live Comparison PASS/FAIL indicator tags -->
-                                    <rect x="24" y="100" width="76" height="19" rx="4" fill="#172332" stroke="rgba(127,231,182,0.45)"/>
-                                    <text x="62" y="113" fill="#7fe7b6" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8.6" font-weight="700" text-anchor="middle">⊥ PASS</text>
-                                    <rect x="260" y="100" width="76" height="19" rx="4" fill="#172332" stroke="rgba(255,98,107,0.48)"/>
-                                    <text x="298" y="113" fill="#ff626b" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8.6" font-weight="700" text-anchor="middle">⌖ FAIL</text>
-                                    <!-- Feature Control Frame readout -->
-                                    <rect x="78" y="150" width="204" height="22" rx="4" fill="rgba(16,25,39,0.92)" stroke="rgba(97,197,255,0.48)"/>
-                                    <text x="180" y="165" fill="#edf4ff" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="9.5" font-weight="700" text-anchor="middle">| ⌖ | Ø0.10 | A | B | C | · JM3.5</text>
-                                  </svg>
-                                </div>
-            </div>
-            <div class="project-content">
-              <h3 class="card-title" data-tab-title="GPS 3D Drone Lab">GPS Fundamentals · 3D Drone Inspection Lab</h3>
-              <p class="summary-copy">Inspect real features on the JM3.5 quadcopter. Compare two tolerances on the same bore or measure run-out on a rotating motor bell.</p>
-              <div class="card-actions">
-                                  <a href="gps-grundlagen/" class="card-btn primary">
-                                    <span>Open 3D Lab</span>
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                                  </a>
-                                  <a href="https://github.com/xallace/xallace.github.io/tree/main/gps-grundlagen" target="_blank" rel="noopener noreferrer" class="card-btn secondary">
-                                    <span>Source Code</span>
-                                  </a>
-                                </div>
-              <details class="project-notes">
-                <summary>Technical notes <svg width="14" height="14" class="ico i-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-chevron"/></svg></summary>
-                <div class="card-kicker">JM3.5 3D Metrology · Live Comparison · 14 Tolerances &amp; ISO 8015</div>
-                <p class="card-text">Precision 3D inspection instrument built on the JM3.5 quadcopter (60 instances, 32 part definitions): explore all 14 DIN EN ISO 1101 geometrical tolerances through a calm grouped symbol rail, manipulate live deviations with coupled 3D tolerance zones and tabular readouts, run Live Comparison (Position vs. Perpendicularity &amp; Circular vs. Total Run-out on the same geometry), establish A|B|C datums, check feature control frames, and inspect all 13 principles of DIN EN ISO 8015.</p>
-                <div class="card-tags"><span class="tag">3D JM3.5 Lab</span>
-                    <span class="tag">DIN EN ISO 1101</span>
-                    <span class="tag">Live Comparison</span>
-                    <span class="tag">ISO 8015 &amp; Ⓔ</span></div>
-                <div class="card-metrics-strip">
-                                    <div class="metric-cell"><span>14 SYMBOLS</span></div>
-                                    <div class="metric-cell"><span>LIVE COMPARE</span></div>
-                                    <div class="metric-cell"><span>178 CHECKS</span></div>
-                                  </div>
-              </details>
-            </div>
-          </article>
-          <!-- TD-02 · Datum reference frames -->
-          <article id="deck1-2-card" class="project-card" data-project="td-02">
-            <div class="project-media has-art">
-              <div class="card-serial-strip"><span class="serial-code">TD-02 · DIN EN ISO 5459</span><span class="preview-badge">New · Interactive Lab</span></div>
-              <div class="art-scene art-datum" aria-hidden="true">
-                                  <svg viewBox="0 0 360 190" class="art-svg-bg">
-                                    <defs>
-                                      <radialGradient id="datumGlow" cx="50%" cy="48%" r="55%">
-                                        <stop offset="0%" stop-color="#61C5FF" stop-opacity="0.22"/>
-                                        <stop offset="55%" stop-color="#FF846A" stop-opacity="0.10"/>
-                                        <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
-                                      </radialGradient>
-                                    </defs>
-                                    <rect width="360" height="190" fill="url(#datumGlow)"/>
-                                    <!-- Isometric 3-2-1 Datum Block -->
-                                    <polygon points="180,136 112,102 180,68 248,102" fill="rgba(127,231,182,0.16)" stroke="#7FE7B6" stroke-width="1.2"/>
-                                    <polygon points="112,102 180,68 180,30 112,64" fill="rgba(97,197,255,0.16)" stroke="#61C5FF" stroke-width="1.2"/>
-                                    <polygon points="180,68 248,102 248,64 180,30" fill="rgba(251,146,60,0.16)" stroke="#fb923c" stroke-width="1.2"/>
-                                    <polygon points="180,30 248,64 248,102 180,136 112,102 112,64" fill="none" stroke="#fff3c4" stroke-width="1.7" stroke-linejoin="round"/>
-                                    <!-- 3-2-1 Contact Pins -->
-                                    <circle cx="152" cy="102" r="3.6" fill="#7FE7B6"/>
-                                    <circle cx="208" cy="102" r="3.6" fill="#7FE7B6"/>
-                                    <circle cx="180" cy="118" r="3.6" fill="#7FE7B6"/>
-                                    <circle cx="136" cy="70" r="3.6" fill="#61C5FF"/>
-                                    <circle cx="160" cy="54" r="3.6" fill="#61C5FF"/>
-                                    <circle cx="216" cy="68" r="3.6" fill="#fb923c"/>
-                                    <!-- Datum FCF Bar -->
-                                    <rect x="108" y="146" width="144" height="22" rx="4" fill="rgba(8,12,22,0.88)" stroke="rgba(97,197,255,0.5)"/>
-                                    <text x="180" y="161" fill="#fff3c4" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="10" font-weight="700" text-anchor="middle">| ⌖ | Ø0.20 | A | B | C |</text>
-                                  </svg>
-                                </div>
-            </div>
-            <div class="project-content">
-              <h3 class="card-title" data-tab-title="Datum reference frames">3-2-1 Datum Reference Frame Lab · ISO 5459</h3>
-              <p class="summary-copy">Build a datum system one contact at a time and see which degrees of freedom each reference constrains.</p>
-              <div class="card-actions">
-                                  <a href="https://xallace.github.io/iso5459-datum-lab/" target="_blank" rel="noopener noreferrer" class="card-btn primary">
-                                    <span>Open Lab</span>
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
-                                  </a>
-                                  <a href="https://github.com/xallace/iso5459-datum-lab" target="_blank" rel="noopener noreferrer" class="card-btn secondary">
-                                    <span>Source Code</span>
-                                  </a>
-                                </div>
-              <details class="project-notes">
-                <summary>Technical notes <svg width="14" height="14" class="ico i-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-chevron"/></svg></summary>
-                <div class="card-kicker">6-DOF Locking · |A|B|C| vs. |A|C|B| · Common Datum |A-B|</div>
-                <p class="card-text">Interactive inspection lab for DIN EN ISO 5459: orbitable 3D 3-2-1 fixture with animated free-DOF motion, exact SE(2) precedence solver proving why <code>|A|B|C|</code> and <code>|A|C|B|</code> flip Pass/Fail verdicts, Common Datum <code>|A-B|</code> vs. short-seat runout, cast Datum Targets, and an ISO 5459 §7.2.2 frame validator.</p>
-                <div class="card-tags"><span class="tag">ISO 5459</span>
-                    <span class="tag">3D 6-DOF</span>
-                    <span class="tag">SE(2) Precedence</span></div>
-                <div class="card-metrics-strip">
-                                    <div class="metric-cell"><span>6-DOF ENGINE</span></div>
-                                    <div class="metric-cell"><span>ISO 5459</span></div>
-                                    <div class="metric-cell"><span>14 TESTS</span></div>
-                                  </div>
-              </details>
-            </div>
-          </article>
-          <!-- TD-03 · Banana Shaft Lab -->
-          <article id="deck1-3-card" class="project-card" data-project="td-03">
-            <div class="project-media has-art">
-              <div class="card-serial-strip"><span class="serial-code">TD-03 · ISO 14405-1 &amp; 286</span><span class="preview-badge">New · Interactive Lab</span></div>
-              <div class="art-scene art-banana" aria-hidden="true">
-                                  <svg viewBox="0 0 360 190" class="art-svg-bg">
-                                    <defs>
-                                      <radialGradient id="bananaGlow" cx="50%" cy="48%" r="55%">
-                                        <stop offset="0%" stop-color="#FF846A" stop-opacity="0.22"/>
-                                        <stop offset="55%" stop-color="#61C5FF" stop-opacity="0.10"/>
-                                        <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
-                                      </radialGradient>
-                                    </defs>
-                                    <rect width="360" height="190" fill="url(#bananaGlow)"/>
-                                    <line x1="42" y1="96" x2="318" y2="96" stroke="#A4B5CC" stroke-width="0.8" stroke-dasharray="10 4 2 4" opacity="0.5"/>
-                                    <!-- GN circumscribed envelope -->
-                                    <rect x="78" y="60" width="204" height="72" fill="rgba(97,197,255,0.08)" stroke="#61C5FF" stroke-width="1.3" stroke-dasharray="6 4"/>
-                                    <!-- Bent banana shaft -->
-                                    <path d="M84,84 Q180,52 276,84 L276,118 Q180,86 84,118 Z" fill="rgba(251,146,60,0.16)" stroke="#fff3c4" stroke-width="2"/>
-                                    <!-- Two-point LP green jaws -->
-                                    <line x1="180" y1="68" x2="180" y2="102" stroke="#7FE7B6" stroke-width="2"/>
-                                    <rect x="172" y="63" width="16" height="5" fill="#7FE7B6"/>
-                                    <rect x="172" y="102" width="16" height="5" fill="#7FE7B6"/>
-                                    <!-- Envelope E badge -->
-                                    <circle cx="294" cy="52" r="14" fill="rgba(8,12,22,0.88)" stroke="#61C5FF" stroke-width="1.6"/>
-                                    <text x="294" y="57" fill="#61C5FF" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="13" font-weight="800" text-anchor="middle">E</text>
-                                    <text x="180" y="156" fill="#fff3c4" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="10" font-weight="700" text-anchor="middle">Ø20 H7/f7 · LP ✓ vs GN &gt; GX · Ⓔ</text>
-                                  </svg>
-                                </div>
-            </div>
-            <div class="project-content">
-              <h3 class="card-title" data-tab-title="Banana Shaft Lab">Banana Shaft Lab · ISO 14405-1 &amp; ISO 286</h3>
-              <p class="summary-copy">Measure a bent shaft with different size operators and see why a passing diameter can still fail the envelope requirement.</p>
-              <div class="card-actions">
-                                  <a href="https://xallace.github.io/iso14405-banana-shaft/" target="_blank" rel="noopener noreferrer" class="card-btn primary">
-                                    <span>Open Lab</span>
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
-                                  </a>
-                                  <a href="https://github.com/xallace/iso14405-banana-shaft" target="_blank" rel="noopener noreferrer" class="card-btn secondary">
-                                    <span>Source Code</span>
-                                  </a>
-                                </div>
-              <details class="project-notes">
-                <summary>Technical notes <svg width="14" height="14" class="ico i-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-chevron"/></svg></summary>
-                <div class="card-kicker">Size Operators (LP, GG, GX, GN, GC) &amp; Envelope Ⓔ</div>
-                <p class="card-text">Interactive metrology lab demonstrating why a <code>Ø20 H7/f7</code> clearance fit can pass two-point <code>LP</code> checks yet jam in assembly without the Envelope modifier <code>Ⓔ</code> — plus live 3-lobe constant-width orbiform solvers (<code>LP</code>, <code>GG</code>, <code>GN</code>, <code>GX</code>, <code>GC</code>) and official ISO 286-2 fit charts.</p>
-                <div class="card-tags"><span class="tag">ISO 14405-1</span>
-                    <span class="tag">ISO 286-2</span>
-                    <span class="tag">3-Lobe Orbiform</span></div>
-                <div class="card-metrics-strip">
-                                    <div class="metric-cell"><span>ISO 14405-1</span></div>
-                                    <div class="metric-cell"><span>ISO 286-2</span></div>
-                                    <div class="metric-cell"><span>15 TESTS</span></div>
-                                  </div>
-              </details>
-            </div>
-          </article>
-          <!-- TD-04 · General profile -->
-          <article id="deck1-4-card" class="project-card" data-project="td-04">
-            <div class="project-media has-art">
-              <div class="card-serial-strip"><span class="serial-code">TD-04 · DIN EN ISO 22081</span><span class="preview-badge">New · Interactive Lab</span></div>
-              <div class="art-scene art-profile" aria-hidden="true">
-                                  <svg viewBox="0 0 360 190" class="art-svg-bg">
-                                    <defs>
-                                      <radialGradient id="profGlow" cx="50%" cy="48%" r="55%">
-                                        <stop offset="0%" stop-color="#FF846A" stop-opacity="0.22"/>
-                                        <stop offset="55%" stop-color="#7FE7B6" stop-opacity="0.10"/>
-                                        <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
-                                      </radialGradient>
-                                    </defs>
-                                    <rect width="360" height="190" fill="url(#profGlow)"/>
-                                    <!-- Stepped Housing Outer/Inner Profile ⌓ Skin -->
-                                    <path d="M96,128 L264,128 L264,74 Q264,46 214,46 L160,46 L160,72 L96,72 Z" fill="rgba(127,231,182,0.12)" stroke="#7FE7B6" stroke-width="1.5" stroke-dasharray="5 4"/>
-                                    <path d="M108,118 L252,118 L252,74 Q252,56 214,56 L172,56 L172,82 L108,82 Z" fill="rgba(8,12,22,0.55)" stroke="#fff3c4" stroke-width="1.8"/>
-                                    <!-- Shifted actual contour breaching right shoulder -->
-                                    <path d="M114,121 L258,116 L259,70 Q258,42 214,42 L176,53 L176,80 L112,80 Z" fill="none" stroke="#fb923c" stroke-width="2"/>
-                                    <!-- Surface Profile Symbol Badge -->
-                                    <circle cx="294" cy="50" r="15" fill="rgba(8,12,22,0.88)" stroke="#fb923c" stroke-width="1.6"/>
-                                    <path d="M285 55 A9 9 0 0 1 303 55 Z" fill="none" stroke="#fff3c4" stroke-width="1.7" stroke-linejoin="round"/>
-                                    <rect x="86" y="146" width="188" height="22" rx="4" fill="rgba(8,12,22,0.88)" stroke="rgba(255,132,106,0.55)"/>
-                                    <text x="180" y="161" fill="#fff3c4" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="9.6" font-weight="700" text-anchor="middle">| ⌓ | 0.40 | A | B | C |</text>
-                                  </svg>
-                                </div>
-            </div>
-            <div class="project-content">
-              <h3 class="card-title" data-tab-title="General profile">General Profile Lab · ISO 22081 vs. ISO 2768-2</h3>
-              <p class="summary-copy">Compare general profile tolerances and legacy drawing notes, then build the corresponding title-block indication.</p>
-              <div class="card-actions">
-                                  <a href="https://xallace.github.io/iso22081-profile-lab/" target="_blank" rel="noopener noreferrer" class="card-btn primary">
-                                    <span>Open Lab</span>
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
-                                  </a>
-                                  <a href="https://github.com/xallace/iso22081-profile-lab" target="_blank" rel="noopener noreferrer" class="card-btn secondary">
-                                    <span>Source Code</span>
-                                  </a>
-                                </div>
-              <details class="project-notes">
-                <summary>Technical notes <svg width="14" height="14" class="ico i-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-chevron"/></svg></summary>
-                <div class="card-kicker">Surface Profile ⌓ · UZ Offset · 2768-2 Audit &amp; Title-Block Builder</div>
-                <p class="card-text">Interactive lab for ISO 22081: 14× exaggerated general surface profile (<code>⌓</code>) zone with unilateral/unequal <code>UZ</code> offset, datum-locked zone vs. rigid best fit, a 5-feature audit of where <code>ISO 2768</code> leaves the free-form shoulder and the step distance without a clear requirement, and an ISO 22081 title-block checklist.</p>
-                <div class="card-tags"><span class="tag">ISO 22081</span>
-                    <span class="tag">Profile ⌓ &amp; UZ</span>
-                    <span class="tag">2768-2 Migration</span></div>
-                <div class="card-metrics-strip">
-                                    <div class="metric-cell"><span>ISO 22081</span></div>
-                                    <div class="metric-cell"><span>⌓ &amp; UZ</span></div>
-                                    <div class="metric-cell"><span>14 TESTS</span></div>
-                                  </div>
-              </details>
-            </div>
-          </article>
-          <!-- TD-05 · Material requirements -->
-          <article id="deck1-5-card" class="project-card" data-project="td-05">
-            <div class="project-media has-art">
-              <div class="card-serial-strip"><span class="serial-code">TD-05 · DIN EN ISO 2692</span><span class="preview-badge">New · Interactive Lab</span></div>
-              <div class="art-scene art-mmr" aria-hidden="true">
-                                  <svg viewBox="0 0 360 190" class="art-svg-bg">
-                                    <defs>
-                                      <radialGradient id="mmrGlow" cx="50%" cy="48%" r="55%">
-                                        <stop offset="0%" stop-color="#7FE7B6" stop-opacity="0.22"/>
-                                        <stop offset="55%" stop-color="#61C5FF" stop-opacity="0.10"/>
-                                        <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
-                                      </radialGradient>
-                                    </defs>
-                                    <rect width="360" height="190" fill="url(#mmrGlow)"/>
-                                    <!-- Expanded Bonus Zone + Fixed RFS + Inscribed ± Square -->
-                                    <circle cx="180" cy="86" r="54" fill="rgba(127,231,182,0.12)" stroke="#7FE7B6" stroke-width="1.6" stroke-dasharray="6 4"/>
-                                    <circle cx="180" cy="86" r="36" fill="rgba(97,197,255,0.14)" stroke="#61C5FF" stroke-width="1.5"/>
-                                    <rect x="154.5" y="60.5" width="51" height="51" fill="none" stroke="#fff3c4" stroke-width="1.2" opacity="0.7"/>
-                                    <line x1="112" y1="86" x2="248" y2="86" stroke="#A4B5CC" stroke-width="0.7" opacity="0.45"/>
-                                    <line x1="180" y1="22" x2="180" y2="146" stroke="#A4B5CC" stroke-width="0.7" opacity="0.45"/>
-                                    <line x1="180" y1="86" x2="218" y2="62" stroke="#7FE7B6" stroke-width="1.8"/>
-                                    <circle cx="218" cy="62" r="4.2" fill="#7FE7B6" stroke="#fff3c4" stroke-width="1.4"/>
-                                    <!-- Modifier M Badge -->
-                                    <circle cx="292" cy="52" r="14" fill="rgba(8,12,22,0.88)" stroke="#7FE7B6" stroke-width="1.6"/>
-                                    <text x="292" y="57" fill="#7FE7B6" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="13" font-weight="800" text-anchor="middle">M</text>
-                                    <rect x="96" y="148" width="168" height="22" rx="4" fill="rgba(8,12,22,0.88)" stroke="rgba(127,231,182,0.5)"/>
-                                    <text x="180" y="163" fill="#fff3c4" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="9.8" font-weight="700" text-anchor="middle">| ⌖ | Ø0.20 Ⓜ | +57% Ø |</text>
-                                  </svg>
-                                </div>
-            </div>
-            <div class="project-content">
-              <h3 class="card-title" data-tab-title="Material requirements">MMR / LMR Bonus Tolerance Lab · ISO 2692</h3>
-              <p class="summary-copy">Adjust the actual feature size and see its effect on the virtual boundary, positional allowance and minimum wall.</p>
-              <div class="card-actions">
-                                  <a href="https://xallace.github.io/iso2692-mmr-lab/" target="_blank" rel="noopener noreferrer" class="card-btn primary">
-                                    <span>Open Lab</span>
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
-                                  </a>
-                                  <a href="https://github.com/xallace/iso2692-mmr-lab" target="_blank" rel="noopener noreferrer" class="card-btn secondary">
-                                    <span>Source Code</span>
-                                  </a>
-                                </div>
-              <details class="project-notes">
-                <summary>Technical notes <svg width="14" height="14" class="ico i-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-chevron"/></svg></summary>
-                <div class="card-kicker">Virtual Condition MMVS · +57% Ø vs. ± · LMR Min Wall</div>
-                <p class="card-text">Interactive lab for DIN EN ISO 2692: draggable clearance-hole &amp; pin <code>MMVS</code> functional gauge proving how <code>Ⓜ</code> rescues valid parts from scrap, Zero-at-MMC (<code>Ø0 Ⓜ</code>) &amp; Reciprocity (<code>Ⓜ Ⓡ</code>), exact <code>+57.08%</code> cylindrical <code>Ø</code> vs. <code>±</code> batch scatter, and Least Material Requirement (<code>Ⓛ</code>) minimum wall protection.</p>
-                <div class="card-tags"><span class="tag">ISO 2692</span>
-                    <span class="tag">MMVS Gauge</span>
-                    <span class="tag">+57% Ø Zone</span></div>
-                <div class="card-metrics-strip">
-                                    <div class="metric-cell"><span>ISO 2692</span></div>
-                                    <div class="metric-cell"><span>MMVS / LMVS</span></div>
-                                    <div class="metric-cell"><span>14 TESTS</span></div>
-                                  </div>
-              </details>
-            </div>
-          </article>
-          <!-- TD-06 · Straightness Lab -->
-          <article id="deck1-6-card" class="project-card" data-project="td-06">
-            <div class="project-media has-art">
-              <div class="card-serial-strip"><span class="serial-code">TD-06 · ISO 1101:2017</span><span class="preview-badge">New · 3D Inspection Lab</span></div>
-              <div class="art-scene art-iso1101" aria-hidden="true">
-                                  <svg viewBox="0 0 360 190" class="art-svg-bg">
-                                    <defs>
-                                      <radialGradient id="isoGlow" cx="50%" cy="45%" r="55%">
-                                        <stop offset="0%" stop-color="#f97316" stop-opacity="0.22"/>
-                                        <stop offset="55%" stop-color="#61C5FF" stop-opacity="0.10"/>
-                                        <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
-                                      </radialGradient>
-                                      <linearGradient id="isoPlane" x1="0" y1="0" x2="1" y2="1">
-                                        <stop offset="0%" stop-color="#fb923c" stop-opacity="0.34"/>
-                                        <stop offset="100%" stop-color="#61C5FF" stop-opacity="0.08"/>
-                                      </linearGradient>
-                                    </defs>
-                                    <rect width="360" height="190" fill="url(#isoGlow)"/>
-                                    <g class="geo-spin-slow" style="transform-origin:180px 96px;" opacity="0.35">
-                                      <circle cx="180" cy="96" r="76" fill="none" stroke="#F4AC63" stroke-width="0.9" stroke-dasharray="6 9"/>
-                                      <circle cx="180" cy="96" r="54" fill="none" stroke="#61C5FF" stroke-width="0.8" stroke-dasharray="16 6"/>
-                                    </g>
-                                    <polygon points="82,118 232,68 278,104 128,154" fill="url(#isoPlane)" stroke="#fb923c" stroke-width="1.3"/>
-                                    <path d="M96 122 C136 96, 178 134, 214 98 S256 110, 266 92" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/>
-                                    <line x1="92" y1="86" x2="262" y2="58" stroke="#61C5FF" stroke-width="1.1" stroke-dasharray="4 3"/>
-                                    <circle cx="178" cy="111" r="4.5" fill="#fb923c" stroke="#fff3c4" stroke-width="1.4"/>
-                                    <rect x="116" y="42" width="128" height="22" rx="4" fill="rgba(8,12,22,0.85)" stroke="rgba(244,172,99,0.5)"/>
-                                    <text x="180" y="57" fill="#fff3c4" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle">—  ⟨[ // | A ]  MZS</text>
-                                  </svg>
-                                </div>
-            </div>
-            <div class="project-content">
-              <h3 class="card-title" data-tab-title="Straightness Lab">Straightness Lab · ISO 1101 Plane Indicators</h3>
-              <p class="summary-copy">Move the intersection and orientation planes to see exactly which line is measured and how its deviation is calculated.</p>
-              <div class="card-actions">
-                                  <a href="https://xallace.github.io/iso1101-straightness/" target="_blank" rel="noopener noreferrer" class="card-btn primary">
-                                    <span>Open 3D Lab</span>
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
-                                  </a>
-                                  <a href="https://github.com/xallace/iso1101-straightness" target="_blank" rel="noopener noreferrer" class="card-btn secondary">
-                                    <span>Source Code</span>
-                                  </a>
-                                </div>
-              <details class="project-notes">
-                <summary>Technical notes <svg width="14" height="14" class="ico i-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-chevron"/></svg></summary>
-                <div class="card-kicker">Intersection &amp; Orientation Planes · Chebyshev MZS</div>
-                <p class="card-text">3D &amp; 2D inspection lab demonstrating ISO 1101 Intersection Plane Indicators (<code>⟨[ // | A ]</code>, <code>⟨[ ⊥ | A ]</code>)
-                    and Orientation Plane Indicators (<code>⟨[ ⊥ | A ]⟩</code>, <code>⟨[ // | B ]⟩</code>) with exact Chebyshev minimum-zone solvers, animated probes, and the Ruled Twist Paradox.</p>
-                <div class="card-tags"><span class="tag">Three.js 3D</span>
-                    <span class="tag">DIN EN ISO 1101</span>
-                    <span class="tag">Chebyshev MZS</span>
-                    <span class="tag">Plane Indicators</span></div>
-                <div class="card-metrics-strip">
-                                    <div class="metric-cell"><span>3D ENGINE</span></div>
-                                    <div class="metric-cell"><span>CHEBYSHEV MZS</span></div>
-                                    <div class="metric-cell"><span>STANDARDS</span></div>
-                                  </div>
-              </details>
-            </div>
-          </article>
-          <!-- TD-07 · MBD &amp; semantic PMI -->
-          <article id="deck1-7-card" class="project-card" data-project="td-07">
-            <div class="project-media has-art">
-              <div class="card-serial-strip"><span class="serial-code">TD-07 · ISO 16792 · STEP AP242</span><span class="preview-badge">New · 3D MBD Studio</span></div>
-              <div class="art-scene art-mbd" aria-hidden="true">
-                                  <svg viewBox="0 0 360 190" class="art-svg-bg">
-                                    <defs>
-                                      <radialGradient id="mbdGlow" cx="50%" cy="48%" r="55%">
-                                        <stop offset="0%" stop-color="#61C5FF" stop-opacity="0.24"/>
-                                        <stop offset="55%" stop-color="#7FE7B6" stop-opacity="0.10"/>
-                                        <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
-                                      </radialGradient>
-                                    </defs>
-                                    <rect width="360" height="190" fill="url(#mbdGlow)"/>
-                                    <!-- Isometric FLG-42 base flange -->
-                                    <polygon points="180,138 96,102 180,66 264,102" fill="rgba(17,23,34,0.82)" stroke="#E7EEF9" stroke-width="1.5" stroke-linejoin="round"/>
-                                    <polygon points="96,102 180,138 180,148 96,112" fill="rgba(127,231,182,0.28)" stroke="#7FE7B6" stroke-width="1.3" stroke-linejoin="round"/>
-                                    <polygon points="180,138 264,102 264,112 180,148" fill="rgba(15,21,31,0.88)" stroke="#A4B5CC" stroke-width="1.2" stroke-linejoin="round"/>
-                                    <!-- Cylindrical bearing boss & cyan H7 bore -->
-                                    <path d="M144,92 L144,68 A36,16 0 0 1 216,68 L216,92 A36,16 0 0 1 144,92 Z" fill="rgba(17,23,34,0.90)" stroke="#E7EEF9" stroke-width="1.5"/>
-                                    <ellipse cx="180" cy="68" rx="36" ry="16" fill="rgba(15,21,31,0.92)" stroke="#E7EEF9" stroke-width="1.4"/>
-                                    <ellipse cx="180" cy="68" rx="23" ry="10" fill="rgba(97,197,255,0.34)" stroke="#61C5FF" stroke-width="1.8"/>
-                                    <!-- Section A-A vertical cut plane -->
-                                    <line x1="180" y1="36" x2="180" y2="146" stroke="#61C5FF" stroke-width="1.2" stroke-dasharray="5 3" opacity="0.72"/>
-                                    <!-- Smooth C1 Bezier leaders -->
-                                    <path d="M168,68 C132,68 118,44 96,44" fill="none" stroke="#61C5FF" stroke-width="1.6"/>
-                                    <circle cx="168" cy="68" r="3.4" fill="#61C5FF" stroke="#E7EEF9" stroke-width="1"/>
-                                    <rect x="20" y="34" width="76" height="20" rx="4" fill="rgba(14,23,34,0.92)" stroke="#61C5FF" stroke-width="1.2"/>
-                                    <text x="58" y="47" fill="#E7EEF9" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8.6" font-weight="700" text-anchor="middle">Ø42 H7 Ⓜ</text>
-                                    <path d="M214,82 C238,82 248,46 266,46" fill="none" stroke="#7FE7B6" stroke-width="1.4"/>
-                                    <circle cx="214" cy="82" r="3.2" fill="#7FE7B6"/>
-                                    <rect x="266" y="36" width="76" height="20" rx="4" fill="rgba(14,23,34,0.92)" stroke="#7FE7B6" stroke-width="1.2"/>
-                                    <text x="304" y="49" fill="#7FE7B6" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8.2" font-weight="700" text-anchor="middle">#204 FACE</text>
-                                    <!-- Semantic PMI bar -->
-                                    <rect x="74" y="154" width="212" height="22" rx="4" fill="rgba(8,12,22,0.90)" stroke="rgba(97,197,255,0.52)"/>
-                                    <text x="180" y="169" fill="#E7EEF9" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="9.4" font-weight="700" text-anchor="middle">| ⌖ | Ø0.04 Ⓜ | A | B | C | · CODE 5</text>
-                                  </svg>
-                                </div>
-            </div>
-            <div class="project-content">
-              <h3 class="card-title" data-tab-title="MBD &amp; semantic PMI">MBD &amp; Semantic 3D PMI Studio · ISO 16792</h3>
-              <p class="summary-copy">Select a model face or an annotation to inspect their relationship. Compare semantic product information with a purely graphical callout.</p>
-              <div class="card-actions">
-                                  <a href="https://xallace.github.io/iso16792-mbd-lab/" target="_blank" rel="noopener noreferrer" class="card-btn primary">
-                                    <span>Open 3D Studio</span>
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
-                                  </a>
-                                  <a href="https://github.com/xallace/iso16792-mbd-lab" target="_blank" rel="noopener noreferrer" class="card-btn secondary">
-                                    <span>Source Code</span>
-                                  </a>
-                                  <a href="https://xallace.github.io/pla100-mbd-studio/" target="_blank" rel="noopener noreferrer" class="card-btn secondary" title="The same method applied to a real assembly: PLA-100 v3, 174 solids, 1,887 STEP faces">
-                                    <span>Applied: PLA-100 assembly</span>
-                                  </a>
-                                </div>
-              <details class="project-notes">
-                <summary>Technical notes <svg width="14" height="14" class="ico i-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-chevron"/></svg></summary>
-                <div class="card-kicker">3D Annotation Planes · B-Rep Associativity · STEP AP242 &amp; Codes 1–5</div>
-                <p class="card-text">Interactive 3D Model-Based Definition workbench for <code>FLG-42</code> (12 raycastable B-Rep face groups): 5 saved views (<code>§5.6</code>), live GPU <code>Section A–A</code>, 3D annotation planes (<code>§7.3.4</code>), bidirectional face/PMI queries (<code>§7.3.8</code>), <code>ISO 22081</code> vs. <code>ISO 2768-mK</code> orphan-face coverage audit, live <code>Ø42 H7</code> / <code>4× Ø6.6 H13</code> <code>MMVS</code> bonus slider, semantic vs. graphical <code>STEP AP242</code> entity inspector, and <code>Annex A</code> Codes <code>1–5</code>.</p>
-                <div class="card-tags"><span class="tag">ISO 16792</span>
-                    <span class="tag">STEP AP242</span>
-                    <span class="tag">Three.js 3D PMI</span>
-                    <span class="tag">ISO 22081 Audit</span></div>
-                <div class="card-metrics-strip">
-                                    <div class="metric-cell"><span>12 B-REP FACES</span></div>
-                                    <div class="metric-cell"><span>STEP AP242</span></div>
-                                    <div class="metric-cell"><span>20 TESTS</span></div>
-                                  </div>
-              </details>
-            </div>
-          </article>
-          <!-- TD-08 · Tolerance stack-up -->
-          <article id="deck1-8-card" class="project-card" data-project="td-08">
-            <div class="project-media has-art">
-              <div class="card-serial-strip"><span class="serial-code">TD-08 · ISO 286 · RSS &amp; MONTE CARLO</span><span class="preview-badge">New · 10k Monte Carlo</span></div>
-              <div class="art-scene art-stack" aria-hidden="true">
-                                  <svg viewBox="0 0 360 190" class="art-svg-bg">
-                                    <defs>
-                                      <radialGradient id="stackGlow" cx="50%" cy="48%" r="55%">
-                                        <stop offset="0%" stop-color="#7FE7B6" stop-opacity="0.24"/>
-                                        <stop offset="55%" stop-color="#61C5FF" stop-opacity="0.10"/>
-                                        <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
-                                      </radialGradient>
-                                    </defs>
-                                    <rect width="360" height="190" fill="url(#stackGlow)"/>
-                                    <!-- Signed vector loop at top -->
-                                    <line x1="54" y1="44" x2="302" y2="44" stroke="#7FE7B6" stroke-width="2"/>
-                                    <polygon points="306,44 298,40 298,48" fill="#7FE7B6"/>
-                                    <line x1="302" y1="56" x2="188" y2="56" stroke="#61C5FF" stroke-width="1.8" stroke-dasharray="5 3"/>
-                                    <polygon points="184,56 192,52 192,60" fill="#61C5FF"/>
-                                    <line x1="184" y1="68" x2="80" y2="68" stroke="#61C5FF" stroke-width="1.8" stroke-dasharray="5 3"/>
-                                    <polygon points="76,68 84,64 84,72" fill="#61C5FF"/>
-                                    <line x1="54" y1="78" x2="76" y2="78" stroke="#FF846A" stroke-width="2.2"/>
-                                    <text x="180" y="38" fill="#A4B5CC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8.2" text-anchor="middle">A1 +38.00 → A2 −12.00 → A3 −22.35 → GAP G</text>
-                                    <!-- 10,000-trial Gaussian distribution + LSL/USL gates -->
-                                    <path d="M58,140 L108,140 C138,140 154,84 180,84 C206,84 222,140 252,140 L302,140 Z" fill="rgba(127,231,182,0.22)" stroke="#7FE7B6" stroke-width="2"/>
-                                    <line x1="94" y1="84" x2="94" y2="144" stroke="#ff695d" stroke-width="1.5" stroke-dasharray="4 3"/>
-                                    <line x1="266" y1="84" x2="266" y2="144" stroke="#ff695d" stroke-width="1.5" stroke-dasharray="4 3"/>
-                                    <line x1="180" y1="80" x2="180" y2="144" stroke="#E7EEF9" stroke-width="1.2" opacity="0.7"/>
-                                    <text x="94" y="152" fill="#ff695d" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8" text-anchor="middle">LSL</text>
-                                    <text x="266" y="152" fill="#ff695d" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8" text-anchor="middle">USL</text>
-                                    <rect x="82" y="156" width="196" height="22" rx="4" fill="rgba(8,12,22,0.90)" stroke="rgba(127,231,182,0.52)"/>
-                                    <text x="180" y="171" fill="#E7EEF9" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="9.4" font-weight="700" text-anchor="middle">Cpk 2.32 · 10k MC · ISO 286-2</text>
-                                  </svg>
-                                </div>
-            </div>
-            <div class="project-content">
-              <h3 class="card-title" data-tab-title="Tolerance stack-up">Statistical Tolerance Stack-Up &amp; Cpk Lab</h3>
-              <p class="summary-copy">Explore how individual dimensions combine. Compare worst-case limits, root sum of squares and a Monte Carlo simulation.</p>
-              <div class="card-actions">
-                                  <a href="https://xallace.github.io/tolerance-stack-lab/" target="_blank" rel="noopener noreferrer" class="card-btn primary">
-                                    <span>Open Lab</span>
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
-                                  </a>
-                                  <a href="https://github.com/xallace/tolerance-stack-lab" target="_blank" rel="noopener noreferrer" class="card-btn secondary">
-                                    <span>Source Code</span>
-                                  </a>
-                                </div>
-              <details class="project-notes">
-                <summary>Technical notes <svg width="14" height="14" class="ico i-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-chevron"/></svg></summary>
-                <div class="card-kicker">Worst-Case vs. RSS &amp; 10,000× Monte Carlo · ISO 286 Fits · Ⓜ Bonus</div>
-                <p class="card-text">Signed 1D vector-loop &amp; cross-section lab comparing Arithmetic Worst-Case, RSS, Bender <code>1.5×</code>, and deterministic 10,000-trial Monte Carlo (<code>Mulberry32</code>) with Pareto <code>% σ²</code> drivers, verified <code>DIN EN ISO 286-2</code> fits (<code>Roloff/Matek</code> Ch. 2 benchmarks: <code>40g8</code>, <code>140H7/k6</code>, Ex. 2.3), <code>ISO 2692 Ⓜ</code> fastener bonus yield rescue, and Lagrange minimum-cost allocation.</p>
-                <div class="card-tags"><span class="tag">ISO 286-2</span>
-                    <span class="tag">10k Monte Carlo</span>
-                    <span class="tag">ISO 2692 Ⓜ</span>
-                    <span class="tag">Lagrange Cost</span></div>
-                <div class="card-metrics-strip">
-                                    <div class="metric-cell"><span>10K MONTE CARLO</span></div>
-                                    <div class="metric-cell"><span>ISO 286-2</span></div>
-                                    <div class="metric-cell"><span>21 TESTS</span></div>
-                                  </div>
-              </details>
-            </div>
-          </article>
-          </div>
+          <div class="tech-folder-grid tab-deck" role="region" aria-label="Technical Design" data-category="technical-design"></div>
         </details>
       </div>
       <div class="collection" id="simulations-panel">
         <details class="tech-folder" open>
           <summary class="collection-caption"><h2>Simulations</h2><span>Interactive models · CAD, statics &amp; kinematics</span><span class="collapse-label"><svg width="15" height="15" class="ico i-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-chevron"/></svg></span></summary>
-          <div class="projects-grid tab-deck" role="region" aria-label="Simulations">
-          <!-- CAD-01 · PLA-100 linear axis -->
-          <article id="deck2-1-card" class="project-card featured" data-project="cad-01">
-            <div class="project-media has-art">
-              <div class="card-serial-strip"><span class="serial-code">CAD-01 · 21 BOM · 174 SOLIDS</span><span class="preview-badge">v3 · Piloted Sandwich</span></div>
-              <div class="art-scene art-pla" aria-hidden="true">
-                              <svg viewBox="0 0 360 190" class="art-svg-bg">
-                                <defs>
-                                  <radialGradient id="plaGlow" cx="50%" cy="52%" r="55%">
-                                    <stop offset="0%" stop-color="#61C5FF" stop-opacity="0.22"/>
-                                    <stop offset="65%" stop-color="#7FE7B6" stop-opacity="0.10"/>
-                                    <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
-                                  </radialGradient>
-                                </defs>
-                                <rect width="360" height="190" fill="url(#plaGlow)"/>
-                                <line x1="40" y1="98" x2="320" y2="98" stroke="#F4AC63" stroke-width="0.9" stroke-dasharray="10 4 2 4" opacity="0.5"/>
-                                <rect x="64" y="84" width="232" height="28" rx="4" fill="rgba(16,25,39,0.88)" stroke="rgba(97,197,255,0.5)" stroke-width="1.3"/>
-                                <line x1="78" y1="98" x2="282" y2="98" stroke="#A4B5CC" stroke-width="5" stroke-dasharray="3 3"/>
-                                <g class="pla-carriage-anim">
-                                  <rect x="148" y="68" width="64" height="58" rx="6" fill="rgba(9,109,170,0.85)" stroke="#fff3c4" stroke-width="1.5"/>
-                                  <text x="180" y="101" fill="#ffffff" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="11" font-weight="800" text-anchor="middle">PLA-100</text>
-                                </g>
-                                <text x="180" y="156" fill="#7FE7B6" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="10" text-anchor="middle">SFU1204 RH · 66 mm Track · Ø52 Sandwich</text>
-                              </svg>
-                            </div>
-            </div>
-            <div class="project-content">
-              <h3 class="card-title" data-tab-title="PLA-100 linear axis">PLA-100 v3 · Modular Precision Linear Axis</h3>
-              <p class="summary-copy">Inspect the modular linear axis, step through assembly, measure its components or download the complete STEP model.</p>
-              <div class="card-actions">
-                              <a href="pla-100.html" class="card-btn primary">
-                                <span>Open 3D Inspector</span>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
-                              </a>
-                              <a href="models/PLA-100-00-00_Gesamtbaugruppe.step" download="PLA-100_v3_Modular_Linear_Axis.step" class="card-btn secondary">
-                                <span>STEP (4.0 MB)</span>
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                              </a>
-                              <a href="https://xallace.github.io/pla100-mbd-studio/" target="_blank" rel="noopener noreferrer" class="card-btn secondary" title="Semantic PMI linked to the STEP faces, coverage audit and review exports">
-                                <span>Product Definition (MBD)</span>
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
-                              </a>
-                            </div>
-              <details class="project-notes">
-                <summary>Technical notes <svg width="14" height="14" class="ico i-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-chevron"/></svg></summary>
-                <div class="card-kicker">Ø52 Piloted Sandwich Carrier · 66 mm MGN12H Track &amp; DIN Sizing</div>
-                <p class="card-text">Revised v3 B-Rep assembly (21 BOM items, 174 solids, 4.61 kg computed mass): widened 66 mm MGN12H guide track (Datum B shoulder at Y=27 mm),
-                redesigned 88 mm Left Sandwich Motor Carrier piloted onto the Left Fixed Bearing Plate via a Ø52 spigot and clamped with 4× M5×80 tie-bolts,
-                58-turn RH helical SFU1204 ball screw, 7001-B duplex &amp; 6001 bearings, reinforced Y=52 mm M8 limit brackets &amp; extended DC01 flag,
-                coaxial 8-step assembly sequence, sections A-A / B-B / C-C, 3D ruler, synchronized 2D ISO 128 sheet, and live DIN 69051 / ISO 281 sizing.</p>
-                <div class="card-tags"><span class="tag">0.00 mm³ Sweep</span>
-                <span class="tag">Ø52 Sandwich Carrier</span>
-                <span class="tag">66 mm MGN12H Track</span>
-                <span class="tag">DIN 69051 / ISO 281</span>
-                <span class="tag">STEP AP214</span></div>
-                <div class="card-metrics-strip">
-                                <div class="metric-cell"><span>21 BOM · 174</span></div>
-                                <div class="metric-cell"><span>Ø52 SANDWICH</span></div>
-                                <div class="metric-cell"><span>DIN SIZING</span></div>
-                              </div>
-              </details>
-            </div>
-          </article>
-          <!-- SIM-01 · JM35 Drone Works -->
-          <article id="deck2-2-card" class="project-card" data-project="sim-01">
-            <div class="project-media has-art">
-              <div class="card-serial-strip"><span class="serial-code">SIM-01 · THREE.JS</span><span class="preview-badge">Factory Sim</span></div>
-              <div class="art-scene" aria-hidden="true">
-                              <svg viewBox="0 0 360 190" class="art-svg-bg">
-                                <defs>
-                                  <radialGradient id="droneGlow" cx="50%" cy="46%" r="55%">
-                                    <stop offset="0%" stop-color="#FF846A" stop-opacity="0.22"/>
-                                    <stop offset="65%" stop-color="#F4AC63" stop-opacity="0.08"/>
-                                    <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
-                                  </radialGradient>
-                                </defs>
-                                <rect width="360" height="190" fill="url(#droneGlow)"/>
-                                <g stroke="#FF846A" stroke-width="2.4" fill="none" stroke-linecap="round">
-                                  <path d="M162 40 L198 76 M198 40 L162 76"/>
-                                  <circle cx="162" cy="40" r="11"/><circle cx="198" cy="40" r="11"/>
-                                  <circle cx="162" cy="76" r="11"/><circle cx="198" cy="76" r="11"/>
-                                </g>
-                                <rect x="174" y="50" width="12" height="16" rx="3" fill="#FF846A"/>
-                                <path d="M40 120 L320 120" fill="none" stroke="#F4AC63" stroke-width="2" stroke-dasharray="6 4"/>
-                                <path d="M160 120 L160 146 L196 146" fill="none" stroke="#ff695d" stroke-width="1.4" stroke-dasharray="4 3" opacity="0.8"/>
-                                <g fill="#0f151f" stroke="#FF846A" stroke-width="1.3">
-                                  <rect x="33" y="113" width="14" height="14" rx="3"/><rect x="73" y="113" width="14" height="14" rx="3"/>
-                                  <rect x="113" y="113" width="14" height="14" rx="3"/><rect x="153" y="113" width="14" height="14" rx="3"/>
-                                  <rect x="193" y="113" width="14" height="14" rx="3"/><rect x="233" y="113" width="14" height="14" rx="3"/>
-                                  <rect x="273" y="113" width="14" height="14" rx="3"/><rect x="313" y="113" width="14" height="14" rx="3"/>
-                                </g>
-                                <g fill="rgba(244,172,99,0.3)" stroke="#F4AC63" stroke-width="1.1">
-                                  <rect x="268" y="90" width="11" height="9" rx="1.5"/><rect x="281" y="90" width="11" height="9" rx="1.5"/>
-                                  <rect x="268" y="80" width="11" height="9" rx="1.5"/><rect x="281" y="80" width="11" height="9" rx="1.5"/>
-                                </g>
-                                <text x="180" y="172" fill="#fed7aa" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="10" text-anchor="middle">8 Stations · QC Gate · JM35 CAD Viewer</text>
-                              </svg>
-                            </div>
-            </div>
-            <div class="project-content">
-              <h3 class="card-title" data-tab-title="JM35 Drone Works">JM35 Drone Works · Interactive Factory</h3>
-              <p class="summary-copy">Follow a quadcopter through cutting, soldering, assembly and quality control to the packing station.</p>
-              <div class="card-actions">
-                              <a href="drone-works/" class="card-btn primary">
-                                <span>Open Factory</span>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
-                              </a>
-                            </div>
-              <details class="project-notes">
-                <summary>Technical notes <svg width="14" height="14" class="ico i-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-chevron"/></svg></summary>
-                <div class="card-kicker">Cutting, Soldering, Assembly, QC Gate, Packing &amp; Palletizing</div>
-                <p class="card-text">Interactive 3D factory for the JM35 FPV quad: frame cutting (laser or CNC router), PCB soldering, final assembly, a quality gate with rework line, packing, palletizing in four-box pallets, storage and shipping. Follow one unit on the factory tour, override the next test, set the pallet route, or open the JM35 CAD assembly (59 parts) with an exploded view. Layout and cycle times are illustrative.</p>
-                <div class="card-tags"><span class="tag">Three.js r160</span>
-                <span class="tag">8 Stations</span>
-                <span class="tag">QC Gate &amp; Rework</span>
-                <span class="tag">CAD Part Viewer</span></div>
-                <div class="card-metrics-strip">
-                                <div class="metric-cell"><span>8 STATIONS</span></div>
-                                <div class="metric-cell"><span>QC GATE</span></div>
-                                <div class="metric-cell"><span>CAD VIEWER</span></div>
-                              </div>
-              </details>
-            </div>
-          </article>
-          <!-- SIM-02 · BeamLab -->
-          <article id="deck2-3-card" class="project-card" data-project="sim-02">
-            <div class="project-media has-art">
-              <div class="card-serial-strip"><span class="serial-code">SIM-02 · STATICS</span><span class="preview-badge">Beam Lab · StructX 001</span></div>
-              <div class="art-scene" aria-hidden="true">
-                              <svg viewBox="0 0 360 190" class="art-svg-bg">
-                                <defs>
-                                  <radialGradient id="beamGlow" cx="50%" cy="50%" r="55%">
-                                    <stop offset="0%" stop-color="#FF846A" stop-opacity="0.22"/>
-                                    <stop offset="65%" stop-color="#b45309" stop-opacity="0.10"/>
-                                    <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
-                                  </radialGradient>
-                                </defs>
-                                <rect width="360" height="190" fill="url(#beamGlow)"/>
-                                <g stroke="#fb923c" stroke-width="1.3" opacity="0.72">
-                                  <line x1="90" y1="48" x2="90" y2="70"/><line x1="135" y1="48" x2="135" y2="70"/>
-                                  <line x1="180" y1="48" x2="180" y2="70"/><line x1="225" y1="48" x2="225" y2="70"/>
-                                  <line x1="270" y1="48" x2="270" y2="70"/>
-                                </g>
-                                <line x1="76" y1="74" x2="284" y2="74" stroke="#fff3c4" stroke-width="3.2" stroke-linecap="round"/>
-                                <polygon points="76,77 68,91 84,91" fill="none" stroke="#F4AC63" stroke-width="1.5"/>
-                                <circle cx="284" cy="84" r="6" fill="none" stroke="#F4AC63" stroke-width="1.5"/>
-                                <path d="M76 74 Q180 144 284 74" fill="rgba(255,132,106,0.16)" stroke="#fb923c" stroke-width="2.2" stroke-dasharray="5 3"/>
-                                <text x="180" y="158" fill="#fed7aa" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="10" text-anchor="middle">M_max = wL²/8 · δ_max = 5wL⁴/384EI</text>
-                              </svg>
-                            </div>
-            </div>
-            <div class="project-content">
-              <h3 class="card-title" data-tab-title="BeamLab">BeamLab · Simply Supported Beam with UDL</h3>
-              <p class="summary-copy">Change a distributed load and compare shear force, bending moment and stress along a simply supported beam.</p>
-              <div class="card-actions">
-                              <a href="beam-calculator/" class="card-btn primary">
-                                <span>Open Calculator</span>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
-                              </a>
-                              <a href="https://structx.com/Beam_Formulas_001.html" target="_blank" rel="noopener noreferrer" class="card-btn secondary">
-                                <span>StructX Reference</span>
-                              </a>
-                            </div>
-              <details class="project-notes">
-                <summary>Technical notes <svg width="14" height="14" class="ico i-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-chevron"/></svg></summary>
-                <div class="card-kicker">Beam Statics · SFD, BMD, Cut-Section &amp; Fiber Stress</div>
-                <p class="card-text">Interactive adaptation of <i>StructX Beam Formulas 001</i>: synchronized FBD, shear <i>V</i>(<i>x</i>), bending moment <i>M</i>(<i>x</i>), and elastic deflection &delta;(<i>x</i>) plates paired with a live Method-of-Sections free-body cut, cross-section fiber stress profile, 7-stop guided tour, and step-by-step KaTeX math.</p>
-                <div class="card-tags"><span class="tag">Method-of-Sections Cut</span>
-                <span class="tag">7-Stop Guided Tour</span>
-                <span class="tag">Eurocode &amp; AISC</span></div>
-                <div class="card-metrics-strip">
-                                <div class="metric-cell"><span>PROFILES</span></div>
-                                <div class="metric-cell"><span>V(X) / M(X)</span></div>
-                                <div class="metric-cell"><span>EUROCODE</span></div>
-                              </div>
-              </details>
-            </div>
-          </article>
-          <!-- SIM-03 · Vehicle dynamics -->
-          <article id="deck2-4-card" class="project-card" data-project="sim-03">
-            <div class="project-media has-art">
-              <div class="card-serial-strip"><span class="serial-code">SIM-03 · 10 MODULES · 164 CHECKS</span><span class="preview-badge">Unified · 3D + 2D · Live</span></div>
-              <div class="art-scene multi-art" aria-hidden="true" style="inset: 0; padding: 48px 22px 16px 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 1fr 1.04fr 1fr; gap: 9px; align-items: stretch; transform: translate3d(var(--pan-x, 0px), var(--pan-y, 0px), 0px);">
-                              <div style="position: absolute; inset: 0; background: radial-gradient(circle at 50% 48%, rgba(141,162,188, 0.20) 0%, rgba(255,132,106, 0.08) 56%, transparent 100%); pointer-events: none;"></div>
-
-                              <!-- Tile 1 (Row 1 Left): Lab 1 · Rolling Resistance -->
-                              <div style="position: relative; border-radius: 8px; background: rgba(14,23,34, 0.88); border: 1px solid rgba(127,231,182, 0.42); overflow: hidden;">
-                                <svg viewBox="0 0 160 112" style="width: 100%; height: 100%; display: block;">
-                                  <g stroke="rgba(231,238,249,0.065)" stroke-width="0.7">
-                                    <line x1="0" y1="36" x2="160" y2="36"/><line x1="0" y1="74" x2="160" y2="74"/>
-                                    <line x1="56" y1="18" x2="56" y2="112"/><line x1="110" y1="18" x2="110" y2="112"/>
-                                  </g>
-                                  <text x="8" y="13" fill="#7FE7B6" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8.2" font-weight="700">LAB 1</text>
-                                  <text x="152" y="13" fill="#8DA2BC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.4" text-anchor="end">§2.1 · fR</text>
-                                  <!-- Road + deflected contact patch -->
-                                  <line x1="10" y1="74" x2="108" y2="74" stroke="#8DA2BC" stroke-width="1.2"/>
-                                  <line x1="42" y1="74" x2="72" y2="74" stroke="#7FE7B6" stroke-width="2.6" stroke-linecap="round"/>
-                                  <!-- Deflected radial tyre + slowly turning spokes -->
-                                  <path d="M42.5 74 A24 24 0 1 1 71.5 74 Z" fill="rgba(231,238,249,0.065)" stroke="#E7EEF9" stroke-width="1.6"/>
-                                  <circle cx="57" cy="54" r="14" fill="#0E1722" stroke="#A4B5CC" stroke-width="1.1"/>
-                                  <g class="geo-spin-slow" style="transform-origin: 57px 54px;" stroke="#8DA2BC" stroke-width="1">
-                                    <line x1="57" y1="41" x2="57" y2="67"/>
-                                    <line x1="44.6" y1="49.8" x2="69.4" y2="58.2"/>
-                                    <line x1="49.3" y1="64.5" x2="64.7" y2="43.5"/>
-                                  </g>
-                                  <circle cx="57" cy="54" r="2.6" fill="#7FE7B6"/>
-                                  <!-- Shifted asymmetric contact-pressure lobe q(x) -->
-                                  <path d="M42.5 74 Q51 89 61 95 Q68 97 71.5 74 Z" fill="rgba(127,231,182,0.22)" stroke="#7FE7B6" stroke-width="1.4"/>
-                                  <line x1="57" y1="26" x2="57" y2="102" stroke="#8DA2BC" stroke-width="0.8" stroke-dasharray="3 2"/>
-                                  <line x1="63" y1="101" x2="63" y2="77" stroke="#E7EEF9" stroke-width="1.4"/>
-                                  <polygon points="63,75 60.5,80 65.5,80" fill="#E7EEF9"/>
-                                  <text x="68" y="102" fill="#7FE7B6" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.5" font-weight="700">e</text>
-                                  <!-- Mini fR(v) speed curve on right -->
-                                  <path d="M114 82 L152 82 M114 82 L114 34" fill="none" stroke="#8DA2BC" stroke-width="0.9"/>
-                                  <path d="M114 75 Q132 73 141 62 T151 37" fill="none" stroke="#7FE7B6" stroke-width="1.6"/>
-                                  <circle cx="144" cy="57" r="2.5" fill="#7FE7B6"/>
-                                  <text x="151" y="93" fill="#A4B5CC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="6.8" text-anchor="end">fR(v)</text>
-                                </svg>
-                              </div>
-
-                              <!-- Tile 2 (Row 1 Right): Lab 3 · Combined Slip & Kamm Circle -->
-                              <div style="position: relative; border-radius: 8px; background: rgba(14,23,34, 0.88); border: 1px solid rgba(97,197,255, 0.42); overflow: hidden;">
-                                <svg viewBox="0 0 160 112" style="width: 100%; height: 100%; display: block;">
-                                  <g stroke="rgba(231,238,249,0.065)" stroke-width="0.7">
-                                    <line x1="0" y1="62" x2="160" y2="62"/><line x1="80" y1="18" x2="80" y2="112"/>
-                                  </g>
-                                  <text x="8" y="13" fill="#61C5FF" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8.2" font-weight="700">LAB 3</text>
-                                  <text x="152" y="13" fill="#8DA2BC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.4" text-anchor="end">§2.3 · KAMM</text>
-                                  <!-- Axes & Kamm limit circle -->
-                                  <line x1="22" y1="62" x2="138" y2="62" stroke="#8DA2BC" stroke-width="0.9" stroke-dasharray="3 2"/>
-                                  <line x1="80" y1="22" x2="80" y2="102" stroke="#8DA2BC" stroke-width="0.9" stroke-dasharray="3 2"/>
-                                  <circle cx="80" cy="62" r="36" fill="rgba(97,197,255,0.07)" stroke="#ff7d61" stroke-width="1.2" stroke-dasharray="4 3"/>
-                                  <!-- HSRI slip envelope & constant-alpha curves -->
-                                  <ellipse cx="80" cy="62" rx="34" ry="29" fill="none" stroke="#E7EEF9" stroke-width="1.5"/>
-                                  <path d="M80 42 Q101 44 111 62" fill="none" stroke="#A4B5CC" stroke-width="0.9" opacity="0.65"/>
-                                  <path d="M80 51 Q95 53 102 62" fill="none" stroke="#A4B5CC" stroke-width="0.9" opacity="0.45"/>
-                                  <!-- Animated resultant force vector (Fx, Fy) -->
-                                  <g>
-                                    <animateTransform attributeName="transform" type="rotate" values="-16 80 62; 14 80 62; -16 80 62" dur="7s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
-                                    <line x1="80" y1="62" x2="105" y2="41" stroke="#61C5FF" stroke-width="2" stroke-linecap="round"/>
-                                    <circle cx="105" cy="41" r="3.4" fill="#61C5FF" stroke="#E7EEF9" stroke-width="0.9"/>
-                                  </g>
-                                  <text x="139" y="59" fill="#A4B5CC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.2" text-anchor="end">Fx</text>
-                                  <text x="85" y="27" fill="#A4B5CC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.2">Fy</text>
-                                </svg>
-                              </div>
-
-                              <!-- Tile 3 (Row 2 Full Width): Lab 19 · Clothoid Path, Preview Driver & Crosswind -->
-                              <div style="grid-column: 1 / -1; position: relative; border-radius: 8px; background: rgba(14,23,34, 0.90); border: 1px solid rgba(141,162,188, 0.48); overflow: hidden;">
-                                <svg viewBox="0 0 330 108" style="width: 100%; height: 100%; display: block;">
-                                  <g stroke="rgba(231,238,249,0.065)" stroke-width="0.7">
-                                    <line x1="0" y1="36" x2="330" y2="36"/><line x1="0" y1="72" x2="330" y2="72"/>
-                                    <line x1="82" y1="18" x2="82" y2="108"/><line x1="165" y1="18" x2="165" y2="108"/><line x1="248" y1="18" x2="248" y2="108"/>
-                                  </g>
-                                  <text x="9" y="13" fill="#8DA2BC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8.2" font-weight="700">LAB 19 · CLOTHOID &amp; CROSSWIND</text>
-                                  <text x="321" y="13" fill="#8DA2BC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.4" text-anchor="end">§22.4–22.6 · lP / wy</text>
-                                  <!-- Straight -> Clothoid -> Arc reference path & crosswind drift -->
-                                  <path d="M18 82 L130 82 C192 82 238 72 272 48 C291 35 304 26 314 21" fill="none" stroke="#E7EEF9" stroke-width="1.8"/>
-                                  <path d="M18 82 L130 82 C188 82 230 80 264 60 C286 47 302 35 314 27" fill="none" stroke="#8DA2BC" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.78"/>
-                                  <!-- Top-down single-track car -->
-                                  <g transform="translate(116, 82) rotate(-4)">
-                                    <rect x="-24" y="-9.5" width="48" height="19" rx="3.5" fill="rgba(141,162,188,0.22)" stroke="#E7EEF9" stroke-width="1.3"/>
-                                    <rect x="-18" y="-12" width="10" height="3.2" rx="1" fill="#E7EEF9"/>
-                                    <rect x="-18" y="8.8" width="10" height="3.2" rx="1" fill="#E7EEF9"/>
-                                    <rect x="10" y="-12.5" width="10" height="3.2" rx="1" fill="#8DA2BC" transform="rotate(-11 15 -11)"/>
-                                    <rect x="10" y="9.3" width="10" height="3.2" rx="1" fill="#8DA2BC" transform="rotate(-11 15 11)"/>
-                                    <circle cx="0" cy="0" r="2.5" fill="#E7EEF9"/>
-                                  </g>
-                                  <!-- Preview sightline lP & glowing preview point P with tangent arrow -->
-                                  <line x1="140" y1="80" x2="218" y2="69" stroke="#8DA2BC" stroke-width="1.2" stroke-dasharray="4 3"/>
-                                  <line x1="218" y1="69" x2="251" y2="55" stroke="#61C5FF" stroke-width="1.6"/>
-                                  <polygon points="254,54 247,54 249.5,58.5" fill="#61C5FF"/>
-                                  <circle cx="218" cy="69" r="7" fill="rgba(141,162,188,0.20)">
-                                    <animate attributeName="r" values="5.5;8.5;5.5" dur="4s" repeatCount="indefinite"/>
-                                    <animate attributeName="opacity" values="0.35;0.1;0.35" dur="4s" repeatCount="indefinite"/>
-                                  </circle>
-                                  <circle cx="218" cy="69" r="3.4" fill="#8DA2BC" stroke="#E7EEF9" stroke-width="0.9"/>
-                                  <text x="176" y="70" fill="#A4B5CC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.4" text-anchor="middle">lP</text>
-                                  <text x="220" y="92" fill="#8DA2BC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.6" font-weight="700">P (θP)</text>
-                                  <!-- Gently animated crosswind streamlines wy -->
-                                  <g stroke="#FF846A" stroke-width="1.2" fill="none" stroke-linecap="round">
-                                    <animateTransform attributeName="transform" type="translate" values="0 -4; 0 4; 0 -4" dur="5.5s" repeatCount="indefinite"/>
-                                    <path d="M52 26 L52 46 M49 42 L52 46 L55 42"/>
-                                    <path d="M74 24 L74 44 M71 40 L74 44 L77 40"/>
-                                    <path d="M96 26 L96 46 M93 42 L96 46 L99 42"/>
-                                  </g>
-                                  <text x="108" y="38" fill="#FF846A" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.4" font-weight="700">wy</text>
-                                </svg>
-                              </div>
-
-                              <!-- Tile 4 (Row 3 Left): Lab 10 · Brake Distribution & Circuit Failure -->
-                              <div style="position: relative; border-radius: 8px; background: rgba(14,23,34, 0.88); border: 1px solid rgba(255, 125, 97, 0.42); overflow: hidden;">
-                                <svg viewBox="0 0 160 112" style="width: 100%; height: 100%; display: block;">
-                                  <g stroke="rgba(231,238,249,0.065)" stroke-width="0.7">
-                                    <line x1="22" y1="58" x2="148" y2="58"/><line x1="85" y1="22" x2="85" y2="96"/>
-                                  </g>
-                                  <text x="8" y="13" fill="#ff7d61" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8.2" font-weight="700">LAB 10</text>
-                                  <text x="152" y="13" fill="#8DA2BC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.4" text-anchor="end">§9.4–9.12</text>
-                                  <!-- Axes + constant-z diagonals -->
-                                  <path d="M22 24 L22 95 L148 95" fill="none" stroke="#8DA2BC" stroke-width="1"/>
-                                  <g stroke="#8DA2BC" stroke-width="0.65" opacity="0.45">
-                                    <line x1="68" y1="95" x2="22" y2="62"/><line x1="112" y1="95" x2="48" y2="48"/><line x1="146" y1="90" x2="86" y2="44"/>
-                                  </g>
-                                  <!-- Ideal parabola, kinked installed curve, failed-circuit line -->
-                                  <path d="M22 95 Q68 42 142 30" fill="none" stroke="#E7EEF9" stroke-width="1.6"/>
-                                  <path d="M22 95 L80 62 L142 48" fill="none" stroke="#ff7d61" stroke-width="1.9"/>
-                                  <circle cx="80" cy="62" r="2.8" fill="#ff7d61"/>
-                                  <path d="M22 95 L142 79" fill="none" stroke="#ff7d61" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.78"/>
-                                  <!-- Miniature 4-wheel dual-circuit glyph -->
-                                  <g transform="translate(32, 27)">
-                                    <rect x="0" y="0" width="28" height="17" rx="3" fill="rgba(17,23,34,0.9)" stroke="#8DA2BC" stroke-width="0.8"/>
-                                    <rect x="4" y="2.5" width="7" height="3.2" rx="1" fill="#7FE7B6"/>
-                                    <rect x="4" y="11.3" width="7" height="3.2" rx="1" fill="#7FE7B6"/>
-                                    <rect x="17" y="2.5" width="7" height="3.2" rx="1" fill="none" stroke="#ff7d61" stroke-width="1" stroke-dasharray="2 1"/>
-                                    <rect x="17" y="11.3" width="7" height="3.2" rx="1" fill="none" stroke="#ff7d61" stroke-width="1" stroke-dasharray="2 1"/>
-                                  </g>
-                                  <text x="148" y="106" fill="#A4B5CC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="6.8" text-anchor="end">BV / G</text>
-                                </svg>
-                              </div>
-
-                              <!-- Tile 5 (Row 3 Right): Lab 12 · Speed Bump & 3-Mass Quarter-Car -->
-                              <div style="position: relative; border-radius: 8px; background: rgba(14,23,34, 0.88); border: 1px solid rgba(255,132,106, 0.42); overflow: hidden;">
-                                <svg viewBox="0 0 160 112" style="width: 100%; height: 100%; display: block;">
-                                  <g stroke="rgba(231,238,249,0.065)" stroke-width="0.7">
-                                    <line x1="0" y1="54" x2="160" y2="54"/><line x1="68" y1="18" x2="68" y2="112"/>
-                                  </g>
-                                  <text x="8" y="13" fill="#FF846A" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8.2" font-weight="700">LAB 12</text>
-                                  <text x="152" y="13" fill="#8DA2BC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.4" text-anchor="end">§13.4 · 3-MASS</text>
-                                  <!-- Road cosine bump -->
-                                  <path d="M8 94 L20 94 Q34 76 48 94 L66 94" fill="none" stroke="#E7EEF9" stroke-width="1.5"/>
-                                  <!-- 3-mass quarter-car stack (gentle bobbing animation) -->
-                                  <g>
-                                    <animateTransform attributeName="transform" type="translate" values="0 0; 0 -3.5; 0 1.5; 0 0" dur="4.2s" repeatCount="indefinite"/>
-                                    <rect x="23" y="25" width="22" height="9" rx="2" fill="rgba(255,132,106,0.28)" stroke="#FF846A" stroke-width="1.2"/>
-                                    <line x1="34" y1="34" x2="34" y2="43" stroke="#A4B5CC" stroke-width="1.1"/>
-                                    <rect x="19" y="43" width="30" height="11" rx="2" fill="rgba(231,238,249,0.10)" stroke="#E7EEF9" stroke-width="1.2"/>
-                                    <path d="M29 54 L26 58 L32 61 L26 64 L32 67 L29 70" fill="none" stroke="#FF846A" stroke-width="1.2"/>
-                                    <line x1="40" y1="54" x2="40" y2="70" stroke="#A4B5CC" stroke-width="1.1"/>
-                                    <circle cx="34" cy="76" r="6.5" fill="#0E1722" stroke="#E7EEF9" stroke-width="1.4"/>
-                                    <circle cx="34" cy="76" r="2" fill="#FF846A"/>
-                                  </g>
-                                  <!-- Right: damped wheel & seat response waveforms -->
-                                  <line x1="72" y1="62" x2="152" y2="62" stroke="#8DA2BC" stroke-width="0.8" stroke-dasharray="2 2"/>
-                                  <path d="M72 62 L82 62 C87 62 90 36 96 38 S106 82 114 70 S125 56 134 64 T152 62" fill="none" stroke="#FF846A" stroke-width="1.7"/>
-                                  <path d="M72 48 L86 48 C93 48 98 40 106 42 S120 55 130 50 T152 48" fill="none" stroke="#A4B5CC" stroke-width="1.2" stroke-dasharray="4 2"/>
-                                  <text x="150" y="98" fill="#A4B5CC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="6.8" text-anchor="end">z1 · z2 · z3</text>
-                                </svg>
-                              </div>
-                            </div>
-            </div>
-            <div class="project-content">
-              <h3 class="card-title" data-tab-title="Vehicle dynamics">Vehicle Dynamics Labs · Unified Suite</h3>
-              <p class="summary-copy">Explore the individual vehicle models or combine them in the integrated workbench to study full-system behaviour.</p>
-              <div class="card-actions">
-                              <a href="vehicle-dynamics-labs/" class="card-btn primary">
-                                <span>Open Unified Hub</span>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
-                              </a>
-                              <a href="vehicle-dynamics-labs/workbench/" class="card-btn secondary">
-                                <span>3D Workbench</span>
-                              </a>
-                              <a href="https://github.com/xallace/xallace.github.io/tree/main/vehicle-dynamics-labs" target="_blank" rel="noopener noreferrer" class="card-btn secondary">
-                                <span>Source Code</span>
-                              </a>
-                            </div>
-              <details class="project-notes">
-                <summary>Technical notes <svg width="14" height="14" class="ico i-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-chevron"/></svg></summary>
-                <div class="card-kicker">5 Focused Chapter Labs + 5-Module Full-System Workbench · Three.js 3D Wheel</div>
-                <p class="card-text">Unified vehicle-dynamics suite built from Mitschke/Wallentowitz, <i>Dynamik der Kraftfahrzeuge</i> (5th ed.), combining five focused chapter labs (rolling resistance, combined slip, circuit-failure braking, quarter-car over bumps, clothoid path following in crosswind — 107 checks) with the five-module full-system workbench (interactive 3D tire &amp; HSRI model, driving performance &amp; gear maps, braking &amp; stopping distance, stochastic road PSD / K-values, single-track handling — 57 checks). All 164 checks run in Node with the 29 textbook deviations documented openly.</p>
-                <div class="card-tags"><span class="tag">Mitschke/Wallentowitz</span>
-                <span class="tag">10 Modules</span>
-                <span class="tag">164 Book Checks</span>
-                <span class="tag">Three.js &amp; Canvas 2D</span></div>
-                <div class="card-metrics-strip">
-                                <div class="metric-cell"><span>10 MODULES</span></div>
-                                <div class="metric-cell"><span>164 CHECKS</span></div>
-                                <div class="metric-cell"><span>3D + 2D</span></div>
-                              </div>
-              </details>
-            </div>
-          </article>
-          <!-- SIM-04 · Topology optimization -->
-          <article id="deck2-5-card" class="project-card" data-project="sim-04">
-            <div class="project-media has-art">
-              <div class="card-serial-strip"><span class="serial-code">SIM-04 · SIMP FEA · DFAM &amp; CASTING</span><span class="preview-badge">New · Live Q4 Solver</span></div>
-              <div class="art-scene" aria-hidden="true">
-                              <svg viewBox="0 0 360 190" class="art-svg-bg">
-                                <defs>
-                                  <radialGradient id="topoGlow" cx="50%" cy="48%" r="55%">
-                                    <stop offset="0%" stop-color="#FF846A" stop-opacity="0.24"/>
-                                    <stop offset="55%" stop-color="#7FE7B6" stop-opacity="0.10"/>
-                                    <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
-                                  </radialGradient>
-                                </defs>
-                                <rect width="360" height="190" fill="url(#topoGlow)"/>
-                                <!-- Design envelope & fixed wall hatch -->
-                                <rect x="64" y="42" width="224" height="100" fill="none" stroke="#8DA2BC" stroke-width="1" stroke-dasharray="5 4" opacity="0.65"/>
-                                <line x1="64" y1="38" x2="64" y2="146" stroke="#E7EEF9" stroke-width="1.6"/>
-                                <!-- Organic Michell cantilever truss (rho=0.5 contour) -->
-                                <path d="M64,42 L182,42 L288,84 L288,100 L182,142 L64,142 L64,126 L128,92 L64,58 Z" fill="rgba(231,238,249,0.14)" stroke="#FF846A" stroke-width="2.1" stroke-linejoin="round"/>
-                                <!-- Internal truss cutouts -->
-                                <polygon points="104,56 168,56 144,82" fill="#090d16" stroke="#FF846A" stroke-width="1.4"/>
-                                <polygon points="104,128 168,128 144,102" fill="#090d16" stroke="#FF846A" stroke-width="1.4"/>
-                                <polygon points="184,60 256,92 184,124 158,92" fill="#090d16" stroke="#FF846A" stroke-width="1.4"/>
-                                <!-- Emerald CNC datum bolt lugs & load boss -->
-                                <rect x="65" y="43" width="16" height="16" fill="rgba(127,231,182,0.28)" stroke="#7FE7B6" stroke-width="1.3"/>
-                                <rect x="65" y="125" width="16" height="16" fill="rgba(127,231,182,0.28)" stroke="#7FE7B6" stroke-width="1.3"/>
-                                <rect x="272" y="84" width="16" height="16" fill="rgba(127,231,182,0.28)" stroke="#7FE7B6" stroke-width="1.3"/>
-                                <!-- Tip load vector Fy -->
-                                <line x1="288" y1="64" x2="288" y2="90" stroke="#ff695d" stroke-width="2.2"/>
-                                <polygon points="288,94 283,85 293,85" fill="#ff695d"/>
-                                <text x="303" y="76" fill="#ff695d" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="9.5" font-weight="700">Fy</text>
-                                <rect x="74" y="154" width="212" height="22" rx="4" fill="rgba(8,12,22,0.90)" stroke="rgba(255,132,106,0.52)"/>
-                                <text x="180" y="169" fill="#E7EEF9" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="9.3" font-weight="700" text-anchor="middle">−58% MASS · 45° DfAM · 0 UNDERCUTS</text>
-                              </svg>
-                            </div>
-            </div>
-            <div class="project-content">
-              <h3 class="card-title" data-tab-title="Topology optimization">Topology Optimization &amp; DfM Lab · SIMP FEA</h3>
-              <p class="summary-copy">See how material redistributes under load and how additive manufacturing and casting constraints affect the shape.</p>
-              <div class="card-actions">
-                              <a href="https://xallace.github.io/topology-dfm-lab/" target="_blank" rel="noopener noreferrer" class="card-btn primary">
-                                <span>Open Optimizer</span>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
-                              </a>
-                              <a href="https://github.com/xallace/topology-dfm-lab" target="_blank" rel="noopener noreferrer" class="card-btn secondary">
-                                <span>Source Code</span>
-                              </a>
-                            </div>
-              <details class="project-notes">
-                <summary>Technical notes <svg width="14" height="14" class="ico i-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-chevron"/></svg></summary>
-                <div class="card-kicker">Bilinear Q4 Plane-Stress · DfAM 45° Overhang &amp; Mold-Pull Constraints</div>
-                <p class="card-text">Live in-browser 2D bilinear Q4 plane-stress SIMP topology optimizer (warm-started Jacobi-PCG) comparing <code>Unconstrained</code>, <code>DfAM 45° Overhang</code>, <code>Single-Pull Cast (+Y)</code>, <code>Split-Mold Cast</code>, and <code>Y-Symmetric Rib</code> constraints with CNC datum keep-out zones, a 2×2 Stiffness-Tax matrix, hybrid buy-to-fly material analysis, and marching-squares <code>ρ = 0.5</code> ISO 128 SVG &amp; AutoCAD R12 <code>.dxf</code> exports.</p>
-                <div class="card-tags"><span class="tag">SIMP Q4 FEA</span>
-                <span class="tag">DfAM 45° Overhang</span>
-                <span class="tag">Die-Cast Pull</span>
-                <span class="tag">DXF / SVG Export</span></div>
-                <div class="card-metrics-strip">
-                                <div class="metric-cell"><span>Q4 SIMP FEA</span></div>
-                                <div class="metric-cell"><span>5 DFM MODES</span></div>
-                                <div class="metric-cell"><span>18 TESTS</span></div>
-                              </div>
-              </details>
-            </div>
-          </article>
-          <!-- SIM-05 · Mechanism Labs -->
-          <article id="deck2-6-card" class="project-card" data-project="sim-05">
-            <div class="project-media has-art">
-              <div class="card-serial-strip"><span class="serial-code">SIM-05 · 3D + 2D · 65 CHECKS</span><span class="preview-badge">New · WebGL 3D · Live</span></div>
-              <div class="art-scene multi-art" aria-hidden="true" style="inset: 0; padding: 48px 20px 18px 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 0.95fr 1.05fr; gap: 10px; align-items: stretch; transform: translate3d(var(--pan-x, 0px), var(--pan-y, 0px), 0px);">
-                              <div style="position: absolute; inset: 0; background: radial-gradient(circle at 50% 48%, rgba(97,197,255, 0.18) 0%, rgba(255,132,106, 0.08) 58%, transparent 100%); pointer-events: none;"></div>
-                              <!-- Tile 1 (Row 1 Full Width): Lab 1 · Wind Tunnel -->
-                              <div style="position: relative; grid-column: 1 / -1; border-radius: 8px; background: rgba(14,23,34, 0.88); border: 1px solid rgba(97,197,255, 0.45); overflow: hidden;">
-                                <svg viewBox="0 0 320 132" style="width: 100%; height: 100%; display: block;">
-                                  <g stroke="rgba(231,238,249,0.06)" stroke-width="0.7">
-                                    <line x1="0" y1="40" x2="320" y2="40"/><line x1="0" y1="88" x2="320" y2="88"/>
-                                    <line x1="80" y1="18" x2="80" y2="132"/><line x1="160" y1="18" x2="160" y2="132"/><line x1="240" y1="18" x2="240" y2="132"/>
-                                  </g>
-                                  <text x="10" y="16" fill="#61C5FF" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="9.5" font-weight="700">LAB 1 · WIND TUNNEL</text>
-                                  <text x="310" y="16" fill="#A4B5CC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8.2" text-anchor="end">CIRCUIT · BALANCE · Re/Ma · A/A*</text>
-                                  <path d="M20 34 L84 34 C112 34 118 54 142 54 L196 54 L300 40" fill="none" stroke="#E7EEF9" stroke-width="1.8"/>
-                                  <path d="M20 106 L84 106 C112 106 118 86 142 86 L196 86 L300 100" fill="none" stroke="#E7EEF9" stroke-width="1.8"/>
-                                  <line x1="12" y1="70" x2="308" y2="70" stroke="#8DA2BC" stroke-width="0.9" stroke-dasharray="10 3 2 3"/>
-                                  <g stroke="#A4B5CC" stroke-width="0.9" stroke-dasharray="3 3">
-                                    <line x1="40" y1="35" x2="40" y2="105"/><line x1="58" y1="35" x2="58" y2="105"/>
-                                  </g>
-                                  <ellipse cx="169" cy="70" rx="14" ry="4.5" fill="rgba(231,238,249,0.22)" stroke="#E7EEF9" stroke-width="1.2" transform="rotate(-10 169 70)"/>
-                                  <g stroke="#61C5FF" stroke-width="1.5" stroke-linecap="round">
-                                    <line x1="68" y1="52" x2="82" y2="52"/><line x1="68" y1="70" x2="82" y2="70"/><line x1="68" y1="88" x2="82" y2="88"/>
-                                    <line x1="138" y1="62" x2="158" y2="62"/><line x1="184" y1="62" x2="204" y2="62"/>
-                                    <line x1="138" y1="78" x2="158" y2="78"/><line x1="184" y1="78" x2="204" y2="78"/>
-                                    <line x1="238" y1="58" x2="256" y2="58"/><line x1="238" y1="82" x2="256" y2="82"/>
-                                  </g>
-                                  <text x="10" y="124" fill="#A4B5CC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8">24 checks · Anderson &amp; White</text>
-                                </svg>
-                              </div>
-                              <!-- Tile 2 (Row 2 Left): Lab 2 · Clutch -->
-                              <div style="position: relative; border-radius: 8px; background: rgba(14,23,34, 0.88); border: 1px solid rgba(255,132,106, 0.45); overflow: hidden;">
-                                <svg viewBox="0 0 156 146" style="width: 100%; height: 100%; display: block;">
-                                  <g stroke="rgba(231,238,249,0.06)" stroke-width="0.7">
-                                    <line x1="0" y1="48" x2="156" y2="48"/><line x1="0" y1="100" x2="156" y2="100"/>
-                                    <line x1="52" y1="18" x2="52" y2="146"/><line x1="104" y1="18" x2="104" y2="146"/>
-                                  </g>
-                                  <text x="8" y="16" fill="#FF846A" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="9" font-weight="700">LAB 2 · CLUTCH</text>
-                                  <rect x="10" y="68" width="52" height="14" fill="rgba(231,238,249,0.14)" stroke="#E7EEF9" stroke-width="1.2"/>
-                                  <rect x="94" y="68" width="52" height="14" fill="rgba(231,238,249,0.14)" stroke="#E7EEF9" stroke-width="1.2"/>
-                                  <rect x="62" y="34" width="12" height="82" fill="rgba(231,238,249,0.14)" stroke="#E7EEF9" stroke-width="1.2"/>
-                                  <rect x="75" y="42" width="5" height="66" fill="#FF846A"/>
-                                  <rect x="81" y="42" width="13" height="66" fill="rgba(231,238,249,0.14)" stroke="#E7EEF9" stroke-width="1.2"/>
-                                  <line x1="4" y1="75" x2="152" y2="75" stroke="#8DA2BC" stroke-width="0.9" stroke-dasharray="8 3 2 3"/>
-                                  <path d="M124 48 L100 48" stroke="#FF846A" stroke-width="1.8"/><polygon points="96,48 103,44 103,52" fill="#FF846A"/>
-                                  <text x="114" y="42" fill="#FF846A" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="9" font-weight="700">F</text>
-                                  <text x="8" y="136" fill="#A4B5CC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.8">9 types · T = μ·F·z·r_m</text>
-                                </svg>
-                              </div>
-                              <!-- Tile 3 (Row 2 Right): Lab 3 · Bearing -->
-                              <div style="position: relative; border-radius: 8px; background: rgba(14,23,34, 0.88); border: 1px solid rgba(127,231,182, 0.45); overflow: hidden;">
-                                <svg viewBox="0 0 156 146" style="width: 100%; height: 100%; display: block;">
-                                  <g stroke="rgba(231,238,249,0.06)" stroke-width="0.7">
-                                    <line x1="0" y1="48" x2="156" y2="48"/><line x1="0" y1="100" x2="156" y2="100"/>
-                                    <line x1="52" y1="18" x2="52" y2="146"/><line x1="104" y1="18" x2="104" y2="146"/>
-                                  </g>
-                                  <text x="8" y="16" fill="#7FE7B6" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="9" font-weight="700">LAB 3 · BEARING</text>
-                                  <circle cx="78" cy="74" r="44" fill="none" stroke="#E7EEF9" stroke-width="1.6"/>
-                                  <circle cx="78" cy="74" r="34" fill="none" stroke="#E7EEF9" stroke-width="1.1"/>
-                                  <circle cx="78" cy="74" r="18" fill="none" stroke="#E7EEF9" stroke-width="1.1"/>
-                                  <circle cx="78" cy="74" r="10" fill="none" stroke="#E7EEF9" stroke-width="1.6"/>
-                                  <line x1="26" y1="74" x2="130" y2="74" stroke="#8DA2BC" stroke-width="0.8" stroke-dasharray="8 3 2 3"/>
-                                  <line x1="78" y1="24" x2="78" y2="124" stroke="#8DA2BC" stroke-width="0.8" stroke-dasharray="8 3 2 3"/>
-                                  <g fill="#090d16" stroke="#7FE7B6" stroke-width="1.4">
-                                    <circle cx="104" cy="74" r="7.4"/><circle cx="91" cy="96.5" r="7.4"/><circle cx="65" cy="96.5" r="7.4"/>
-                                    <circle cx="52" cy="74" r="7.4"/><circle cx="65" cy="51.5" r="7.4"/><circle cx="91" cy="51.5" r="7.4"/>
-                                  </g>
-                                  <text x="8" y="136" fill="#A4B5CC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.8">9 types · L10 · Hertz</text>
-                                </svg>
-                              </div>
-                            </div>
-            </div>
-            <div class="project-content">
-              <h3 class="card-title" data-tab-title="Mechanism Labs">Mechanism Labs · Tunnels, Clutches &amp; Bearings</h3>
-              <p class="summary-copy">Use interactive cutaways and exploded views to explore wind tunnels, clutches and bearings alongside their technical sections.</p>
-              <div class="card-actions">
-                              <a href="mechanism-labs/" class="card-btn primary">
-                                <span>Open Labs</span>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
-                              </a>
-                              <a href="https://github.com/xallace/xallace.github.io/tree/main/mechanism-labs" target="_blank" rel="noopener noreferrer" class="card-btn secondary">
-                                <span>Source Code</span>
-                              </a>
-                            </div>
-              <details class="project-notes">
-                <summary>Technical notes <svg width="14" height="14" class="ico i-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-chevron"/></svg></summary>
-                <div class="card-kicker">Interactive 3D Cutaway &amp; Explode · 2D ISO-128 Sections · Tested Models</div>
-                <p class="card-text">Three interactive engineering labs fusing orbitable 3D models (default view with live Cutaway, Explode and seamless 2D Section switching) with tested textbook models: a <b>Wind Tunnel Lab</b> (3D open/closed-return circuits, 3-component balance &amp; trial notebook, Re–Ma similarity, quasi-1D nozzle), a <b>Clutch Lab</b> (9 WebGL 3D couplings, uniform-wear/pressure torque, slip heat, centrifugal &amp; shear-pin limits), and a <b>Bearing Lab</b> (9 WebGL 3D rolling bearings, epicyclic kinematics &amp; defect frequencies, <i>L</i><sub>10</sub> life, point vs. line Hertzian contact).</p>
-                <div class="card-tags"><span class="tag">Wind Tunnel</span>
-                <span class="tag">Clutches</span>
-                <span class="tag">Rolling Bearings</span>
-                <span class="tag">WebGL 3D &amp; 2D</span></div>
-                <div class="card-metrics-strip">
-                                <div class="metric-cell"><span>3D + 2D</span></div>
-                                <div class="metric-cell"><span>65 CHECKS</span></div>
-                                <div class="metric-cell"><span>CUTAWAY / EXPLODE</span></div>
-                              </div>
-              </details>
-            </div>
-          </article>
-          <!-- SIM-06 · Suspension kinematics -->
-          <article id="deck2-7-card" class="project-card" data-project="sim-06">
-            <div class="project-media has-art">
-              <div class="card-serial-strip"><span class="serial-code">SIM-06 · ISO 4130 · 13 CHECKS</span><span class="preview-badge">New · Desert EV Study · Live</span></div>
-              <div class="art-scene multi-art" aria-hidden="true" style="inset: 0; padding: 48px 20px 18px 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 0.98fr 1.02fr; gap: 10px; align-items: stretch; transform: translate3d(var(--pan-x, 0px), var(--pan-y, 0px), 0px);">
-                              <div style="position: absolute; inset: 0; background: radial-gradient(circle at 50% 48%, rgba(255,132,106, 0.16) 0%, rgba(127,231,182, 0.08) 58%, transparent 100%); pointer-events: none;"></div>
-                              <!-- Tile 1 (Row 1 Full Width): Front-View SLA Kinematics -->
-                              <div style="position: relative; grid-column: 1 / -1; border-radius: 8px; background: rgba(14,23,34, 0.88); border: 1px solid rgba(255,132,106, 0.45); overflow: hidden;">
-                                <svg viewBox="0 0 320 132" style="width: 100%; height: 100%; display: block;">
-                                  <g stroke="rgba(231,238,249,0.06)" stroke-width="0.7">
-                                    <line x1="0" y1="40" x2="320" y2="40"/><line x1="0" y1="88" x2="320" y2="88"/>
-                                    <line x1="80" y1="18" x2="80" y2="132"/><line x1="160" y1="18" x2="160" y2="132"/><line x1="240" y1="18" x2="240" y2="132"/>
-                                  </g>
-                                  <text x="10" y="16" fill="#FF846A" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="9.2" font-weight="700">FRONT SLA · LONG-TRAVEL</text>
-                                  <text x="310" y="16" fill="#A4B5CC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8" text-anchor="end">RC · IC · CAMBER · BUMP STEER</text>
-                                  <!-- Ground & Centerline -->
-                                  <line x1="16" y1="112" x2="304" y2="112" stroke="#A4B5CC" stroke-width="1.2"/>
-                                  <line x1="160" y1="22" x2="160" y2="118" stroke="#8DA2BC" stroke-width="0.8" stroke-dasharray="8 3 2 3"/>
-                                  <!-- Chassis Box -->
-                                  <rect x="132" y="34" width="56" height="46" fill="rgba(231,238,249,0.08)" stroke="#A4B5CC" stroke-width="1.1"/>
-                                  <!-- Tires -->
-                                  <rect x="44" y="42" width="24" height="70" rx="4" fill="#0f151f" stroke="#E7EEF9" stroke-width="1.5"/>
-                                  <rect x="252" y="42" width="24" height="70" rx="4" fill="#0f151f" stroke="#E7EEF9" stroke-width="1.5"/>
-                                  <!-- FVSA dashed rays to RC -->
-                                  <line x1="56" y1="112" x2="160" y2="86" stroke="#61C5FF" stroke-width="1" stroke-dasharray="4 3"/>
-                                  <line x1="264" y1="112" x2="160" y2="86" stroke="#61C5FF" stroke-width="1" stroke-dasharray="4 3"/>
-                                  <!-- Control Arms -->
-                                  <line x1="138" y1="42" x2="80" y2="48" stroke="#FF846A" stroke-width="2.2"/>
-                                  <line x1="146" y1="74" x2="72" y2="82" stroke="#FF846A" stroke-width="2.4"/>
-                                  <line x1="182" y1="42" x2="240" y2="48" stroke="#FF846A" stroke-width="2.2"/>
-                                  <line x1="174" y1="74" x2="248" y2="82" stroke="#FF846A" stroke-width="2.4"/>
-                                  <!-- Uprights -->
-                                  <line x1="80" y1="48" x2="72" y2="82" stroke="#E7EEF9" stroke-width="1.8"/>
-                                  <line x1="240" y1="48" x2="248" y2="82" stroke="#E7EEF9" stroke-width="1.8"/>
-                                  <!-- RC marker -->
-                                  <circle cx="160" cy="86" r="4.5" fill="none" stroke="#7FE7B6" stroke-width="1.5"/>
-                                  <line x1="154" y1="86" x2="166" y2="86" stroke="#7FE7B6" stroke-width="1.2"/>
-                                  <line x1="160" y1="80" x2="160" y2="92" stroke="#7FE7B6" stroke-width="1.2"/>
-                                  <text x="171" y="89" fill="#7FE7B6" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8.2">RC</text>
-                                </svg>
-                              </div>
-                              <!-- Tile 2 (Row 2 Left): Rear Live Axle + Watts -->
-                              <div style="position: relative; border-radius: 8px; background: rgba(14,23,34, 0.88); border: 1px solid rgba(127,231,182, 0.45); overflow: hidden;">
-                                <svg viewBox="0 0 156 146" style="width: 100%; height: 100%; display: block;">
-                                  <text x="8" y="16" fill="#7FE7B6" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8.8" font-weight="700">REAR WATTS + COIL</text>
-                                  <line x1="8" y1="116" x2="148" y2="116" stroke="#A4B5CC" stroke-width="1"/>
-                                  <rect x="14" y="54" width="16" height="62" rx="3" fill="#0f151f" stroke="#E7EEF9" stroke-width="1.3"/>
-                                  <rect x="126" y="54" width="16" height="62" rx="3" fill="#0f151f" stroke="#E7EEF9" stroke-width="1.3"/>
-                                  <line x1="30" y1="86" x2="126" y2="86" stroke="#E7EEF9" stroke-width="3.2"/>
-                                  <circle cx="78" cy="86" r="10" fill="#0f151f" stroke="#E7EEF9" stroke-width="1.4"/>
-                                  <line x1="40" y1="32" x2="40" y2="92" stroke="#FF846A" stroke-width="1.8" stroke-dasharray="3 2"/>
-                                  <line x1="116" y1="32" x2="116" y2="92" stroke="#FF846A" stroke-width="1.8" stroke-dasharray="3 2"/>
-                                  <line x1="34" y1="74" x2="78" y2="74" stroke="#61C5FF" stroke-width="1.8"/>
-                                  <line x1="78" y1="98" x2="122" y2="98" stroke="#61C5FF" stroke-width="1.8"/>
-                                  <line x1="78" y1="74" x2="78" y2="98" stroke="#7FE7B6" stroke-width="2.6"/>
-                                  <text x="8" y="136" fill="#A4B5CC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.6">M16 bind · CV plunge</text>
-                                </svg>
-                              </div>
-                              <!-- Tile 3 (Row 2 Right): 100 kWh EV Packaging -->
-                              <div style="position: relative; border-radius: 8px; background: rgba(14,23,34, 0.88); border: 1px solid rgba(97,197,255, 0.45); overflow: hidden;">
-                                <svg viewBox="0 0 156 146" style="width: 100%; height: 100%; display: block;">
-                                  <text x="8" y="16" fill="#61C5FF" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8.8" font-weight="700">100 kWh EV CG</text>
-                                  <line x1="8" y1="116" x2="148" y2="116" stroke="#A4B5CC" stroke-width="1"/>
-                                  <circle cx="34" cy="98" r="17" fill="#0f151f" stroke="#E7EEF9" stroke-width="1.4"/>
-                                  <circle cx="122" cy="98" r="17" fill="#0f151f" stroke="#E7EEF9" stroke-width="1.4"/>
-                                  <rect x="44" y="64" width="22" height="16" rx="2" fill="rgba(255,132,106,0.22)" stroke="#FF846A" stroke-width="1.2"/>
-                                  <rect x="72" y="60" width="26" height="20" rx="2" fill="rgba(255,132,106,0.22)" stroke="#FF846A" stroke-width="1.2"/>
-                                  <rect x="102" y="56" width="16" height="16" rx="2" fill="rgba(255,132,106,0.22)" stroke="#FF846A" stroke-width="1.2"/>
-                                  <line x1="34" y1="92" x2="122" y2="78" stroke="#7FE7B6" stroke-width="1.4" stroke-dasharray="4 3"/>
-                                  <circle cx="80" cy="68" r="3.5" fill="none" stroke="#FF846A" stroke-width="1.4"/>
-                                  <text x="8" y="136" fill="#A4B5CC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.6">Roll axis · Fusion CSV</text>
-                                </svg>
-                              </div>
-                            </div>
-            </div>
-            <div class="project-content">
-              <h3 class="card-title" data-tab-title="Suspension kinematics">Suspension Kinematics Lab · Desert Rally EV</h3>
-              <p class="summary-copy">Trace how a rally vehicle’s suspension moves. Compare linkage geometries and inspect changes in wheel orientation.</p>
-              <div class="card-actions">
-                              <a href="suspension-kinematics-lab/" class="card-btn primary">
-                                <span>Open Studio</span>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
-                              </a>
-                              <a href="https://github.com/xallace/xallace.github.io/tree/main/suspension-kinematics-lab" target="_blank" rel="noopener noreferrer" class="card-btn secondary">
-                                <span>Source Code</span>
-                              </a>
-                            </div>
-              <details class="project-notes">
-                <summary>Technical notes <svg width="14" height="14" class="ico i-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-chevron"/></svg></summary>
-                <div class="card-kicker">Clean-Room SLA, MacPherson &amp; Live Axle / Watts Solver · ISO 4130 Fusion Bridge</div>
-                <p class="card-text">First-principles planar suspension kinematics studio uniting <b>Double Wishbone (SLA)</b>, <b>MacPherson Strut</b>, and <b>Live Axle + Watts Linkage</b> solvers around a purpose-driven <b>100 kWh Desert Rally EV conversion</b> (32 + 48 + 20 kWh three-bay battery layout, single rear motor, 285/70R17 tires, 2,921 mm wheelbase). Includes live RC/IC/camber/KPI/scrub/bump-steer geometry, rear coilover stroke &amp; CV plunge envelopes, Pack-03 relocation CG &amp; roll-moment-arm analysis, and ISO 4130 Autodesk Fusion hardpoint CSV/JSON export.</p>
-                <div class="card-tags"><span class="tag">Double Wishbone SLA</span>
-                <span class="tag">Watts &amp; Coilovers</span>
-                <span class="tag">100 kWh EV Balance</span>
-                <span class="tag">Fusion CSV / JSON</span></div>
-                <div class="card-metrics-strip">
-                                <div class="metric-cell"><span>3 TOPOLOGIES</span></div>
-                                <div class="metric-cell"><span>13 CHECKS</span></div>
-                                <div class="metric-cell"><span>FUSION ISO-4130</span></div>
-                              </div>
-              </details>
-            </div>
-          </article>
-          <!-- CAD-02 · Web-CAD Studio -->
-          <article id="deck2-8-card" class="project-card" data-project="cad-02">
-            <div class="project-media has-art">
-              <div class="card-serial-strip"><span class="serial-code">CAD-02 · DIN ISO 841 Z-UP</span><span class="preview-badge">Updated · Live Demo</span></div>
-              <div class="art-scene" aria-hidden="true">
-                              <svg viewBox="0 0 360 190" class="art-svg-bg">
-                                <defs>
-                                  <radialGradient id="cadGlow" cx="50%" cy="50%" r="55%">
-                                    <stop offset="0%" stop-color="#61C5FF" stop-opacity="0.22"/>
-                                    <stop offset="65%" stop-color="#F4AC63" stop-opacity="0.10"/>
-                                    <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
-                                  </radialGradient>
-                                </defs>
-                                <rect width="360" height="190" fill="url(#cadGlow)"/>
-                                <g class="geo-spin-slow" style="transform-origin:180px 92px;">
-                                  <circle cx="180" cy="92" r="52" fill="none" stroke="#61C5FF" stroke-width="2" stroke-dasharray="11 7"/>
-                                  <circle cx="180" cy="92" r="40" fill="none" stroke="#fff3c4" stroke-width="1.4"/>
-                                </g>
-                                <g class="geo-spin-reverse" style="transform-origin:180px 92px;">
-                                  <circle cx="180" cy="92" r="24" fill="none" stroke="#F4AC63" stroke-width="1.5" stroke-dasharray="5 5"/>
-                                </g>
-                                <circle cx="180" cy="92" r="9" fill="rgba(97,197,255,0.22)" stroke="#61C5FF" stroke-width="1.6"/>
-                                <text x="180" y="162" fill="#e2e8f0" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="10" text-anchor="middle">Involute Gears · Flanges · Section &amp; 3D Dims</text>
-                              </svg>
-                            </div>
-            </div>
-            <div class="project-content">
-              <h3 class="card-title" data-tab-title="Web-CAD Studio">Web-CAD Studio</h3>
-              <p class="summary-copy">Build and section parametric models in the browser. Import or export geometry in STL and OBJ formats.</p>
-              <div class="card-actions">
-                              <a href="https://xallace.github.io/web-cad-studio/" target="_blank" rel="noopener noreferrer" class="card-btn primary">
-                                <span>Open Live CAD</span>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
-                              </a>
-                              <a href="https://github.com/xallace/web-cad-studio" target="_blank" rel="noopener noreferrer" class="card-btn secondary">
-                                <span>Source Code</span>
-                              </a>
-                            </div>
-              <details class="project-notes">
-                <summary>Technical notes <svg width="14" height="14" class="ico i-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-chevron"/></svg></summary>
-                <div class="card-kicker">Parametric Z-Up 3D CAD, Sectioning &amp; STL/OBJ I/O</div>
-                <p class="card-text">Parametric 3D CAD studio (DIN ISO 841 Z-Up) for real-time modeling of DIN 867 involute spur gears (with broached DIN 6885 keyways), EN 1092-1 tapered weld-neck flanges, housings, DIN 332 stepped shafts, and DIN 933 bolts—with live mesh &amp; edge section planes, 3D X/Y/Z dimensions, exact signed-volume mass metrics, and Binary/ASCII STL &amp; OBJ import/export.</p>
-                <div class="card-tags"><span class="tag">Three.js Z-Up</span>
-                <span class="tag">DIN 867 / EN 1092-1</span>
-                <span class="tag">3D Dimensions</span>
-                <span class="tag">STL / OBJ I/O</span></div>
-                <div class="card-metrics-strip">
-                                <div class="metric-cell"><span>PARAMETRIC</span></div>
-                                <div class="metric-cell"><span>MASS / DIMS</span></div>
-                                <div class="metric-cell"><span>STL / OBJ I/O</span></div>
-                              </div>
-              </details>
-            </div>
-          </article>
-          </div>
+          <div class="projects-grid tab-deck" role="region" aria-label="Simulations" data-category="simulations"></div>
         </details>
       </div>
       <div class="collection" id="more-projects-panel">
         <details class="tech-folder" open>
           <summary class="collection-caption"><h2>More Projects</h2><span>Visualisation · Presentations, tools &amp; experiments</span><span class="collapse-label"><svg width="15" height="15" class="ico i-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-chevron"/></svg></span></summary>
-          <div class="projects-grid tab-deck" role="region" aria-label="More Projects">
-          <!-- APP-01 · StageDeck 3D -->
-          <article id="deck3-1-card" class="project-card" data-project="app-01">
-            <div class="project-media has-art">
-              <div class="card-serial-strip"><span class="serial-code">APP-01 · 3D PRESENTATION DECK</span><span class="preview-badge">New · 14 Features · Live</span></div>
-              <div class="art-scene" aria-hidden="true">
-                              <svg viewBox="0 0 360 190" class="art-svg-bg">
-                                <defs>
-                                  <radialGradient id="stageDeckGlow" cx="54%" cy="48%" r="58%">
-                                    <stop offset="0%" stop-color="#61C5FF" stop-opacity="0.24"/>
-                                    <stop offset="60%" stop-color="#7FE7B6" stop-opacity="0.11"/>
-                                    <stop offset="100%" stop-color="#090d16" stop-opacity="0"/>
-                                  </radialGradient>
-                                </defs>
-                                <rect width="360" height="190" fill="url(#stageDeckGlow)"/>
-                                <!-- Static PDF slide lifting off on left -->
-                                <rect x="26" y="42" width="56" height="76" rx="4" fill="rgba(15,21,31,0.88)" stroke="#8DA2BC" stroke-width="1.2" transform="rotate(-8 54 80)"/>
-                                <line x1="34" y1="56" x2="72" y2="51" stroke="#61C5FF" stroke-width="1.6"/>
-                                <line x1="36" y1="68" x2="68" y2="64" stroke="#A4B5CC" stroke-width="1" opacity="0.6"/>
-                                <line x1="38" y1="78" x2="64" y2="75" stroke="#A4B5CC" stroke-width="1" opacity="0.5"/>
-                                <text x="54" y="102" fill="#FF846A" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.5" text-anchor="middle" transform="rotate(-8 54 102)">PDF → 3D</text>
-                                <!-- Polar studio baseline -->
-                                <ellipse cx="212" cy="134" rx="108" ry="15" fill="none" stroke="#61C5FF" stroke-width="0.85" stroke-dasharray="5 4" opacity="0.48"/>
-                                <!-- Concept EV-800X silhouette + MRI section plane -->
-                                <path d="M116,120 L128,99 L164,90 L196,69 L252,69 L288,90 L314,98 L322,120 L302,120 A19,19 0 0 0 264,120 L172,120 A19,19 0 0 0 134,120 Z" fill="rgba(97,197,255,0.12)" stroke="#E7EEF9" stroke-width="1.7" stroke-linejoin="round"/>
-                                <!-- Exploded floating roof contour -->
-                                <path d="M194,54 L254,54 L274,66 L176,66 Z" fill="rgba(127,231,182,0.12)" stroke="#7FE7B6" stroke-width="1.2" stroke-dasharray="4 3"/>
-                                <!-- Live MRI vertical X-cut plane -->
-                                <line x1="214" y1="42" x2="214" y2="142" stroke="#61C5FF" stroke-width="1.6" stroke-dasharray="4 3"/>
-                                <rect x="197" y="34" width="34" height="13" rx="3" fill="#111722" stroke="#61C5FF" stroke-width="1"/>
-                                <text x="214" y="43" fill="#61C5FF" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.2" text-anchor="middle">X-CUT</text>
-                                <!-- Structural 800-V battery cells inside floor -->
-                                <rect x="178" y="110" width="80" height="8" rx="2" fill="rgba(127,231,182,0.34)" stroke="#7FE7B6" stroke-width="1.1"/>
-                                <!-- Wheels -->
-                                <circle cx="153" cy="120" r="13.5" fill="#111722" stroke="#61C5FF" stroke-width="1.8"/>
-                                <circle cx="153" cy="120" r="4.5" fill="none" stroke="#E7EEF9" stroke-width="1.1"/>
-                                <circle cx="283" cy="120" r="13.5" fill="#111722" stroke="#61C5FF" stroke-width="1.8"/>
-                                <circle cx="283" cy="120" r="4.5" fill="none" stroke="#E7EEF9" stroke-width="1.1"/>
-                                <!-- Smooth C1 Bézier callout leaders -->
-                                <path d="M250,114 C272,114 282,56 302,56" fill="none" stroke="#FF846A" stroke-width="1.4"/>
-                                <circle cx="250" cy="114" r="3.2" fill="#FF846A"/>
-                                <rect x="302" y="48" width="44" height="16" rx="3" fill="#111722" stroke="#FF846A" stroke-width="1"/>
-                                <text x="324" y="59" fill="#E7EEF9" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.5" text-anchor="middle">800 V</text>
-                                <path d="M196,60 C166,60 156,42 138,42" fill="none" stroke="#7FE7B6" stroke-width="1.4"/>
-                                <circle cx="196" cy="60" r="3.2" fill="#7FE7B6"/>
-                                <rect x="92" y="34" width="46" height="16" rx="3" fill="#111722" stroke="#7FE7B6" stroke-width="1"/>
-                                <text x="115" y="45" fill="#E7EEF9" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.5" text-anchor="middle">C1 PIN</text>
-                                <text x="180" y="168" fill="#61C5FF" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="9.4" text-anchor="middle">11 SLIDES · 33 BEATS · 57 GLB NODES · ON-SLIDE SLICERS</text>
-                              </svg>
-                            </div>
-            </div>
-            <div class="project-content">
-              <h3 class="card-title" data-tab-title="StageDeck 3D">StageDeck 3D · Interactive 3D Presentation Demonstrator</h3>
-              <p class="summary-copy">Explore a presentation in which the 3D scene itself carries the story, with interactive views and section controls.</p>
-              <div class="card-actions">
-                              <a href="https://xallace.github.io/interactive-3d-deck/" target="_blank" rel="noopener noreferrer" class="card-btn primary">
-                                <span>Open 3D Deck</span>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
-                              </a>
-                              <a href="https://github.com/xallace/interactive-3d-deck" target="_blank" rel="noopener noreferrer" class="card-btn secondary">
-                                <span>Source Code</span>
-                              </a>
-                            </div>
-              <details class="project-notes">
-                <summary>Technical notes <svg width="14" height="14" class="ico i-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-chevron"/></svg></summary>
-                <div class="card-kicker">Full-Stage Presentation About Modern Presentations · On-Slide Slicers &amp; 57 GLB Nodes</div>
-                <p class="card-text">Full-stage 16:9 presentation <em>about</em> modern technical presentations beyond static PDFs and pre-rendered video: narrative, Static-vs-Live contrasts, KPIs, interactive on-slide slicers, and the 14-capability blueprint all live directly inside the slide stage across 11 slides and 33 beats (white-label EV-800X concept, 57 Blender-exported <code>.glb</code> sub-assemblies) — from datasheet-to-WebGL reveal, GPU MRI X-cuts &amp; X-Ray, 0–100 % explosions, and 10:1 cell cutaways to coupled EESM + ASM drivetrain/brake physics, live <code>CanvasTexture</code> cockpit displays, part-synced C1 Bézier callouts, 57-part raycast inspection, and runtime <code>.glb</code> hot-swap.</p>
-                <div class="card-tags"><span class="tag">Three.js WebGL</span>
-                <span class="tag">On-Slide Slicers</span>
-                <span class="tag">57 GLB Nodes</span>
-                <span class="tag">.GLB Hot-Swap</span></div>
-                <div class="card-metrics-strip">
-                                <div class="metric-cell"><span>14 FEATURES</span></div>
-                                <div class="metric-cell"><span>57 GLB NODES</span></div>
-                                <div class="metric-cell"><span>19 TESTS</span></div>
-                              </div>
-              </details>
-            </div>
-          </article>
-          <!-- APP-01B · Gehäuse · CAD slide -->
-          <article id="deck3-2-card" class="project-card" data-project="app-01b">
-            <div class="project-media has-art">
-              <div class="card-serial-strip"><span class="serial-code">APP-01B · CAD PART SLIDE</span><span class="preview-badge">New · .IPT → WebGL · Live</span></div>
-              <div class="art-scene" aria-hidden="true">
-                              <svg viewBox="0 0 360 190" class="art-svg-bg">
-                                <defs>
-                                  <radialGradient id="cadSlideGlow" cx="50%" cy="48%" r="58%">
-                                    <stop offset="0%" stop-color="#e85d04" stop-opacity="0.20"/>
-                                    <stop offset="58%" stop-color="#61C5FF" stop-opacity="0.12"/>
-                                    <stop offset="100%" stop-color="#090d16" stop-opacity="0"/>
-                                  </radialGradient>
-                                </defs>
-                                <rect width="360" height="190" fill="url(#cadSlideGlow)"/>
-                                <!-- 16:9 Slide Frame -->
-                                <rect x="26" y="24" width="308" height="132" rx="7" fill="rgba(12,20,36,0.88)" stroke="#61C5FF" stroke-width="1.2" opacity="0.9"/>
-                                <rect x="26" y="24" width="308" height="16" rx="7" fill="rgba(29,95,167,0.45)"/>
-                                <line x1="26" y1="40" x2="334" y2="40" stroke="#e85d04" stroke-width="1.5"/>
-                                <!-- Sectioned housing cutaway (Z = -45 mm) on left -->
-                                <path d="M52,130 L52,96 L84,96 A44,44 0 0 1 168,96 L200,96 L200,130 Z" fill="rgba(232,93,4,0.22)" stroke="#fb923c" stroke-width="1.5"/>
-                                <circle cx="126" cy="84" r="30" fill="rgba(12,20,36,0.92)" stroke="#61C5FF" stroke-width="1.5"/>
-                                <rect x="52" y="106" width="148" height="14" fill="rgba(97,197,255,0.18)" stroke="#61C5FF" stroke-width="1.1"/>
-                                <line x1="42" y1="113" x2="210" y2="113" stroke="#e85d04" stroke-width="0.9" stroke-dasharray="6 3"/>
-                                <!-- 3D Hotspot pins -->
-                                <circle cx="126" cy="84" r="7" fill="#e85d04" stroke="#fff" stroke-width="1.2"/>
-                                <text x="126" y="87" fill="#fff" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.5" font-weight="700" text-anchor="middle">3</text>
-                                <circle cx="192" cy="113" r="6" fill="#0f2544" stroke="#61C5FF" stroke-width="1.1"/>
-                                <text x="192" y="116" fill="#fff" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7" text-anchor="middle">1</text>
-                                <circle cx="88" cy="113" r="6" fill="#0f2544" stroke="#61C5FF" stroke-width="1.1"/>
-                                <text x="88" y="116" fill="#fff" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7" text-anchor="middle">4</text>
-                                <!-- Interactive Info-Tafel panel on right -->
-                                <rect x="224" y="48" width="98" height="98" rx="5" fill="rgba(18,29,51,0.92)" stroke="#61C5FF" stroke-width="1" opacity="0.9"/>
-                                <rect x="232" y="56" width="44" height="8" rx="2" fill="#e85d04"/>
-                                <line x1="232" y1="73" x2="312" y2="73" stroke="#E7EEF9" stroke-width="1.6"/>
-                                <rect x="232" y="82" width="82" height="28" rx="3" fill="rgba(97,197,255,0.10)" stroke="#61C5FF" stroke-width="0.9"/>
-                                <text x="273" y="99" fill="#61C5FF" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.5" text-anchor="middle">Ø86 · a = 50 mm</text>
-                                <rect x="232" y="116" width="38" height="20" rx="3" fill="rgba(255,255,255,0.06)" stroke="#475569" stroke-width="0.8"/>
-                                <rect x="276" y="116" width="38" height="20" rx="3" fill="rgba(255,255,255,0.06)" stroke="#475569" stroke-width="0.8"/>
-                                <text x="180" y="172" fill="#fb923c" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="9.4" text-anchor="middle">113 B-REP FACES · 8 INFO PANELS · LIVE X/Y/Z CUT</text>
-                              </svg>
-                            </div>
-            </div>
-            <div class="project-content">
-              <h3 class="card-title" data-tab-title="Gehäuse · CAD slide">01 Gehäuse · Interactive 3D CAD Presentation Slide</h3>
-              <p class="summary-copy">Inspect an Inventor housing in an interactive presentation and open the information attached to individual features.</p>
-              <div class="card-actions">
-                              <a href="cad-slide-gehaeuse/" class="card-btn primary">
-                                <span>Open CAD Slide</span>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
-                              </a>
-                              <a href="https://github.com/xallace/xallace.github.io/tree/main/cad-slide-gehaeuse" target="_blank" rel="noopener noreferrer" class="card-btn secondary">
-                                <span>Source Code</span>
-                              </a>
-                            </div>
-              <details class="project-notes">
-                <summary>Technical notes <svg width="14" height="14" class="ico i-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-chevron"/></svg></summary>
-                <div class="card-kicker">Direct Autodesk Inventor .IPT → Standalone WebGL Slide · 8 Interactive Info Panels</div>
-                <p class="card-text">Single-file 16:9 interactive engineering presentation slide (228 KB, zero external dependencies) extracted directly from a native Autodesk Inventor part (<code>01 Gehäuse.ipt</code> — pneumatic rotary actuator housing, 113 B-Rep faces, 5,964 triangles, 2,481 CAD feature edges). Features real-time orbit/zoom, CAD-shaded, X-Ray &amp; wireframe modes, live GPU <code>X/Y/Z</code> millimeter section cuts with hatched cutaway walls, Light/Dark Blueprint toggle, and 8 3D-pinned interactive info panels with custom SVG schematics for the <code>Ø68/Ø73×3.4</code> O-ring cylinder seats, <code>Ø55</code> 6006 bearing bore, <code>Ø86</code> gear chamber (<code>a = 50 mm</code>), and <code>6× M5</code> / <code>4× M6</code> bolt patterns.</p>
-                <div class="card-tags"><span class="tag">Inventor .IPT B-Rep</span>
-                <span class="tag">Zero-Dep WebGL</span>
-                <span class="tag">Live X/Y/Z Section</span>
-                <span class="tag">8 Info Panels</span></div>
-                <div class="card-metrics-strip">
-                                <div class="metric-cell"><span>113 FACES</span></div>
-                                <div class="metric-cell"><span>8 INFO PANELS</span></div>
-                                <div class="metric-cell"><span>228 KB OFFLINE</span></div>
-                              </div>
-              </details>
-            </div>
-          </article>
-          <!-- APP-02 · Open-source car models -->
-          <article id="deck3-3-card" class="project-card" data-project="app-02">
-            <div class="project-media has-art">
-              <div class="card-serial-strip"><span class="serial-code">APP-02 · AUTOMOTIVE ATLAS</span><span class="preview-badge">New · 6 3D Plates · Live</span></div>
-              <div class="art-scene" aria-hidden="true">
-                              <svg viewBox="0 0 360 190" class="art-svg-bg">
-                                <defs>
-                                  <radialGradient id="carAtlasGlow" cx="50%" cy="48%" r="58%">
-                                    <stop offset="0%" stop-color="#ff7d61" stop-opacity="0.22"/>
-                                    <stop offset="60%" stop-color="#61C5FF" stop-opacity="0.11"/>
-                                    <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
-                                  </radialGradient>
-                                </defs>
-                                <rect width="360" height="190" fill="url(#carAtlasGlow)"/>
-                                <!-- Ground & drafting grid baseline -->
-                                <line x1="34" y1="132" x2="326" y2="132" stroke="#8DA2BC" stroke-width="0.9" stroke-dasharray="6 4" opacity="0.55"/>
-                                <line x1="180" y1="26" x2="180" y2="144" stroke="#8DA2BC" stroke-width="0.7" stroke-dasharray="4 6" opacity="0.35"/>
-                                <!-- CFD airflow streamlines -->
-                                <path d="M40,94 C92,90 120,56 172,50 C226,44 264,58 318,74" fill="none" stroke="#61C5FF" stroke-width="1.25" stroke-dasharray="5 3" opacity="0.82"/>
-                                <path d="M36,108 C88,104 114,72 174,64 C232,58 268,72 322,88" fill="none" stroke="#61C5FF" stroke-width="1.0" opacity="0.48"/>
-                                <path d="M46,78 C102,72 132,38 182,36 C234,34 274,48 316,60" fill="none" stroke="#7FE7B6" stroke-width="0.95" stroke-dasharray="3 4" opacity="0.55"/>
-                                <!-- Wireframe car silhouette -->
-                                <path d="M74,118 L86,98 L122,90 L156,70 L216,70 L254,90 L284,97 L292,118 L272,118 A20,20 0 0 0 232,118 L134,118 A20,20 0 0 0 94,118 Z" fill="rgba(255,125,97,0.10)" stroke="#E7EEF9" stroke-width="1.75" stroke-linejoin="round"/>
-                                <!-- Cabin & structural FEM mesh ribs -->
-                                <path d="M132,90 L158,74 L212,74 L240,90 Z" fill="rgba(97,197,255,0.12)" stroke="#61C5FF" stroke-width="1.15"/>
-                                <line x1="184" y1="74" x2="184" y2="118" stroke="#A4B5CC" stroke-width="0.9" opacity="0.65"/>
-                                <line x1="122" y1="90" x2="254" y2="90" stroke="#ff7d61" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.75"/>
-                                <!-- Wheels -->
-                                <circle cx="114" cy="118" r="14" fill="rgba(17,23,34,0.85)" stroke="#ff7d61" stroke-width="1.9"/>
-                                <circle cx="114" cy="118" r="5" fill="none" stroke="#E7EEF9" stroke-width="1.1"/>
-                                <circle cx="252" cy="118" r="14" fill="rgba(17,23,34,0.85)" stroke="#ff7d61" stroke-width="1.9"/>
-                                <circle cx="252" cy="118" r="5" fill="none" stroke="#E7EEF9" stroke-width="1.1"/>
-                                <!-- LiDAR roof dome + CAN / sensor nodes -->
-                                <rect x="176" y="62" width="16" height="7" rx="3" fill="#ff7d61" opacity="0.9"/>
-                                <path d="M192,65 L298,42 M192,65 L306,66" stroke="#ff7d61" stroke-width="0.95" stroke-dasharray="3 3" opacity="0.7"/>
-                                <circle cx="152" cy="103" r="3" fill="#7FE7B6"/>
-                                <circle cx="212" cy="103" r="3" fill="#61C5FF"/>
-                                <line x1="152" y1="103" x2="212" y2="103" stroke="#7FE7B6" stroke-width="1" stroke-dasharray="2 2"/>
-                                <text x="180" y="166" fill="#ff7d61" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="10" text-anchor="middle">6 PLATES · 44 VERIFIED MODELS · 3D ATLAS</text>
-                              </svg>
-                            </div>
-            </div>
-            <div class="project-content">
-              <h3 class="card-title" data-tab-title="Open-source car models">Open-Source Car Models · 3D Plate Atlas</h3>
-              <p class="summary-copy">Browse a visual atlas of vehicle models and datasets for CAD, crash simulation, aerodynamics and vehicle networks.</p>
-              <div class="card-actions">
-                              <a href="https://xallace.github.io/open-source-car-models/" target="_blank" rel="noopener noreferrer" class="card-btn primary">
-                                <span>Open Live Atlas</span>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
-                              </a>
-                              <a href="https://github.com/xallace/open-source-car-models" target="_blank" rel="noopener noreferrer" class="card-btn secondary">
-                                <span>Source Code</span>
-                              </a>
-                            </div>
-              <details class="project-notes">
-                <summary>Technical notes <svg width="14" height="14" class="ico i-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-chevron"/></svg></summary>
-                <div class="card-kicker">Crash FEM, CFD Datasets, Vehicle CAD, CAN/DBC &amp; Open AD AI</div>
-                <p class="card-text">Interactive 3D plate atlas and engineering comparator spanning 6 automotive plates: NHTSA/CCSA crash FEMs (up to 3.24M elements), DrivAerML &amp; DrivAerNet++ CFD datasets (up to 39 TB), Chrono/CARLA/AWSIM vehicle dynamics, Vhélio/Tabby EVO/foxBMS 2 open hardware, openpilot/OVMS production CAN ecosystems, and NVIDIA Alpamayo 2 Super (34B) &amp; Autoware 2.0—with Guided Tour, Scale &amp; License Lab, and ISO 128 print SVG export.</p>
-                <div class="card-tags"><span class="tag">Three.js 3D</span>
-                <span class="tag">44 Verified Models</span>
-                <span class="tag">FEM / CFD / CAD</span>
-                <span class="tag">SVG Export</span></div>
-                <div class="card-metrics-strip">
-                                <div class="metric-cell"><span>6 3D PLATES</span></div>
-                                <div class="metric-cell"><span>44 MODELS</span></div>
-                                <div class="metric-cell"><span>10 TESTS</span></div>
-                              </div>
-              </details>
-            </div>
-          </article>
-          <!-- APP-03 · Cycloid &amp; planetary gears -->
-          <article id="deck3-4-card" class="project-card" data-project="app-03">
-            <div class="project-media has-art">
-              <div class="card-serial-strip"><span class="serial-code">APP-03 · KINEMATICS</span><span class="preview-badge">3D WebGL · 2D Blueprint · Live</span></div>
-              <div class="art-scene" aria-hidden="true">
-                              <svg viewBox="0 0 360 190" class="art-svg-bg">
-                                <defs>
-                                  <radialGradient id="cycGlow" cx="50%" cy="50%" r="55%">
-                                    <stop offset="0%" stop-color="#f97316" stop-opacity="0.24"/>
-                                    <stop offset="65%" stop-color="#7FE7B6" stop-opacity="0.10"/>
-                                    <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
-                                  </radialGradient>
-                                </defs>
-                                <rect width="360" height="190" fill="url(#cycGlow)"/>
-                                <path d="M180,38 C236,38 244,72 232,96 C244,120 236,154 180,154 C124,154 116,120 128,96 C116,72 124,38 180,38 Z" fill="rgba(127,231,182,0.08)" stroke="#61C5FF" stroke-width="2"/>
-                                <g class="geo-spin-slow" style="transform-origin:180px 96px;">
-                                  <path d="M180,58 Q218,96 206,122 Q180,134 154,122 Q142,96 180,58 Z" fill="rgba(249,115,22,0.20)" stroke="#fb923c" stroke-width="1.8"/>
-                                  <circle cx="180" cy="96" r="68" fill="none" stroke="#F4AC63" stroke-width="0.8" stroke-dasharray="4 8" opacity="0.5"/>
-                                </g>
-                                <circle cx="180" cy="96" r="4" fill="#fff3c4"/>
-                                <text x="180" y="172" fill="#fb923c" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="10" text-anchor="middle">Wankel 1:3 · Cycloidal Reducers · DXF</text>
-                              </svg>
-                            </div>
-            </div>
-            <div class="project-content">
-              <h3 class="card-title" data-tab-title="Cycloid &amp; planetary gears">Cycloid & Planetary Kinematics Lab</h3>
-              <p class="summary-copy">Follow the geometry of a cycloidal drive, explore its motion and export the resulting geometry for CAD.</p>
-              <div class="card-actions">
-                              <a href="https://xallace.github.io/cycloid-simulation/" target="_blank" rel="noopener noreferrer" class="card-btn primary">
-                                <span>Open Live Lab</span>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
-                              </a>
-                              <a href="https://github.com/xallace/cycloid-simulation" target="_blank" rel="noopener noreferrer" class="card-btn secondary">
-                                <span>Source Code</span>
-                              </a>
-                            </div>
-              <details class="project-notes">
-                <summary>Technical notes <svg width="14" height="14" class="ico i-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-chevron"/></svg></summary>
-                <div class="card-kicker">Epitrochoids, Cycloidal Reducers &amp; CAD Export</div>
-                <p class="card-text">3D &amp; 2D kinematics laboratory covering Wankel rotary epitrochoids, robotics cycloidal reducers (10:1 / 15:1),
-                and roulette curves with guided tour, synchronized Pan/Zoom blueprint plots, and 1-click CAD export (AutoCAD AC1009 DXF &amp; SVG).</p>
-                <div class="card-tags"><span class="tag">Three.js 3D</span>
-                <span class="tag">Wankel Kinematics</span>
-                <span class="tag">Cycloidal Reducers</span>
-                <span class="tag">CAD DXF / SVG</span></div>
-                <div class="card-metrics-strip">
-                                <div class="metric-cell"><span>3D EPITROCHOID</span></div>
-                                <div class="metric-cell"><span>DXF / SVG</span></div>
-                                <div class="metric-cell"><span>GUIDED TOUR</span></div>
-                              </div>
-              </details>
-            </div>
-          </article>
-          <!-- APP-04 · Helios &amp; Chronos -->
-          <article id="deck3-5-card" class="project-card" data-project="app-04">
-            <div class="project-media has-art">
-              <div class="card-serial-strip"><span class="serial-code">APP-04 · EPHEMERIS</span><span class="preview-badge">New · Astronomy · Live</span></div>
-              <div class="art-scene" aria-hidden="true">
-                              <svg viewBox="0 0 360 190" class="art-svg-bg">
-                                <defs>
-                                  <radialGradient id="solGlow" cx="50%" cy="50%" r="55%">
-                                    <stop offset="0%" stop-color="#F4AC63" stop-opacity="0.22"/>
-                                    <stop offset="65%" stop-color="#0ea5e9" stop-opacity="0.10"/>
-                                    <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
-                                  </radialGradient>
-                                </defs>
-                                <rect width="360" height="190" fill="url(#solGlow)"/>
-                                <circle cx="122" cy="96" r="42" fill="none" stroke="rgba(244,172,99,0.22)" stroke-width="6"/>
-                                <circle cx="122" cy="96" r="42" fill="none" stroke="#F4AC63" stroke-width="6" stroke-dasharray="264" stroke-dashoffset="82" stroke-linecap="round"/>
-                                <circle cx="122" cy="96" r="5" fill="#F4AC63"/>
-                                <circle cx="238" cy="96" r="42" fill="none" stroke="rgba(14,165,233,0.22)" stroke-width="6"/>
-                                <circle cx="238" cy="96" r="42" fill="none" stroke="#0ea5e9" stroke-width="6" stroke-dasharray="264" stroke-dashoffset="118" stroke-linecap="round"/>
-                                <circle cx="238" cy="96" r="5" fill="#0ea5e9"/>
-                                <text x="180" y="162" fill="#F4AC63" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="10" font-weight="700" text-anchor="middle">HELIOS % DAYLIGHT · CHRONOS UTC</text>
-                              </svg>
-                            </div>
-            </div>
-            <div class="project-content">
-              <h3 class="card-title" data-tab-title="Helios &amp; Chronos">Helios &amp; Chronos · Solar &amp; UTC Percentage Clocks</h3>
-              <p class="summary-copy">Compare the remaining local daylight with the elapsed UTC day. Move through the day to see how the two clocks diverge.</p>
-              <div class="card-actions">
-                              <a href="https://xallace.github.io/solar-utc-clock/" target="_blank" rel="noopener noreferrer" class="card-btn primary">
-                                <span>Open Clock</span>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
-                              </a>
-                              <a href="https://github.com/xallace/solar-utc-clock" target="_blank" rel="noopener noreferrer" class="card-btn secondary">
-                                <span>Source Code</span>
-                              </a>
-                            </div>
-              <details class="project-notes">
-                <summary>Technical notes <svg width="14" height="14" class="ico i-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-chevron"/></svg></summary>
-                <div class="card-kicker">NOAA Astronomical Daylight &amp; Decimal Time</div>
-                <p class="card-text">Dual percentage clock for the local day: <strong>Helios</strong> shows the daylight left, from 100% at sunrise to 0% at sunset, using the NOAA solar approximation and the equation of time; after sunset the arc tracks the night until the next sunrise. <strong>Chronos</strong> shows how much of the UTC day has elapsed (0–100%, 864 s per percent). Includes a local-day timeline with sunrise, solar noon and sunset, a 30-second day replay, calendar preview, one to four decimals, and city presets or GPS.</p>
-                <div class="card-tags"><span class="tag">Astronomy</span>
-                <span class="tag">NOAA Ephemeris</span>
-                <span class="tag">UTC Decimal Time</span>
-                <span class="tag">Day Replay</span></div>
-                <div class="card-metrics-strip">
-                                <div class="metric-cell"><span>NOAA SOLAR</span></div>
-                                <div class="metric-cell"><span>DAY REPLAY</span></div>
-                                <div class="metric-cell"><span>GPS PRESETS</span></div>
-                              </div>
-              </details>
-            </div>
-          </article>
-          <!-- APP-05 · City QR -->
-          <article id="deck3-6-card" class="project-card" data-project="app-05">
-            <div class="project-media has-art">
-              <div class="card-serial-strip"><span class="serial-code">APP-05 · LEVEL-H QR</span><span class="preview-badge">New · 3D QR Morph</span></div>
-              <div class="art-scene" aria-hidden="true">
-                              <svg viewBox="0 0 360 190" class="art-svg-bg">
-                                <defs>
-                                  <radialGradient id="cityGlow" cx="50%" cy="55%" r="55%">
-                                    <stop offset="0%" stop-color="#61C5FF" stop-opacity="0.26"/>
-                                    <stop offset="65%" stop-color="#61C5FF" stop-opacity="0.10"/>
-                                    <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
-                                  </radialGradient>
-                                </defs>
-                                <rect width="360" height="190" fill="url(#cityGlow)"/>
-                                <g fill="rgba(168,85,247,0.22)" stroke="#61C5FF" stroke-width="1.2">
-                                  <rect x="78" y="88" width="22" height="52" rx="2"/>
-                                  <rect x="108" y="64" width="26" height="76" rx="2"/>
-                                  <rect x="142" y="48" width="28" height="92" rx="2" stroke="#61C5FF"/>
-                                  <rect x="178" y="72" width="24" height="68" rx="2"/>
-                                  <rect x="210" y="56" width="26" height="84" rx="2" stroke="#61C5FF"/>
-                                  <rect x="244" y="82" width="24" height="58" rx="2"/>
-                                </g>
-                                <text x="180" y="164" fill="#61C5FF" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="10" font-weight="700" text-anchor="middle">3D Skyline ⇄ Scannable Level-H QR</text>
-                              </svg>
-                            </div>
-            </div>
-            <div class="project-content">
-              <h3 class="card-title" data-tab-title="City QR">City QR · Procedural 3D Metropolis &amp; QR Generator</h3>
-              <p class="summary-copy">Watch an animated skyline resolve into a QR code, then generate a code of your own.</p>
-              <div class="card-actions">
-                              <a href="city-qr/" class="card-btn primary">
-                                <span>Open City QR</span>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
-                              </a>
-                              <a href="https://www.bubbbly.com/bloom" target="_blank" rel="noopener noreferrer" class="card-btn secondary">
-                                <span>Bubbbly Bloom Inspiration</span>
-                              </a>
-                            </div>
-              <details class="project-notes">
-                <summary>Technical notes <svg width="14" height="14" class="ico i-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-chevron"/></svg></summary>
-                <div class="card-kicker">Animated Skyline Morphing to Error-Corrected Code</div>
-                <p class="card-text">Inspired by <i>Bubbbly Bloom</i>: a procedural 3D skyline with glowing windows and moving traffic morphs seamlessly on click into a scannable QR code (Level-H error correction, 5 architectural styles &amp; 6 lighting palettes).</p>
-                <div class="card-tags"><span class="tag">Three.js WebGL</span>
-                <span class="tag">Procedural 3D City</span>
-                <span class="tag">QR Code (Level H)</span>
-                <span class="tag">Web Audio API</span></div>
-                <div class="card-metrics-strip">
-                                <div class="metric-cell"><span>5 STYLES</span></div>
-                                <div class="metric-cell"><span>QR LEVEL-H</span></div>
-                                <div class="metric-cell"><span>WEB AUDIO</span></div>
-                              </div>
-              </details>
-            </div>
-          </article>
-          </div>
+          <div class="projects-grid tab-deck" role="region" aria-label="More Projects" data-category="more-projects"></div>
         </details>
       </div>
     </section>
@@ -2805,6 +1226,7 @@ html:not(.js) .stage-actions button,html:not(.js) .gesture { display:none; }
     </section>
   </main>
   <dialog id="exhibit" aria-label="The Gear Room · Werkraum"></dialog>
+  <script src="assets/cards/cards-data.js"></script>
   <script>
 (() => {
   'use strict';
@@ -2855,8 +1277,185 @@ html:not(.js) .stage-actions button,html:not(.js) .gesture { display:none; }
   $('.nav-btn').addEventListener('click',closeMenus);
   $('.brand-logo').addEventListener('click',closeMenus);
 
-  // Keep ordinary project links and all technical material in the static HTML.
-  // This enhancement supplies the category chooser, the project rail and mobile disclosure.
+  // Render project cards from assets/cards/cards-data.js before initializing tabs, rail and search.
+  (function renderCardsFromData(){
+    const data = window.XALLACE_CARDS;
+    if(!data || !Array.isArray(data.cards))return;
+    const SVG_NS='http://www.w3.org/2000/svg';
+    const ICON_PATHS={
+      arrow:{w:14,h:14,els:[['path',{d:'M5 12h14M12 5l7 7-7 7'}]]},
+      external:{w:14,h:14,els:[['path',{d:'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3'}]]},
+      download:{w:13,h:13,els:[['path',{d:'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'}],['polyline',{points:'7 10 12 15 17 10'}],['line',{x1:'12',y1:'15',x2:'12',y2:'3'}]]}
+    };
+    function makeIcon(kind){
+      const spec=ICON_PATHS[kind];
+      if(!spec)return null;
+      const svg=document.createElementNS(SVG_NS,'svg');
+      svg.setAttribute('width',String(spec.w));
+      svg.setAttribute('height',String(spec.h));
+      svg.setAttribute('viewBox','0 0 24 24');
+      svg.setAttribute('fill','none');
+      svg.setAttribute('stroke','currentColor');
+      svg.setAttribute('stroke-width','2');
+      svg.setAttribute('aria-hidden','true');
+      for(const [tag,attrs] of spec.els){
+        const el=document.createElementNS(SVG_NS,tag);
+        for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+        svg.append(el);
+      }
+      return svg;
+    }
+    function appendFormatted(parent,text){
+      const allowed=new Set(['code','b','strong','i','em','sub']);
+      const stack=[parent];
+      const parts=String(text||'').split(/(<\/?(?:code|b|strong|i|em|sub)>)/gi);
+      for(const part of parts){
+        if(!part)continue;
+        const open=part.match(/^<(code|b|strong|i|em|sub)>$/i);
+        const close=part.match(/^<\/(code|b|strong|i|em|sub)>$/i);
+        if(open && allowed.has(open[1].toLowerCase())){
+          const el=document.createElement(open[1].toLowerCase());
+          stack[stack.length-1].append(el);
+          stack.push(el);
+        }else if(close && stack.length>1 && stack[stack.length-1].tagName.toLowerCase()===close[1].toLowerCase()){
+          stack.pop();
+        }else{
+          stack[stack.length-1].append(document.createTextNode(part));
+        }
+      }
+    }
+    const cats=Array.isArray(data.categories)?data.categories:[];
+    cats.forEach((cat,gIndex)=>{
+      const panel=$('#'+cat.panelId);
+      if(!panel)return;
+      const capH2=$('.collection-caption h2',panel);
+      const capSpan=$('.collection-caption > span:not(.collapse-label)',panel);
+      if(capH2 && cat.title)capH2.textContent=cat.title;
+      if(capSpan && cat.subtitle)capSpan.textContent=cat.subtitle;
+      const deck=$('.tab-deck',panel);
+      if(!deck)return;
+      deck.textContent='';
+      const items=data.cards.filter(c=>c.category===cat.id);
+      const tab=$('#'+cat.id);
+      if(tab){
+        const tabLabel=$('span',tab);
+        const tabCount=$('b',tab);
+        if(tabLabel && cat.title)tabLabel.textContent=cat.title;
+        if(tabCount)tabCount.textContent=count(items.length);
+      }
+      items.forEach((c,i)=>{
+        const article=document.createElement('article');
+        article.id=`deck${gIndex+1}-${i+1}-card`;
+        article.className=c.featured?'project-card featured':'project-card';
+        article.dataset.project=c.id;
+
+        const media=document.createElement('div');
+        media.className='project-media has-art';
+        const strip=document.createElement('div');
+        strip.className='card-serial-strip';
+        const serial=document.createElement('span');
+        serial.className='serial-code';
+        serial.textContent=c.serial||'';
+        const badge=document.createElement('span');
+        badge.className='preview-badge';
+        badge.textContent=c.badge||'';
+        strip.append(serial,badge);
+        const scene=document.createElement('div');
+        scene.className='art-scene';
+        const img=document.createElement('img');
+        img.src=(c.media && c.media.src)||`assets/cards/${c.id}.svg`;
+        img.alt=(c.media && c.media.alt)!=null?c.media.alt:`${c.title||c.id} preview`;
+        img.dataset.fit=(c.media && c.media.fit)==='cover'?'cover':'contain';
+        img.decoding='async';
+        scene.append(img);
+        media.append(strip,scene);
+
+        const content=document.createElement('div');
+        content.className='project-content';
+        const h3=document.createElement('h3');
+        h3.className='card-title';
+        if(c.tabTitle)h3.dataset.tabTitle=c.tabTitle;
+        h3.textContent=c.title||'';
+        const summary=document.createElement('p');
+        summary.className='summary-copy';
+        summary.textContent=c.description||'';
+
+        const actions=document.createElement('div');
+        actions.className='card-actions';
+        for(const link of (c.links||[])){
+          const a=document.createElement('a');
+          a.href=link.href||'#';
+          a.className='card-btn '+(link.primary?'primary':'secondary');
+          if(link.external){a.target='_blank';a.rel='noopener noreferrer';}
+          if(link.download)a.setAttribute('download',link.download);
+          if(link.title)a.title=link.title;
+          const sp=document.createElement('span');
+          sp.textContent=link.label||'';
+          a.append(sp);
+          const ic=makeIcon(link.icon);
+          if(ic)a.append(ic);
+          actions.append(a);
+        }
+
+        const details=document.createElement('details');
+        details.className='project-notes';
+        const sum=document.createElement('summary');
+        sum.append(document.createTextNode('Technical notes '));
+        const chev=document.createElementNS(SVG_NS,'svg');
+        chev.setAttribute('width','14');chev.setAttribute('height','14');
+        chev.setAttribute('class','ico i-chevron');chev.setAttribute('viewBox','0 0 24 24');
+        chev.setAttribute('aria-hidden','true');
+        const use=document.createElementNS(SVG_NS,'use');
+        use.setAttribute('href','#pl-chevron');
+        chev.append(use);
+        sum.append(chev);
+        details.append(sum);
+
+        if(c.kicker){
+          const kicker=document.createElement('div');
+          kicker.className='card-kicker';
+          kicker.textContent=c.kicker;
+          details.append(kicker);
+        }
+        if(c.notes){
+          const p=document.createElement('p');
+          p.className='card-text';
+          appendFormatted(p,c.notes);
+          details.append(p);
+        }
+        if(c.tags && c.tags.length){
+          const tagsEl=document.createElement('div');
+          tagsEl.className='card-tags';
+          for(const t of c.tags){
+            const s=document.createElement('span');
+            s.className='tag';
+            s.textContent=t;
+            tagsEl.append(s);
+          }
+          details.append(tagsEl);
+        }
+        if(c.metrics && c.metrics.length){
+          const mEl=document.createElement('div');
+          mEl.className='card-metrics-strip';
+          for(const m of c.metrics){
+            const cell=document.createElement('div');
+            cell.className='metric-cell';
+            const s=document.createElement('span');
+            s.textContent=m;
+            cell.append(s);
+            mEl.append(cell);
+          }
+          details.append(mEl);
+        }
+
+        content.append(h3,summary,actions,details);
+        article.append(media,content);
+        deck.append(article);
+      });
+    });
+  })();
+
+  // Supply the category chooser, the project rail and mobile disclosure.
   const groups = $$('.collection').map((panel,index)=>{
     const tab=$$('.group-tab',ribbon)[index];
     const deck=$('.tab-deck',panel);

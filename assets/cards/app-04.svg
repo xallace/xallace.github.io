@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 190" width="360" height="190">
+  <style>
+    text { font-family: 'Cascadia Mono', Consolas, ui-monospace, monospace; }
+  </style>
+  <defs>
+    <radialGradient id="solGlow" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#F4AC63" stop-opacity="0.22"/>
+      <stop offset="65%" stop-color="#0ea5e9" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="360" height="190" fill="url(#solGlow)"/>
+  <circle cx="122" cy="96" r="42" fill="none" stroke="rgba(244,172,99,0.22)" stroke-width="6"/>
+  <circle cx="122" cy="96" r="42" fill="none" stroke="#F4AC63" stroke-width="6" stroke-dasharray="264" stroke-dashoffset="82" stroke-linecap="round"/>
+  <circle cx="122" cy="96" r="5" fill="#F4AC63"/>
+  <circle cx="238" cy="96" r="42" fill="none" stroke="rgba(14,165,233,0.22)" stroke-width="6"/>
+  <circle cx="238" cy="96" r="42" fill="none" stroke="#0ea5e9" stroke-width="6" stroke-dasharray="264" stroke-dashoffset="118" stroke-linecap="round"/>
+  <circle cx="238" cy="96" r="5" fill="#0ea5e9"/>
+  <text x="180" y="162" fill="#F4AC63" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="10" font-weight="700" text-anchor="middle">HELIOS % DAYLIGHT · CHRONOS UTC</text>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 190" width="360" height="190">
+  <style>
+    text { font-family: 'Cascadia Mono', Consolas, ui-monospace, monospace; }
+    .geo-spin-slow { animation: slowOrbitSpin 38s linear infinite; }
+  @keyframes slowOrbitSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .geo-spin-reverse { animation: slowOrbitSpinReverse 28s linear infinite; }
+  @keyframes slowOrbitSpinReverse { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <defs>
+    <radialGradient id="cadGlow" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#61C5FF" stop-opacity="0.22"/>
+      <stop offset="65%" stop-color="#F4AC63" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="360" height="190" fill="url(#cadGlow)"/>
+  <g class="geo-spin-slow" style="transform-origin:180px 92px;">
+    <circle cx="180" cy="92" r="52" fill="none" stroke="#61C5FF" stroke-width="2" stroke-dasharray="11 7"/>
+    <circle cx="180" cy="92" r="40" fill="none" stroke="#fff3c4" stroke-width="1.4"/>
+  </g>
+  <g class="geo-spin-reverse" style="transform-origin:180px 92px;">
+    <circle cx="180" cy="92" r="24" fill="none" stroke="#F4AC63" stroke-width="1.5" stroke-dasharray="5 5"/>
+  </g>
+  <circle cx="180" cy="92" r="9" fill="rgba(97,197,255,0.22)" stroke="#61C5FF" stroke-width="1.6"/>
+  <text x="180" y="162" fill="#e2e8f0" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="10" text-anchor="middle">Involute Gears · Flanges · Section &amp; 3D Dims</text>
+</svg>

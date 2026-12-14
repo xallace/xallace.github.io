@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 190" width="360" height="190">
+  <style>
+    text { font-family: 'Cascadia Mono', Consolas, ui-monospace, monospace; }
+  </style>
+  <defs>
+    <radialGradient id="topoGlow" cx="50%" cy="48%" r="55%">
+      <stop offset="0%" stop-color="#FF846A" stop-opacity="0.24"/>
+      <stop offset="55%" stop-color="#7FE7B6" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="360" height="190" fill="url(#topoGlow)"/>
+  <!-- Design envelope & fixed wall hatch -->
+  <rect x="64" y="42" width="224" height="100" fill="none" stroke="#8DA2BC" stroke-width="1" stroke-dasharray="5 4" opacity="0.65"/>
+  <line x1="64" y1="38" x2="64" y2="146" stroke="#E7EEF9" stroke-width="1.6"/>
+  <!-- Organic Michell cantilever truss (rho=0.5 contour) -->
+  <path d="M64,42 L182,42 L288,84 L288,100 L182,142 L64,142 L64,126 L128,92 L64,58 Z" fill="rgba(231,238,249,0.14)" stroke="#FF846A" stroke-width="2.1" stroke-linejoin="round"/>
+  <!-- Internal truss cutouts -->
+  <polygon points="104,56 168,56 144,82" fill="#090d16" stroke="#FF846A" stroke-width="1.4"/>
+  <polygon points="104,128 168,128 144,102" fill="#090d16" stroke="#FF846A" stroke-width="1.4"/>
+  <polygon points="184,60 256,92 184,124 158,92" fill="#090d16" stroke="#FF846A" stroke-width="1.4"/>
+  <!-- Emerald CNC datum bolt lugs & load boss -->
+  <rect x="65" y="43" width="16" height="16" fill="rgba(127,231,182,0.28)" stroke="#7FE7B6" stroke-width="1.3"/>
+  <rect x="65" y="125" width="16" height="16" fill="rgba(127,231,182,0.28)" stroke="#7FE7B6" stroke-width="1.3"/>
+  <rect x="272" y="84" width="16" height="16" fill="rgba(127,231,182,0.28)" stroke="#7FE7B6" stroke-width="1.3"/>
+  <!-- Tip load vector Fy -->
+  <line x1="288" y1="64" x2="288" y2="90" stroke="#ff695d" stroke-width="2.2"/>
+  <polygon points="288,94 283,85 293,85" fill="#ff695d"/>
+  <text x="303" y="76" fill="#ff695d" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="9.5" font-weight="700">Fy</text>
+  <rect x="74" y="154" width="212" height="22" rx="4" fill="rgba(8,12,22,0.90)" stroke="rgba(255,132,106,0.52)"/>
+  <text x="180" y="169" fill="#E7EEF9" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="9.3" font-weight="700" text-anchor="middle">−58% MASS · 45° DfAM · 0 UNDERCUTS</text>
+</svg>
