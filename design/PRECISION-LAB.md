@@ -1,11 +1,12 @@
-# Precision Lab · second design language · v1.0
+# Precision Lab · second design language · v1.1
 
 **Status:** adopted 13.12.2026 as the alternative to the design freeze ([`DESIGN.md`](DESIGN.md) v1.1) · **Owner:** Walter Lehn
-**Source:** the German guide „Precision Lab – Designsprache für interaktive HTML-Anwendungen“ 1.0 (13.12.2026, five pages).
-This file is the English working version. One deliberate change from the source: readouts use the self-hosted Iosevka Charon Mono (§4).
+**Source:** the German guide „Precision Lab – Designsprache für interaktive HTML-Anwendungen“ 1.1 (13.12.2026, six pages).
+This file is the English working version. For the portfolio, readouts use the self-hosted Iosevka Charon Mono (§4).
 
 Precision Lab styles an app as a calm precision instrument. The main content is in the centre, readouts react directly to
-input, and details open at the object itself.
+input, and details open at the object itself. Choose the **Lab** layout for continuous readouts and side-by-side work.
+Choose **Werkraum** (§2.1) for a 3D exhibit. The exhibit uses the same controls and colours without permanent page chrome.
 
 ![3D Drone Lab and Helios & Chronos](precision-lab/overview.webp)
 
@@ -42,17 +43,24 @@ input, and details open at the object itself.
 **With this guide attached:** Redesign the attached HTML following the guide “Precision Lab”. Keep every function, calculation,
 unit and the UI language.
 
+**Short brief for a 3D exhibit:** Use Precision Lab / Werkraum. Start with the object alone, the movable tablet lowered,
+and no coordinate triad. Preserve the original materials, lighting, reflections, controls and calculations.
+
 **Copy-paste brief without the guide:**
 
 > Analyse the existing HTML and carry out the redesign directly. Style it as a calm, precise measuring instrument. Keep the
 > product name, the language, every function, all data and all calculations unchanged unless I ask otherwise.
 >
-> Show the most important content at once. Use a slim top bar with one clear main action, one large shared workspace and a
+> Show the most important content at once. For a lab, use a slim top bar with one clear main action, one large shared workspace and a
 > compact bar for tools or key figures. Open details only on demand: on the right on desktop, below the content on small
 > screens. Keep the selection, view and inputs when switching.
 >
+> For a 3D exhibit, replace the bars and side panel with a movable tablet that starts lowered. Leave only its recall edge
+> visible. Never add an XYZ triad. Keep the original scene lighting, materials and reflections. Selecting a part updates
+> the tablet; tablet inputs update the object directly. Retain view, settings and selection when lowering the tablet.
+>
 > Use graphite #090D16, dark-blue surfaces #101927, light text #E7EEF9, ice blue #61C5FF for selection and coral #FF846A for
-> the main action. Use Segoe UI, tabular figures, fine SVG icons, a subtle grid and short, soft transitions. Show feedback at
+> the main action. Use Segoe UI, tabular figures, fine SVG icons, a subtle grid where useful for measurement, and short transitions. Show feedback at
 > the object itself. Avoid walls of cards, explanations given twice and decorative effects.
 >
 > Test the finished HTML on desktop and smartphone. Test the main workflows, limit values, keyboard operation and reduced
@@ -64,6 +72,8 @@ For a new app, the topic and the main task are enough. “Precision Lab” names
 
 The first view answers the app's main question. The drone shows the part; the clock compares two time scales. Neither has a
 start page in front of it.
+
+The following layout describes the Lab. For a 3D exhibit, use §2.1 instead.
 
 ![3D Drone Lab: the comparison keeps the same bore in view; the requirement changes, not the model](precision-lab/inspector.webp)
 
@@ -78,6 +88,32 @@ start page in front of it.
 
 **Priority:** show the content first, then offer the controls, then explain the context. A second page makes sense only when
 the task really changes.
+
+## 2.1 · Werkraum — full-screen 3D exhibit
+
+**Opening state.** The exhibit occupies the viewport. There is no landing screen, permanent header, toolbar, footer,
+coordinate cross, axis widget or view cube. Only the small edge of the lowered tablet remains visible. No switch or
+keyboard shortcut brings back an XYZ triad. Construction lines, section markings and other subject-specific guides are
+separate: show them only when the visitor requests them or when a tour step needs them.
+
+| Interaction | Expected behaviour |
+|---|---|
+| Raise / lower | Tap the exposed edge or press `T`. Lowering the tablet never resets the object, camera or settings. |
+| Move / resize | Drag the top bezel. Allow changing sides and enlarging the device. Keep the recall edge reachable by touch. |
+| Inspect | Selecting a part opens its record on the tablet. Selecting a part there identifies it in the 3D view. |
+| Operate | Put controls, readouts, navigation, tour, limits, credits and the portfolio link inside the tablet. Keep one primary action per task. |
+| Change view | Reframe the object smoothly without covering the item of interest. In portrait, place the raised tablet below the object. |
+| Limit motion | Respect reduced motion and allow pausing. Do not add room drift, visitors or scenery solely for effect. |
+
+**The interface and the render are different layers.** The tablet stays dark in every environment. Preserve the source
+exhibit's material colours, light rig, contact shadows and reflections. Use graphite `#090D16` as the fallback for an
+object without its own environment. A light rendering is not a light UI theme. Do not add a decorative room or pedestal.
+A functional base plate belonging to the mechanism is part of the exhibit, not decoration.
+
+**Reference: The Gear Room · Werkraum 02 (local exhibit, not a deployment change).** Start assembled in Atelier with
+the base plate on, the tablet lowered and the gear train running unless reduced motion is requested. Keep Daylight
+and X-ray selectable. Reset restores the plate. The exploded view pauses the mechanism. Pitch circles and the line of
+action remain available for teaching. The X-ray work-plane grid is specific to that environment, not an axis widget.
 
 ## 3 · Colour
 
@@ -131,8 +167,8 @@ A value must stay readable while it updates. Tabular figures keep the readout fr
 
 **Grid and icons:**
 
-- The outer frame is at most 1,880 px wide. Its background runs from steel blue to dark blue.
-- Two fine line gradients 34 px apart form the grid. The grid fades out towards the edge.
+- In the Lab, the outer frame is at most 1,880 px wide. Its background runs from steel blue to dark blue.
+- In the Lab, two fine line gradients 34 px apart form the grid. The grid fades out towards the edge.
 - SVG icons: 24 px artboard, stroke 1.7, round caps. Add a name to an icon when in doubt.
 - Radii: standard buttons 7 px, the main action 9 px, drop-down menus 14 px.
 
@@ -188,6 +224,8 @@ The next app takes over the familiar moves. Use a 3D model, a dial or a tour onl
 - [ ] Mouse, touch and keyboard work. Focus is visible. Escape goes back.
 - [ ] On small screens, sliders and texts stay fully visible.
 - [ ] Animations respect reduced motion. No flicker, no text trails.
+- [ ] Werkraum: reload with the tablet lowered. Check recall, state retention, part selection, lighting and the absence of XYZ axes.
+- [ ] Gear Room: the plate is visible at first load and after reset. Atelier, Daylight and X-ray remain distinct.
 
 **Technical rule:** prefer own SVGs and local resources. Keep existing offline use working. Do not add unnecessary external
 libraries.
@@ -217,4 +255,5 @@ A new Precision Lab app must pass with **0 errors and 0 warnings**, like any new
 
 | Version | Date | Change |
 |---|---|---|
+| 1.1 | 13.12.2026 | Added the Werkraum exhibit layout, tablet behaviour and rendering rules. Finalised the Gear Room opening state without an XYZ widget. |
 | 1.0 | 13.12.2026 | Adopted from the German guide 1.0 as the second design language (`DESIGN.md` v1.1). Readouts in Iosevka Charon Mono instead of Cascadia Mono. Opt-in marker and `check.mjs` mode. |
