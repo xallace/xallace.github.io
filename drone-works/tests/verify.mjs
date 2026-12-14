@@ -145,4 +145,70 @@ check('manual Pass lets a unit through that Auto would have flagged', () => {
   assert.equal(s.qcNext, 'auto');
 });
 
+/* ---------- 3D floor loop clearance & depth-precision guards (app.js) ---------- */
+const appSrc = readFileSync(path.resolve(here, '..', 'app.js'), 'utf8');
+
+check('feeder AMR loop (track + swept OBB) clears PALLETS rack, left shelves and conveyor', () => {
+  const m = appSrc.match(/const LOOP = \{\s*midX:\s*([-\d.]+),\s*midZ:\s*([-\d.]+),\s*halfRun:\s*([-\d.]+),\s*r:\s*([-\d.]+)\s*\}/);
+  assert.ok(m, 'shared LOOP geometry constant present');
+  const [, midX, midZ, halfRun, r] = m.map(Number);
+  const leftX = midX - halfRun, rightX = midX + halfRun;
+  const run = halfRun * 2, turn = Math.PI * r, perimeter = 2 * (run + turn);
+  const halfLen = 1.057 / 2 + 0.034 + 0.0075; // chassis + headlights
+  const halfWid = 0.786 / 2 + 0.015;          // chassis + side trim
+  // Static floor obstacles around the loop (from buildBackline, buildConveyor, buildPalletizing)
+  const obstacles = [
+    { name: 'PALLETS table rail', x0: 4.149, x1: 9.097, z0: 2.581, z1: 3.659 },
+    { name: 'PALLETS yellow rack', x0: 4.1535, x1: 6.499, z0: 2.463, z1: 3.778 },
+    { name: 'left bin shelves', x0: -12.605, x1: -11.475, z0: 2.289, z1: 5.319 },
+    { name: 'conveyor signs', x0: -11.54, x1: 7.83, z0: 0.30, z1: 1.514 }
+  ];
+  assert.ok(rightX + 1.70 < 4.149 - 0.4, `track outer cyan edge (${(rightX + 1.70).toFixed(3)}) clears PALLETS rack`);
+  assert.ok(leftX - 1.70 > -11.475 + 0.4, `track outer cyan edge (${(leftX - 1.70).toFixed(3)}) clears left shelves`);
+  const segDist = (ax, az, bx, bz, px, pz) => {
+    const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz;
+    const t = l2 > 0 ? Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / l2)) : 0;
+    return Math.hypot(px - (ax + t * dx), pz - (az + t * dz));
+  };
+  let worst = Infinity;
+  for (let k = 0; k < 1000; k++) {
+    const s = (k / 1000) * perimeter;
+    let x, z, a;
+    if (s < run) { x = leftX + s; z = midZ - r; a = 0; }
+    else if (s < run + turn) { const t = (s - run) / r; x = rightX + Math.sin(t) * r; z = midZ - Math.cos(t) * r; a = -t; }
+    else if (s < 2 * run + turn) { x = rightX - (s - run - turn); z = midZ + r; a = -Math.PI; }
+    else { const t = (s - 2 * run - turn) / r; x = leftX - Math.sin(t) * r; z = midZ + Math.cos(t) * r; a = -Math.PI - t; }
+    const c = Math.cos(a), sn = Math.sin(a);
+    const poly = [[-halfLen, -halfWid], [halfLen, -halfWid], [halfLen, halfWid], [-halfLen, halfWid]]
+      .map(([lx, lz]) => [x + lx * c + lz * sn, z - lx * sn + lz * c]);
+    for (const o of obstacles) {
+      const box = [[o.x0, o.z0], [o.x1, o.z0], [o.x1, o.z1], [o.x0, o.z1]];
+      let d = Infinity;
+      for (const [px, pz] of poly) {
+        assert.ok(!(px >= o.x0 && px <= o.x1 && pz >= o.z0 && pz <= o.z1), `AMR penetrates ${o.name}`);
+        for (let i = 0; i < 4; i++) d = Math.min(d, segDist(...box[i], ...box[(i + 1) % 4], px, pz));
+      }
+      for (const [px, pz] of box) {
+        for (let i = 0; i < 4; i++) d = Math.min(d, segDist(...poly[i], ...poly[(i + 1) % 4], px, pz));
+      }
+      worst = Math.min(worst, d);
+    }
+  }
+  assert.ok(worst >= 0.5, `minimum AMR-to-obstacle clearance ${worst.toFixed(3)} < 0.50`);
+});
+
+check('factory camera near/far ratio and monitor screen offset prevent z-fighting', () => {
+  const nearM = appSrc.match(/camera\.near = state\.product \? ([.\d]+) : ([.\d]+);/);
+  const farM = appSrc.match(/camera\.far = state\.product \? ([.\d]+) : ([.\d]+);/);
+  assert.ok(nearM && farM, 'factory camera near/far configured in resize()');
+  const factoryNear = Number(nearM[2]), factoryFar = Number(farM[2]);
+  assert.ok(factoryNear >= 0.15, `factory near ${factoryNear} too small for 24-bit depth precision`);
+  assert.ok(factoryFar / factoryNear <= 1200, `far/near ratio ${(factoryFar / factoryNear).toFixed(0)} too large`);
+  const monBox = appSrc.match(/box\(panel,\s*\.52,\s*\.355,\s*([.\d]+),\s*0,\s*0,\s*([-\d.]+),\s*P\.dark/);
+  const monScr = appSrc.match(/rect\(panel,\s*\.481,\s*\.312,\s*0,\s*0,\s*([-\d.]+),\s*screenMat\)/);
+  assert.ok(monBox && monScr, 'monitor housing and screen plane found');
+  const screenGap = Number(monScr[1]) - (Number(monBox[2]) + Number(monBox[1]) / 2);
+  assert.ok(screenGap >= 0.007, `monitor screen-to-housing gap ${screenGap.toFixed(4)} < 0.007`);
+});
+
 console.log(`\n${passed} checks passed.`);

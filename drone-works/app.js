@@ -32,6 +32,7 @@ const LINE_Z = .86;
 const X = [-10.10, -6.10, -2.22, 1.30, 4.57, 7.18];
 const PALLET_X = 7.83, PALLET_Z = 3.12;
 const AISLE_X = 10.75, RACK_Z = -5.34, EXIT_Z = 5.28;
+const LOOP = { midX: -3.70, midZ: 4.23, halfRun: 5.45, r: 1.01 };
 const BELT = .90, FIXTURE = .993;
 const BOX_W = 1.035, BOX_D = .86, BOX_H = .405, TAPE_END = .143;
 const PALETTE = {
@@ -68,7 +69,7 @@ renderer.shadowMap.autoUpdate = false;
 renderer.setClearColor(0, 0);
 const factory = new THREE.Scene();
 const showroom = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(34, 1, .035, 140);
+const camera = new THREE.PerspectiveCamera(34, 1, .2, 160);
 camera.position.set(6, 19, 26);
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
@@ -239,7 +240,10 @@ function sticker(text, aspect, fg, bg) {
             c.textBaseline = 'middle';
             c.fillText(text, w / 2, h * .485, w * .91);
         });
-        labelCache.set(key, new THREE.MeshBasicMaterial({map, transparent:!bg, alphaTest:bg ? 0 : .18, depthWrite:!!bg}));
+        labelCache.set(key, new THREE.MeshBasicMaterial({
+            map, transparent:!bg, alphaTest:bg ? 0 : .18, depthWrite:!!bg,
+            polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-2
+        }));
     }
     return labelCache.get(key);
 }
@@ -256,7 +260,7 @@ const contactMap = canvasTexture(128, 128, (c, w, h) => {
     c.fillRect(0, 0, w, h);
 });
 const contactMats = new Map();
-function contact(parent, w, d, x, z, y = .009, opacity = .72) {
+function contact(parent, w, d, x, z, y = .013, opacity = .72) {
     if (!contactMats.has(opacity)) {
         contactMats.set(opacity, new THREE.MeshBasicMaterial({
             map:contactMap, transparent:true, opacity, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1
@@ -555,7 +559,7 @@ const hazardMap = canvasTexture(512, 64, (c, w, h) => {
         c.fill();
     }
 });
-const stripes = new THREE.MeshBasicMaterial({map:hazardMap});
+const stripes = new THREE.MeshBasicMaterial({map:hazardMap, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-2});
 const printedLabel = new THREE.MeshBasicMaterial({map:canvasTexture(256, 156, (c, w, h) => {
     c.fillStyle = '#faf8ea';
     c.fillRect(0, 0, w, h);
@@ -568,7 +572,7 @@ const printedLabel = new THREE.MeshBasicMaterial({map:canvasTexture(256, 156, (c
     for (let i = 0; i < 40; i++) c.fillRect(14 + i * 5.7, 64, 1 + (i * 7) % 4, 54);
     c.fillRect(14, 130, 103, 5);
     c.fillRect(165, 130, 69, 5);
-})});
+}), polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-2});
 // Carton handling marks are pre-printed; the shipping barcode is not.
 const cartonPrint = new THREE.MeshBasicMaterial({map:canvasTexture(430, 192, (c,w,h) => {
     c.fillStyle = '#69432b';
@@ -591,7 +595,7 @@ const cartonPrint = new THREE.MeshBasicMaterial({map:canvasTexture(430, 192, (c,
     c.fillText('FRAGILE', 175, 90, 222);
     c.font = '700 29px "Iosevka Charon", monospace';
     c.fillText('ELECTRONICS', 177, 138, 214);
-}), transparent:true, alphaTest:.35, depthWrite:false});
+}), transparent:true, alphaTest:.35, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-2});
 const screenMat = new THREE.MeshBasicMaterial({map:canvasTexture(480, 314, (c, w, h) => {
     c.fillStyle = '#0a1c2e';
     c.fillRect(0, 0, w, h);
@@ -625,14 +629,14 @@ const screenMat = new THREE.MeshBasicMaterial({map:canvasTexture(480, 314, (c, w
         c.fillStyle = k === 0 ? '#249c9d' : '#2a465e';
         c.fillRect(26 + k * 88, 260, 73, 30);
     }
-})});
+}), polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2});
 function monitor(parent, x, y, z, yaw = 0, size = 1) {
     const panel = group(parent, x, y, z);
     panel.rotation.y = yaw;
     panel.scale.setScalar(size);
     cylinder(panel, .045, .51, 0, -.28, -.042, P.iron);
-    box(panel, .52, .355, .088, 0, 0, 0, P.dark, .017);
-    rect(panel, .481, .312, 0, 0, .045, screenMat);
+    box(panel, .52, .355, .084, 0, 0, -.002, P.dark, .017);
+    rect(panel, .481, .312, 0, 0, .049, screenMat);
     box(panel, .42, .035, .164, 0, -.215, .05, P.iron);
     for (let i = 0; i < 4; i++) {
         cylinder(panel, .024, .012, -.147 + i * .093, -.195, .054, i === 3 ? P.red : P.steel);
@@ -691,12 +695,12 @@ function carton(parent, x, y, z) {
         for (const side of [-1, 1]) {
             box(root, .101, TAPE_END, .005, 0, BOX_H - TAPE_END / 2, side * (BOX_D / 2 + .001), P.tape);
             box(root, .005, .026, BOX_D - .02, side * BOX_W / 2, .074, 0, P.orangeDark);
-            sign(root, 'DRONE WORKS', .458, .082, side * BOX_W * .503, .232, 0, '#684329', null, side * HALF);
+            sign(root, 'DRONE WORKS', .458, .082, side * (BOX_W * .5 + .006), .232, 0, '#684329', null, side * HALF);
         }
         box(root, .102, .005, BOX_D, 0, BOX_H + .001, 0, P.tape);
-        tile(root, .26, .17, .266, -.17, printedLabel, BOX_H + .004);
-        rect(root, .246, .11, -.285, .222, .433, cartonPrint);
-        sign(root, 'JM35', .273, .104, .271, .222, .433, '#59412c');
+        tile(root, .26, .17, .266, -.17, printedLabel, BOX_H + .006);
+        rect(root, .246, .11, -.285, .222, .436, cartonPrint);
+        sign(root, 'JM35', .273, .104, .271, .222, .436, '#59412c');
         return root;
     }, x, y, z);
 }
@@ -710,8 +714,8 @@ function loadedPallet(parent, x, y, z, layers = 2) {
                 const b = .2 + BOX_H * (layer + .5);
                 box(root, BOX_W, BOX_H - .004, BOX_D, a, b, 0, layer % 2 ? 0xc38950 : 0xd19a5f);
                 box(root, .08, BOX_H - .003, BOX_D + .006, a, b, 0, P.tape);
-                rect(root, .246, .11, a - .28, b + .019, .434, cartonPrint);
-                sign(root, 'JM35', .273, .104, a + .27, b + .019, .434, '#59412c');
+                rect(root, .246, .11, a - .28, b + .019, .436, cartonPrint);
+                sign(root, 'JM35', .273, .104, a + .27, b + .019, .436, '#59412c');
             }
         }
         for (const side of [-1, 1]) {
@@ -752,7 +756,7 @@ function deckCabinet(parent, x, y, z, width, depth, count, color = P.pale) {
     return boxGroup;
 }
 function floorArrow(parent, x, z, angle, color, scale = 1) {
-    const arrow = group(parent, x, .0065, z);
+    const arrow = group(parent, x, .012, z);
     arrow.rotation.y = angle;
     arrow.scale.setScalar(scale);
     for (const s of [-1, 1]) {
@@ -761,8 +765,8 @@ function floorArrow(parent, x, z, angle, color, scale = 1) {
 }
 function edging(parent, x, z, w, d, color, width = .046) {
     for (const s of [-1, 1]) {
-        tile(parent, w, width, x, z + s * d / 2, color, .005);
-        tile(parent, width, d, x + s * w / 2, z, color, .005);
+        tile(parent, w, width, x, z + s * d / 2, color, .010);
+        tile(parent, width, d, x + s * w / 2, z, color, .010);
     }
 }
 function bollard(parent, x, z) {
@@ -808,72 +812,72 @@ function buildHall() {
     tile(floor, W - .036, D - .036, 0, 0, ground, 0);
     // Foundation, recessed rails and aisle markings.
     for (const side of [-1, 1]) {
-        box(floor, W, .05, .053, 0, -.06, side * D / 2, metal(P.steel));
-        box(floor, .053, .05, D, side * W / 2, -.06, 0, metal(P.steel));
+        box(floor, W + .02, .05, .053, 0, -.06, side * (D / 2 + .008), metal(P.steel));
+        box(floor, .053, .05, D + .02, side * (W / 2 + .008), -.06, 0, metal(P.steel));
         for (let j = -5; j <= 5; j++) {
             box(floor, 1.86, .029, .022, j * 2.31, -.235, side * (D / 2 + .039), j % 3 === 0 ? GLOW.mint : P.iron);
         }
     }
-    tile(floor, 20.65, 4.075, -1.76, -.07, 0x81929f, .002);
+    tile(floor, 20.65, 4.075, -1.76, -.07, 0x81929f, .005);
     edging(floor, -1.76, -.07, 20.65, 4.075, 0xbcccd2);
     for (let j = 0; j < 6; j++) {
         const x = X[j];
         const zoneWidth = j < 2 ? 3.62 : j === 2 ? 3.36 : j === 5 ? 2.1 : 2.94;
         for (const side of [-1, 1]) {
-            tile(floor, .36, .043, x + side * (zoneWidth / 2 - .18), 1.8, P.white);
-            tile(floor, .043, .28, x + side * zoneWidth / 2, 1.68, P.white);
+            tile(floor, .36, .043, x + side * (zoneWidth / 2 - .18), 1.8, P.white, .010);
+            tile(floor, .043, .28, x + side * zoneWidth / 2, 1.68, P.white, .010);
         }
     }
-    tile(floor, 6.13, 1.54, 7.96, PALLET_Z, P.edge, .003);
-    tile(floor, 2.63, 9.74, AISLE_X, .77, P.edge, .003);
-    tile(floor, 2.13, 2.33, 11.99, EXIT_Z, P.edge, .0035);
+    tile(floor, 7.045, 1.54, 7.5025, PALLET_Z, P.edge, .005);
+    tile(floor, 2.63, 9.74, AISLE_X, .77, P.edge, .0052);
+    tile(floor, 2.13, 2.33, 11.99, EXIT_Z, P.edge, .0054);
     for (const side of [-1, 1]) {
-        tile(floor, 5.86, .064, 6.51, PALLET_Z + side * .77, P.gold);
-        tile(floor, .064, side === -1 ? 6.23 : 8.3, AISLE_X + side * 1.326, side === -1 ? -.765 : -.09, P.gold);
+        tile(floor, 5.46, .064, 6.71, PALLET_Z + side * .77, P.gold, .011);
+        tile(floor, .064, side === -1 ? 6.23 : 8.3, AISLE_X + side * 1.326, side === -1 ? -.765 : -.09, P.gold, .011);
     }
     for (let k = 0; k < 8; k++) {
-        tile(floor, .056, .28, AISLE_X, 1.82 - k * .83, P.alu);
+        tile(floor, .056, .28, AISLE_X, 1.82 - k * .83, P.alu, .0105);
     }
     floorArrow(floor, AISLE_X, 1.74, HALF, P.gold, 1.45);
     floorArrow(floor, AISLE_X, -2.53, HALF, P.gold, 1.45);
     floorArrow(floor, 11.62, EXIT_Z, 0, P.gold, 1.55);
     for (let i = -11; i < 11; i++) {
         if (i === -2 || i === -1 || i === 0) continue;
-        tile(floor, .26, .035, i * 1.12, 6.56, P.alu);
+        tile(floor, .26, .035, i * 1.12, 6.56, P.alu, .010);
     }
-    sign(floor, 'HALL  01', 2.4, .42, -.99, .009, 6.49, '#dae7e8', null, 0, true);
-    // Two-way supply loop for mobile robots.
-    const loopMidX = -3.46, loopMidZ = 4.23, halfRun = 6.26;
+    sign(floor, 'HALL  01', 2.4, .42, -.99, .014, 6.49, '#dae7e8', null, 0, true);
+    // Two-way supply loop for mobile robots (geometry shared via LOOP with buildFeederTraffic).
+    const { midX: loopMidX, midZ: loopMidZ, halfRun, r: loopR } = LOOP;
     for (const side of [-1, 1]) {
-        tile(floor, halfRun * 2 + .01, 1.34, loopMidX, loopMidZ + side * 1.01, 0x425662, .0028);
+        tile(floor, halfRun * 2, 1.34, loopMidX, loopMidZ + side * loopR, 0x425662, .005);
         for (const r of [.34, 1.68]) {
-            tile(floor, halfRun * 2, .045, loopMidX, loopMidZ + side * r, 0x65beba, .005);
+            tile(floor, halfRun * 2, .045, loopMidX, loopMidZ + side * r, 0x65beba, .010);
         }
         const centerX = loopMidX + side * halfRun;
         function turn(r1, r2, color, height) {
             const shape = new THREE.RingGeometry(r1, r2, 36, 1, side > 0 ? -HALF : HALF, PI);
             piece(floor, shape, color, centerX, height, loopMidZ).rotation.x = -HALF;
         }
-        turn(.34, 1.68, 0x425662, .0028);
-        turn(.32, .36, 0x65beba, .005);
-        turn(1.66, 1.70, 0x65beba, .005);
-        turn(.985, 1.035, 0x7ba8ac, .0052);
+        turn(.34, 1.68, 0x425662, .005);
+        turn(.32, .36, 0x65beba, .010);
+        turn(1.66, 1.70, 0x65beba, .010);
+        turn(.985, 1.035, 0x7ba8ac, .0105);
         for (let j = -5; j <= 5; j++) {
-            const x = loopMidX + j * 1.15, z = loopMidZ + side * 1.01;
+            const x = loopMidX + j * 1.02, z = loopMidZ + side * loopR;
             if (j % 3) {
-                tile(floor, .365, .046, x, z, 0x84aaad, .005);
+                tile(floor, .365, .046, x, z, 0x84aaad, .0105);
             } else {
                 floorArrow(floor, x, z, side === 1 ? PI : 0, 0x91d3cd, 1.45);
             }
         }
     }
-    sign(floor, 'MATERIAL FLOW', 3.08, .36, -3.46, .008, 4.24, '#cee5e6', null, 0, true);
-    for (const x of [-8.36, 1.45]) {
-        tile(floor, 2.16, .136, x, 4.23, stripes, .01);
+    sign(floor, 'MATERIAL FLOW', 3.08, .36, loopMidX, .014, loopMidZ + .01, '#cee5e6', null, 0, true);
+    for (const side of [-1, 1]) {
+        tile(floor, 2.05, .136, loopMidX + side * 3.95, loopMidZ, stripes, .014);
     }
     edging(floor, 6.78, -5.27, 11.18, 2.4, P.gold, .068);
-    tile(floor, 8.05, .13, 5.24, -3.89, stripes);
-    sign(floor, 'BUFFER ZONE', 2.09, .32, 6.76, .012, -3.3, '#e5eff6', null, 0, true);
+    tile(floor, 8.05, .13, 5.24, -3.89, stripes, .013);
+    sign(floor, 'BUFFER ZONE', 2.09, .32, 6.76, .015, -3.3, '#e5eff6', null, 0, true);
     bake(floor);
 
     const back = group(backWall);
@@ -896,12 +900,12 @@ function buildHall() {
         c.lineTo(70, h);
         c.lineTo(-16, h);
         c.fill();
-    })});
+    }), polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-2});
     for (let j = 0; j < 8; j++) {
         const x = -11.375 + 3.25 * j;
         box(back, 3.05, 1.47, .072, x, 3.718, -6.775, P.ink);
         for (const s of [-1, 1]) {
-            rect(back, 1.42, 1.325, x + .738 * s, 3.723, -6.736, daylight);
+            rect(back, 1.42, 1.325, x + .738 * s, 3.723, -6.727, daylight);
         }
         box(back, 3.04, .036, .078, x, 3.566, -6.704, P.iron);
         box(back, 3.06, .13, .16, x, 2.944, -6.702, P.edge);
@@ -914,7 +918,7 @@ function buildHall() {
     for (let i = 0; i <= 8; i++) {
         const x = -13 + 3.25 * i;
         box(back, .13, 4.91, .27, x, 2.455, -6.63, P.iron);
-        box(back, .205, 4.91, .05, x, 2.455, -6.484, P.edge);
+        box(back, .205, 4.90, .05, x, 2.45, -6.484, P.edge);
         box(back, .34, .3, .46, x, .15, -6.601, P.ink);
         box(back, .29, .154, .46, x, 4.748, -6.601, P.ink);
     }
@@ -927,7 +931,7 @@ function buildHall() {
 
     // Hide the tall wall when viewing the factory from behind.
     const left = group(sideWall);
-    box(left, .18, 4.14, 6.48, -12.99, 2.07, -3.61, 0x8194a7);
+    box(left, .18, 4.14, 6.32, -12.99, 2.07, -3.53, 0x8194a7);
     box(left, .38, .17, 6.69, -12.91, 4.23, -3.61, P.ink);
     for (const z of [-6.61, -3.58, -.52]) {
         box(left, .28, 4.295, .21, -12.78, 2.147, z, P.iron);
@@ -935,14 +939,14 @@ function buildHall() {
     }
     for (const z of [-5.13, -2.1]) {
         box(left, .12, 1.34, 2.64, -12.83, 3.12, z, P.ink);
-        rect(left, 2.54, 1.22, -12.761, 3.12, z, daylight, 0, HALF);
-        box(left, .104, 1.34, .053, -12.75, 3.12, z, P.iron);
+        rect(left, 2.54, 1.22, -12.758, 3.12, z, daylight, 0, HALF);
+        box(left, .104, 1.30, .053, -12.75, 3.12, z, P.iron);
         box(left, .102, .046, 2.56, -12.75, 3.12, z, P.iron);
     }
     bake(left);
     const beam = group(backWall);
     for (const x of [-11.84, .16]) {
-        box(beam, .186, 4.1, .19, x, 2.05, -3.39, P.iron);
+        box(beam, .186, 3.88, .19, x, 1.94, -3.39, P.iron);
         box(beam, .32, .69, .33, x, .346, -3.39, P.gold);
         bar(beam, V(x, 4, -3.4), V(x, 4.73, -6.5), .124, .138, P.edge);
         bar(beam, V(x, 3.41, -3.4), V(x, 4.17, -4.25), .061, .055, P.steel);
@@ -951,9 +955,9 @@ function buildHall() {
     box(beam, 12.66, .062, .32, -5.84, 3.89, -3.39, P.orangeDark);
     box(beam, 12.74, .068, .33, -5.84, 4.154, -3.39, P.yellow);
     for (const x of [-11.13, -.53]) {
-        rect(beam, 1.089, .139, x, 4.03, -3.289, stripes);
+        rect(beam, 1.089, .139, x, 4.03, -3.279, stripes);
     }
-    sign(beam, 'JM35    ·    ASSEMBLY', 3.38, .192, -5.84, 4.025, -3.289, '#3b301f');
+    sign(beam, 'JM35    ·    ASSEMBLY', 3.38, .192, -5.84, 4.025, -3.279, '#3b301f');
     bake(beam);
     const trolley = group(motion, -8, 3.75, -3.39);
     box(trolley, .72, .33, .38, 0, 0, 0, P.gold, .048);
@@ -963,7 +967,7 @@ function buildHall() {
         cylinder(trolley, .014, .43, side * .115, -.428, 0, P.ink);
     }
     box(trolley, .356, .156, .256, 0, -.702, 0, P.gold, .03);
-    rect(trolley, .319, .094, 0, -.707, .129, stripes);
+    rect(trolley, .319, .094, 0, -.707, .136, stripes);
     bake(trolley);
     animations.push((u, t) => {
         trolley.position.x = -5.83 + 4.41 * Math.sin(t * .72);
@@ -989,7 +993,7 @@ function buildBackline() {
         box(cell, 1.22, .089, 1.12, 0, 1.135, .014, P.dark);
         box(cell, 1.13, .044, 1.009, 0, 1.2, .014, P.steel);
         box(cell, 1.35, 1.24, .024, 0, 1.655, .799, smoked);
-        sign(cell, '3D  /  0' + (1 + j), .84, .159, 0, 2.42, .852);
+        sign(cell, '3D  /  0' + (1 + j), .84, .159, 0, 2.42, .856);
         cylinder(cell, .234, .28, .451, 2.775, 0, j % 2 ? P.turquoise : P.orange, 'x', 20);
         for (const side of [-1, 1]) {
             cylinder(cell, .281, .042, .451 + side * .16, 2.775, 0, P.ink, 'x', 20);
@@ -1039,7 +1043,7 @@ function buildBackline() {
             }
         }
         for (let j = 0; j < 3; j++) {
-            box(shelf, 1.13, .065, 1.45, 0, .186 + j * .618, 0, P.steel);
+            box(shelf, 1.09, .065, 1.41, 0, .186 + j * .618, 0, P.steel);
             for (const s of [-1, 1]) {
                 crate(shelf, .766, .309, .545, 0, .229 + j * .618, s * .33, j === 1 ? P.ocean : P.blue);
             }
@@ -1283,22 +1287,22 @@ function buildConveyor() {
         box(body, length + .03, .046, .107, center, .784, z, P.ink);
         box(body, length, .045, .084, center, .877, z, P.edge);
         for (let x = start + .21; x < end; x += .518) {
-            box(body, .076, .046, .116, x, .786, z, GLOW.mint);
+            box(body, .076, .034, .116, x, .784, z, GLOW.mint);
         }
         for (let x = start + .19; x < end - .01; x += 1.362) {
             box(body, .117, .741, .124, x, .421, z - .087 * side, P.edge);
             box(body, .192, .084, .187, x, .056, z - .087 * side, P.ink);
             bar(body, V(x, .384, z - .088 * side), V(x + .282, .655, z - .088 * side), .071, .064, P.alu);
-            contact(body, .63, .56, x, z - .05, .01, .55);
+            contact(body, .63, .56, x, z - .05, .013, .55);
         }
     }
     for (let j = 0; j < 11; j++) {
         const x = start + 1.12 + j * 1.691;
-        contact(body, 4.83, 2.14, x, LINE_Z - .03, .009, .52);
+        contact(body, 4.83, 2.14, x, LINE_Z - .03, .012, .52);
     }
     for (const x of X) {
         box(body, .46, .17, .125, x, .755, LINE_Z + .589, P.ink);
-        sign(body, '0' + (X.indexOf(x) + 1), .24, .146, x, .757, LINE_Z + .654, '#bbfff0');
+        sign(body, '0' + (X.indexOf(x) + 1), .24, .146, x, .757, LINE_Z + .660, '#bbfff0');
     }
     const beltMap = canvasTexture(256, 512, (c, w, h) => {
         c.fillStyle = '#303e4d';
@@ -1323,7 +1327,7 @@ function buildConveyor() {
     beltMap.wrapS = THREE.RepeatWrapping;
     beltMap.repeat.x = length / .843;
     const beltMaterial = new THREE.MeshPhongMaterial({map:beltMap, shininess:12, specular:0x142538});
-    tile(body, length, 1.038, center, LINE_Z, beltMaterial, BELT);
+    tile(body, length, 1.020, center, LINE_Z, beltMaterial, BELT);
     for (const x of [start, end]) cylinder(body, .131, 1.061, x, .756, LINE_Z, P.dark, 'z');
     bake(body);
     for (let i = 0; i < 5; i++) {
@@ -1360,7 +1364,7 @@ function buildPartsCell() {
     box(cell, 2.964, 1.847, .164, 0, 1.828, -1.624, P.ink);
     box(cell, 3.141, .262, 1.806, 0, 2.799, -.809, P.pale, .044);
     box(cell, 2.991, .201, .093, 0, 2.789, .108, P.ocean);
-    sign(cell, '01   /   CARBON LAB', 1.96, .157, 0, 2.79, .16);
+    sign(cell, '01   /   CARBON LAB', 1.96, .157, 0, 2.79, .165);
     sign(cell, 'EXTRACTION', 1.059, .155, 0, 2.235, -1.524, '#deeff9', '#24344a');
     for (let j = 0; j < 7; j++) box(cell, 1.04, .035, .08, 0, 1.752 + j * .065, -1.517, P.edge);
     for (const s of [-1, 1]) {
@@ -1380,7 +1384,7 @@ function buildPartsCell() {
     // Cutting head and debris extraction are above the carrier, not in its path.
     wire(cell, [V(-1.15, 2.925, -.646), V(-1.096, 3.322, -.653), V(-.446, 3.344, -.664),
         V(-.237, 2.991, -.745)], .123, P.iron);
-    monitor(cell, -1.133, 1.687, .172, .45, 1.032);
+    monitor(cell, -.96, 1.687, .20, .38, 1.032);
     stacklight(cell, 1.178, 2.943, -.394);
     bake(cell);
     const labelA = sign(motion, 'LASER  /  CFRP', .902, .146, x, 1.486, -.026, '#ffdd99', '#1d3345');
@@ -1402,7 +1406,7 @@ function buildPartsCell() {
     box(laser, .202, .048, .225, 0, .338, 0, P.orange);
     cylinder(laser, .079, .084, 0, .225, 0, metal(P.alu));
     cylinder(laser, .029, .106, 0, .139, 0, P.gold, 'y', 18, 2.49);
-    rect(laser, .127, .054, 0, .461, .112, stripes);
+    rect(laser, .127, .054, 0, .461, .116, stripes);
     bake(laser);
     cylinder(spindle, .122, .276, 0, .387, 0, P.orange, 'y', 20);
     cylinder(spindle, .092, .141, 0, .196, 0, metal(P.steel));
@@ -1577,11 +1581,11 @@ function buildElectronics() {
     // Both axes of the iron are supported on the right. Nothing travels
     // between the iron and the frame; H-01 alone handles the actual CAD board.
     box(bench, .164, 1.318, .193, 1.163, 1.566, -.387, P.iron);
-    box(bench, .171, .597, .195, 1.163, 1.46, -.387, P.ocean);
+    box(bench, .171, .597, .210, 1.163, 1.46, -.387, P.ocean);
     box(bench, 1.439, .181, .135, .542, 2.213, -.323, P.iron, .019);
     box(bench, 1.34, .048, .042, .534, 2.209, -.24, metal(P.alu));
     box(bench, 1.792, .237, .215, .765, 2.437, -.367, P.ocean, .031);
-    sign(bench, '02  /  ELECTRONICS', 1.611, .153, .758, 2.438, -.256);
+    sign(bench, '02  /  ELECTRONICS', 1.611, .153, .758, 2.438, -.249);
     monitor(bench, 1.345, 1.547, .023, -.42, 1.018);
     stacklight(bench, 1.441, 2.551, -.358);
     rect(bench, .374, .066, .838, 1.024, -.056, stripes);
@@ -1595,7 +1599,7 @@ function buildElectronics() {
     }
     box(bench, .227, .092, .245, -1.166, 1.095, .258, P.ocean, .021);
     cylinder(bench, .076, .024, -1.166, 1.147, .263, P.ink);
-    sign(bench, 'PCB   IN', .518, .08, -.704, .994, .428, '#dbfffe');
+    sign(bench, 'PCB   IN', .518, .08, -.704, .994, .434, '#dbfffe');
     bake(bench);
     const startButton = cylinder(motion, .055, .033, x - 1.166, 1.169, .263, GLOW.green);
     const feed = group(motion, x, supply.y + .053, supply.z);
@@ -1685,7 +1689,7 @@ function buildAssembly() {
         const accent = left ? P.turquoise : P.orange;
         const width = left ? .464 : .684;
         box(bay, .09, 2.46, .09, s, 1.277, -.78, P.iron);
-        box(bay, .094, .667, .1, s, .39, -.78, P.gold);
+        box(bay, .108, .667, .108, s, .39, -.78, P.gold);
         for (let j = 0; j < 3; j++) {
             const tray = crate(bay, .481, .18, .378, side * (.328 + .515 * j), 1.016, -1.402, j % 2 ? P.ocean : P.blue);
             tray.rotation.x = .119;
@@ -1898,7 +1902,7 @@ function buildInspection() {
     }
     for (const s of [-1, 1]) {
         const rx = s * .584;
-        box(cell, .12, .16, 4.138, rx, .796, -1.858, P.red, .012);
+        box(cell, .12, .16, 4.16, rx, .796, -1.858, P.red, .012);
         box(cell, .051, .023, 3.552, rx, .886, -1.795, GLOW.red);
         for (const z of [-.34, -1.57, -2.711, -3.681]) {
             box(cell, .089, .717, .122, rx - s * .031, .376, z, P.edge);
@@ -1914,9 +1918,9 @@ function buildInspection() {
     box(cell, 1.546, .253, 1.671, 0, 1.716, -3.132, P.ink, .025);
     box(cell, 1.281, .725, .046, 0, 1.223, -3.924, P.dark);
     box(cell, 1.221, .053, .652, 0, 1.569, -2.792, GLOW.white);
-    sign(cell, 'REWORK', 1.171, .189, 0, 1.709, -2.292, '#fff8e9', '#bd393f');
+    sign(cell, 'REWORK', 1.171, .189, 0, 1.709, -2.286, '#fff8e9', '#bd393f');
     rect(cell, 1.204, .058, 0, 1.553, -2.32, stripes);
-    sign(cell, 'REWORK', .839, .184, 0, .904, -1.897, '#fff9de', '#9f2829', 0, true);
+    sign(cell, 'REWORK', .839, .184, 0, .914, -1.897, '#fff9de', '#9f2829', 0, true);
     // The optical bar parks to the left before the transfer robot can enter.
     box(cell, .718, .12, .48, -1.185, .064, -.117, P.ink, .021);
     box(cell, .161, 1.907, .179, -1.198, .982, -.047, P.edge);
@@ -1924,12 +1928,12 @@ function buildInspection() {
     box(cell, .154, .107, .709, -1.198, 1.744, .196, P.iron);
     box(cell, .176, .101, 1.107, -1.224, 1.68, .779, P.ocean);
     box(cell, .713, .454, .138, -1.177, 2.067, -.064, P.ink, .027);
-    sign(cell, '04   /   TEST', .598, .107, -1.177, 2.181, .008, '#ccedf9');
+    sign(cell, '04   /   TEST', .598, .107, -1.177, 2.181, .014, '#ccedf9');
     box(cell, .629, .117, .036, .833, .775, LINE_Z + .616, P.ink);
-    sign(cell, 'PASS  >', .575, .093, .833, .782, LINE_Z + .637, '#b9ff93');
+    sign(cell, 'PASS  >', .575, .093, .833, .782, LINE_Z + .643, '#b9ff93');
     bake(cell);
     const stateSigns = ['TESTING','PASS','FAIL'].map((word,i) =>
-        sign(motion, word, .601, .196, x - 1.177, 1.997, .009, '#102536', ['#60d7ff','#baff77','#ff716b'][i]));
+        sign(motion, word, .601, .196, x - 1.177, 1.997, .014, '#102536', ['#60d7ff','#baff77','#ff716b'][i]));
     const beacon = cylinder(motion, .074, .134, x - 1.177, 2.357, -.043, GLOW.blue);
     const passLine = box(motion, .721, .021, .073, x + .812, .91, LINE_Z + .552, GLOW.green);
     const failLine = box(motion, .726, .037, .096, x, 1.86, -2.487, GLOW.red);
@@ -2158,7 +2162,7 @@ function labelApplicator(x, bay) {
     box(printer, .19, 1.166, .164, 0, -.856, -.286, P.iron);
     box(printer, .545, .477, .511, 0, -.013, -.269, P.pale, .042);
     box(printer, .489, .377, .038, 0, -.01, -.029, P.ink, .01);
-    sign(printer, 'LABEL', .286, .073, -.049, .11, -.008, '#a3fff1');
+    sign(printer, 'LABEL', .286, .073, -.049, .11, -.002, '#a3fff1');
     box(printer, .323, .047, .024, 0, .002, -.009, P.dark);
     box(printer, .299, .016, .214, 0, -.012, .074, metal(P.alu));
     box(printer, .045, .045, .02, .174, .108, -.009, GLOW.green);
@@ -2212,9 +2216,9 @@ function buildPacking() {
     box(bay, 2.816, .18, .171, 0, 2.245, -.138, P.edge, .016);
     box(bay, 2.771, .055, .032, 0, 2.237, -.053, metal(P.steel));
     box(bay, 2.891, .241, .223, 0, 2.459, -.161, P.ocean, .022);
-    sign(bay, '05  /  PACKING', 1.92, .181, 0, 2.461, -.044);
-    rect(bay, .334, .083, -1.179, 2.453, -.046, stripes);
-    rect(bay, .334, .083, 1.179, 2.453, -.046, stripes);
+    sign(bay, '05  /  PACKING', 1.92, .181, 0, 2.461, -.039);
+    rect(bay, .334, .083, -1.179, 2.453, -.039, stripes);
+    rect(bay, .334, .083, 1.179, 2.453, -.039, stripes);
     stacklight(bay, -1.328, 2.585, -.156);
     monitor(bay, .657, 1.441, -1.275, -.199, 1.164);
     const tape = tapeApplicator(x);
@@ -2344,28 +2348,30 @@ function buildFeederTraffic() {
         bake(load);
         bots.push(bot);
     }
-    const r = 1.01, run = 12.52, turn = PI * r, perimeter = 2 * (run + turn);
+    const { midX, midZ, halfRun, r } = LOOP;
+    const leftX = midX - halfRun, rightX = midX + halfRun;
+    const run = halfRun * 2, turn = PI * r, perimeter = 2 * (run + turn);
     animations.push((u, t) => {
         bots.forEach(({base}, i) => {
             const s = mod((t - INITIAL) * 6.14 + i * perimeter / 3 + 2.711, perimeter);
             let x, z, angle;
             if (s < run) {
-                x = -9.72 + s;
-                z = 3.22;
+                x = leftX + s;
+                z = midZ - r;
                 angle = 0;
             } else if (s < run + turn) {
                 const a = (s - run) / r;
-                x = 2.8 + Math.sin(a) * r;
-                z = 4.23 - Math.cos(a) * r;
+                x = rightX + Math.sin(a) * r;
+                z = midZ - Math.cos(a) * r;
                 angle = -a;
             } else if (s < run * 2 + turn) {
-                x = 2.8 - (s - run - turn);
-                z = 5.24;
+                x = rightX - (s - run - turn);
+                z = midZ + r;
                 angle = -PI;
             } else {
                 const a = (s - 2 * run - turn) / r;
-                x = -9.72 - Math.sin(a) * r;
-                z = 4.23 + Math.cos(a) * r;
+                x = leftX - Math.sin(a) * r;
+                z = midZ + Math.cos(a) * r;
                 angle = -PI - a;
             }
             base.position.set(x, 0, z);
@@ -2381,7 +2387,7 @@ function buildWarehouse() {
         for (const edge of [-1, 1]) {
             box(shelf, .122, 4.593, .125, x, 2.306, edge * .784, P.marine);
             box(shelf, .228, .235, .245, x, .129, edge * .784, P.gold);
-            box(shelf, .139, .206, .131, x, 4.495, edge * .783, P.steel);
+            box(shelf, .139, .206, .142, x, 4.495, edge * .783, P.steel);
         }
         for (let k = 0; k < 3; k++) {
             const z = k % 2 ? .783 : -.783;
@@ -2401,12 +2407,12 @@ function buildWarehouse() {
                 }
                 continue;
             }
-            box(shelf, 2.621, .071, 1.571, x, level - .053, 0, P.edge);
+            box(shelf, 2.58, .071, 1.571, x, level - .053, 0, P.edge);
             for (const side of [-1, 1]) {
                 box(shelf, 2.619, .146, .097, x, level - .073, side * .784, P.orange);
             }
             box(shelf, .324, .111, .014, x, level - .071, .841, P.cream);
-            sign(shelf, `${j + 1}.${k + 1}`, .276, .089, x, level - .071, .851, '#192739');
+            sign(shelf, `${j + 1}.${k + 1}`, .276, .089, x, level - .071, .857, '#192739');
             if (j === 0 && k === 1) {
                 pallet(shelf, x, level, 0);
                 for (const side of [-1, 1]) crate(shelf, .869, .43, .792, x + side * .479, level + .202, 0, P.ocean);
@@ -2443,7 +2449,7 @@ function buildWarehouse() {
     box(shipping, .411, .046, 2.412, -.117, 2.711, 0, GLOW.white);
     sign(shipping, 'DOCK  01', 1.897, .37, -.434, 2.967, 0, '#f1f8fc', null, -HALF);
     sign(shipping, '01', .552, .316, 0, 2.953, 1.497, '#f4f5de');
-    sign(shipping, 'SHIPPING', 1.572, .324, -1.361, .009, .123, '#ffdf81', null, -HALF, true);
+    sign(shipping, 'SHIPPING', 1.572, .324, -1.361, .014, .123, '#ffdf81', null, -HALF, true);
     // The dark loading area beyond the threshold hides the pallet
     // only after it crosses the dock seal.
     box(shipping, .041, 2.646, 2.676, .722, 1.326, 0, 0x101c2a);
@@ -2480,10 +2486,10 @@ function buildPalletizing() {
     for (const side of [-1, 1]) {
         const z = PALLET_Z + .482 * side;
         box(table, 4.948, .152, .113, 6.623, .393, z, P.iron);
-        box(table, 4.929, .026, .112, 6.617, .466, z, metal(P.steel));
+        box(table, 4.929, .018, .094, 6.617, .468, z, metal(P.steel));
         for (let j = 0; j < 5; j++) {
             const x = 4.252 + 1.178 * j;
-            box(table, .112, .34, .112, x, .178, z, P.edge);
+            box(table, .096, .34, .096, x, .178, z, P.edge);
         }
     }
     const feedX = 5.334;
@@ -2497,8 +2503,8 @@ function buildPalletizing() {
         box(table, .113, .082, 1.318, feedX + side * 1.124, 1.534, PALLET_Z, P.gold);
     }
     contact(table, 3.234, 2.317, feedX, PALLET_Z);
-    box(table, .936, .229, .077, feedX, .367, PALLET_Z + .536, P.ink);
-    sign(table, 'PALLETS', .831, .16, feedX, .366, PALLET_Z + .58);
+    box(table, .936, .208, .077, feedX, .352, PALLET_Z + .536, P.ink);
+    sign(table, 'PALLETS', .831, .16, feedX, .352, PALLET_Z + .585);
     guard(table, 8.968, -.149, 1.451);
     guard(table, 6.899, -.21, 1.27);
     bake(table);
@@ -2890,8 +2896,8 @@ function resize(align = true) {
     renderer.setSize(pxWidth, pxHeight, false);
     camera.aspect = pxWidth / pxHeight;
     camera.fov = state.product ? 32 : 34;
-    camera.near = state.product ? .0025 : .022;
-    camera.far = state.product ? 20 : 220;
+    camera.near = state.product ? .01 : .2;
+    camera.far = state.product ? 18 : 160;
     camera.updateProjectionMatrix();
     markerTransform = null;
     if (align) cameraTo(desiredView(), 0);
