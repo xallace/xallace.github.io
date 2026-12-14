@@ -1,20 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 190" width="360" height="190">
-  <style>
-    text { font-family: 'Cascadia Mono', Consolas, ui-monospace, monospace; }
-  </style>
-  <defs>
-    <radialGradient id="solGlow" cx="50%" cy="50%" r="55%">
-      <stop offset="0%" stop-color="#F4AC63" stop-opacity="0.22"/>
-      <stop offset="65%" stop-color="#0ea5e9" stop-opacity="0.10"/>
-      <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-  <rect width="360" height="190" fill="url(#solGlow)"/>
-  <circle cx="122" cy="96" r="42" fill="none" stroke="rgba(244,172,99,0.22)" stroke-width="6"/>
-  <circle cx="122" cy="96" r="42" fill="none" stroke="#F4AC63" stroke-width="6" stroke-dasharray="264" stroke-dashoffset="82" stroke-linecap="round"/>
-  <circle cx="122" cy="96" r="5" fill="#F4AC63"/>
-  <circle cx="238" cy="96" r="42" fill="none" stroke="rgba(14,165,233,0.22)" stroke-width="6"/>
-  <circle cx="238" cy="96" r="42" fill="none" stroke="#0ea5e9" stroke-width="6" stroke-dasharray="264" stroke-dashoffset="118" stroke-linecap="round"/>
-  <circle cx="238" cy="96" r="5" fill="#0ea5e9"/>
-  <text x="180" y="162" fill="#F4AC63" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="10" font-weight="700" text-anchor="middle">HELIOS % DAYLIGHT · CHRONOS UTC</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" role="img" aria-labelledby="xc27_title xc27_desc" class="xc27_frame" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<title id="xc27_title">Helios &amp; Chronos · Tageslicht und UTC</title>
+<desc id="xc27_desc" xml:lang="de">Göppingen am 20. März 2026, 12:00 UTC. Außen ist die Hälfte des UTC-Tages verstrichen, innen bleiben rund 46 Prozent Tageslicht.</desc>
+<defs>
+<style>@keyframes xc27_signal{0%,100%{opacity:.54}50%{opacity:1}}
+.xc27_signal{animation:xc27_signal 4.8s ease-in-out infinite;}
+@keyframes xc27_sweep{0%{transform:translateX(-280px) skewX(-21deg);opacity:0}12%{opacity:.09}34%{transform:translateX(1220px) skewX(-21deg);opacity:0}100%{transform:translateX(1220px) skewX(-21deg);opacity:0}}
+.xc27_sweep{animation:xc27_sweep 12s ease-in-out infinite;}
+@media (prefers-reduced-motion: reduce){.xc27_frame *{animation:none!important}}</style>
+<clipPath id="xc27_frameClip"><rect width="800" height="800" rx="32"/></clipPath>
+<linearGradient id="xc27_iceGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#58D3FF" stop-opacity="0.33"/><stop offset="1" stop-color="#2477FB" stop-opacity="0.18"/></linearGradient>
+<linearGradient id="xc27_pane" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#294C70" stop-opacity="0.32"/><stop offset="1" stop-color="#163757" stop-opacity="0.22"/></linearGradient>
+<linearGradient id="xc27_rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3FFFF" stop-opacity="0.55"/><stop offset="0.33" stop-color="#78D7FF" stop-opacity="0.23"/><stop offset="0.67" stop-color="#98BBE6" stop-opacity="0.18"/><stop offset="1" stop-color="#C4F6FF" stop-opacity="0.43"/></linearGradient>
+<linearGradient id="xc27_satin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.42"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+<radialGradient id="xc27_night" cx=".5" cy=".46" r=".74"><stop offset="0" stop-color="#172B49"/><stop offset="0.33" stop-color="#101E35"/><stop offset="0.67" stop-color="#080F1E"/><stop offset="1" stop-color="#050912"/></radialGradient>
+<radialGradient id="xc27_pool"><stop offset="0" stop-color="#25B2FF" stop-opacity="0.21"/><stop offset="0.5" stop-color="#0D74C1" stop-opacity="0.07"/><stop offset="1" stop-color="#0183FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="xc27_light"><stop offset="0" stop-color="#77E9FF" stop-opacity="0.56"/><stop offset="0.5" stop-color="#28C7FF" stop-opacity="0.15"/><stop offset="1" stop-color="#1F97FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="xc27_sun" cx=".32" cy=".23" r=".84"><stop offset="0" stop-color="#FFF0AD"/><stop offset="0.5" stop-color="#FFBA4D"/><stop offset="1" stop-color="#FF7F1E"/></radialGradient>
+
+</defs>
+<g clip-path="url(#xc27_frameClip)">
+<rect x="0" y="0" width="800" height="800" rx="32" fill="url(#xc27_night)"/>
+<rect x="0" y="0" width="800" height="800" rx="32" fill="url(#xc27_pool)"/>
+<rect x="16" y="16" width="768" height="768" rx="17" fill="#DEECFF" stroke="#B9E3FF" stroke-width="1.35" fill-opacity=".046" stroke-opacity=".19"/>
+<rect x="19" y="19" width="762" height="762" rx="14" stroke="#030B18" stroke-width="1" opacity="0.54"/>
+<path d="M0 -404.8 800 20.8M0 -344.8 800 80.8M0 -284.8 800 140.8M0 -224.8 800 200.8M0 -164.8 800 260.8M0 -104.8 800 320.8M0 -44.8 800 380.8M0 15.2 800 440.8M0 75.2 800 500.8M0 135.2 800 560.8M0 195.2 800 620.8M0 255.2 800 680.8M0 315.2 800 740.8M0 375.2 800 800.8M0 435.2 800 860.8M0 495.2 800 920.8M0 555.2 800 980.8M0 615.2 800 1040.8M0 675.2 800 1100.8M0 735.2 800 1160.8M0 795.2 800 1220.8M0 20.8 800 -404.8M0 80.8 800 -344.8M0 140.8 800 -284.8M0 200.8 800 -224.8M0 260.8 800 -164.8M0 320.8 800 -104.8M0 380.8 800 -44.8M0 440.8 800 15.2M0 500.8 800 75.2M0 560.8 800 135.2M0 620.8 800 195.2M0 680.8 800 255.2M0 740.8 800 315.2M0 800.8 800 375.2M0 860.8 800 435.2M0 920.8 800 495.2M0 980.8 800 555.2M0 1040.8 800 615.2M0 1100.8 800 675.2M0 1160.8 800 735.2M0 1220.8 800 795.2" stroke="#48C8FF" stroke-width="1" opacity="0.045"/>
+<circle cx="400" cy="400" r="274" fill="url(#xc27_pane)" stroke="#648EBA" stroke-width="2.5"/>
+<circle cx="400" cy="400" r="229" stroke="#315576" stroke-width="17"/>
+<path d="M647 400 661 400" stroke="#A9D4FB" stroke-width="2.5" opacity="0.81"/>
+<path d="M613.91 523.5 626.03 530.5" stroke="#A9D4FB" stroke-width="2.5" opacity="0.81"/>
+<path d="M523.5 613.91 530.5 626.03" stroke="#A9D4FB" stroke-width="2.5" opacity="0.81"/>
+<path d="M400 647 400 661" stroke="#A9D4FB" stroke-width="2.5" opacity="0.81"/>
+<path d="M276.5 613.91 269.5 626.03" stroke="#A9D4FB" stroke-width="2.5" opacity="0.81"/>
+<path d="M186.09 523.5 173.97 530.5" stroke="#A9D4FB" stroke-width="2.5" opacity="0.81"/>
+<path d="M153 400 139 400" stroke="#A9D4FB" stroke-width="2.5" opacity="0.81"/>
+<path d="M186.09 276.5 173.97 269.5" stroke="#A9D4FB" stroke-width="2.5" opacity="0.81"/>
+<path d="M276.5 186.09 269.5 173.97" stroke="#A9D4FB" stroke-width="2.5" opacity="0.81"/>
+<path d="M400 153 400 139" stroke="#A9D4FB" stroke-width="2.5" opacity="0.81"/>
+<path d="M523.5 186.09 530.5 173.97" stroke="#A9D4FB" stroke-width="2.5" opacity="0.81"/>
+<path d="M613.91 276.5 626.03 269.5" stroke="#A9D4FB" stroke-width="2.5" opacity="0.81"/>
+<path d="M400 171 A229 229 0 0 1 400 629" stroke="#48C8FF" stroke-width="17"/>
+<g class="xc27_signal">
+<circle cx="400" cy="629" r="49.45" fill="url(#xc27_light)"/>
+</g>
+<circle cx="400" cy="629" r="11.5" fill="#48C8FF"/>
+<circle cx="400" cy="171" r="5.8" fill="#E2F7FF"/>
+<path d="M247 426 A153 153 0 0 1 553 426Z" fill="url(#xc27_iceGlass)"/>
+<path d="M247 426 A153 153 0 0 1 420.1 274.33" stroke="#648EBA" stroke-width="6.5"/>
+<path d="M420.1 274.33 A153 153 0 0 1 553 426" stroke="#FFBD55" stroke-width="7.3"/>
+<path d="M232 426 568 426" stroke="#A9D4FB" stroke-width="3.5"/>
+<circle cx="420.1" cy="274.33" r="22" fill="url(#xc27_sun)" stroke="#FFBD55" stroke-width="2.2" class="xc27_signal"/>
+<g transform="translate(400 507) scale(1.5312)">
+<path d="M0 0V11Q0 16 5 16T10 11V0" stroke="#A9D4FB" stroke-width="1.85" transform="translate(-19.5 -8)"/>
+<path d="M0 0H10M5 0V16" stroke="#A9D4FB" stroke-width="1.85" transform="translate(-5 -8)"/>
+<path d="M10 2Q9 0 5 0Q0 0 0 6V10Q0 16 5 16Q9 16 10 14" stroke="#A9D4FB" stroke-width="1.85" transform="translate(9.5 -8)"/>
+</g>
+<rect x="0" y="-40" width="190" height="880" fill="url(#xc27_satin)" opacity="0" class="xc27_sweep"/>
+<rect x="0.85" y="0.85" width="798.3" height="798.3" rx="31.15" stroke="url(#xc27_rim)" stroke-width="1.7"/>
+</g>
 </svg>

@@ -1,26 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 190" width="360" height="190">
-  <style>
-    text { font-family: 'Cascadia Mono', Consolas, ui-monospace, monospace; }
-  </style>
-  <defs>
-    <radialGradient id="mmrGlow" cx="50%" cy="48%" r="55%">
-      <stop offset="0%" stop-color="#7FE7B6" stop-opacity="0.22"/>
-      <stop offset="55%" stop-color="#61C5FF" stop-opacity="0.10"/>
-      <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-  <rect width="360" height="190" fill="url(#mmrGlow)"/>
-  <!-- Expanded Bonus Zone + Fixed RFS + Inscribed ± Square -->
-  <circle cx="180" cy="86" r="54" fill="rgba(127,231,182,0.12)" stroke="#7FE7B6" stroke-width="1.6" stroke-dasharray="6 4"/>
-  <circle cx="180" cy="86" r="36" fill="rgba(97,197,255,0.14)" stroke="#61C5FF" stroke-width="1.5"/>
-  <rect x="154.5" y="60.5" width="51" height="51" fill="none" stroke="#fff3c4" stroke-width="1.2" opacity="0.7"/>
-  <line x1="112" y1="86" x2="248" y2="86" stroke="#A4B5CC" stroke-width="0.7" opacity="0.45"/>
-  <line x1="180" y1="22" x2="180" y2="146" stroke="#A4B5CC" stroke-width="0.7" opacity="0.45"/>
-  <line x1="180" y1="86" x2="218" y2="62" stroke="#7FE7B6" stroke-width="1.8"/>
-  <circle cx="218" cy="62" r="4.2" fill="#7FE7B6" stroke="#fff3c4" stroke-width="1.4"/>
-  <!-- Modifier M Badge -->
-  <circle cx="292" cy="52" r="14" fill="rgba(8,12,22,0.88)" stroke="#7FE7B6" stroke-width="1.6"/>
-  <text x="292" y="57" fill="#7FE7B6" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="13" font-weight="800" text-anchor="middle">M</text>
-  <rect x="96" y="148" width="168" height="22" rx="4" fill="rgba(8,12,22,0.88)" stroke="rgba(127,231,182,0.5)"/>
-  <text x="180" y="163" fill="#fff3c4" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="9.8" font-weight="700" text-anchor="middle">| ⌖ | Ø0.20 Ⓜ | +57% Ø |</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" role="img" aria-labelledby="xc30_title xc30_desc" class="xc30_frame" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<title id="xc30_title">ISO 2692 · Maximum-Material-Bedingung</title>
+<desc id="xc30_desc" xml:lang="de">Bohrung Ø10,48 und Prüfstift Ø10,00 am Sollort. Der Mittenversatz von 0,194 mm passt in die zulässigen 0,240 mm bei Maximum-Material-Bedingung. Rechts unten: vergrößerte Lagezone, gestrichelt ohne Bonus.</desc>
+<defs>
+<style>@keyframes xc30_signal{0%,100%{opacity:.54}50%{opacity:1}}
+.xc30_signal{animation:xc30_signal 4.8s ease-in-out infinite;}
+@keyframes xc30_sweep{0%{transform:translateX(-280px) skewX(-21deg);opacity:0}12%{opacity:.09}34%{transform:translateX(1220px) skewX(-21deg);opacity:0}100%{transform:translateX(1220px) skewX(-21deg);opacity:0}}
+.xc30_sweep{animation:xc30_sweep 12s ease-in-out infinite;}
+@media (prefers-reduced-motion: reduce){.xc30_frame *{animation:none!important}}</style>
+<clipPath id="xc30_frameClip"><rect width="800" height="800" rx="32"/></clipPath>
+<linearGradient id="xc30_deep" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E5390"/><stop offset="1" stop-color="#102C57"/></linearGradient>
+<linearGradient id="xc30_aquaGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#54F7DA" stop-opacity="0.35"/><stop offset="1" stop-color="#1296BD" stop-opacity="0.13"/></linearGradient>
+<linearGradient id="xc30_rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3FFFF" stop-opacity="0.55"/><stop offset="0.33" stop-color="#78D7FF" stop-opacity="0.23"/><stop offset="0.67" stop-color="#98BBE6" stop-opacity="0.18"/><stop offset="1" stop-color="#C4F6FF" stop-opacity="0.43"/></linearGradient>
+<linearGradient id="xc30_satin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.42"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+<radialGradient id="xc30_night" cx=".5" cy=".46" r=".74"><stop offset="0" stop-color="#172B49"/><stop offset="0.33" stop-color="#101E35"/><stop offset="0.67" stop-color="#080F1E"/><stop offset="1" stop-color="#050912"/></radialGradient>
+<radialGradient id="xc30_pool"><stop offset="0" stop-color="#25B2FF" stop-opacity="0.21"/><stop offset="0.5" stop-color="#0D74C1" stop-opacity="0.07"/><stop offset="1" stop-color="#0183FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="xc30_signal"><stop offset="0" stop-color="#8CFFF6" stop-opacity="0.53"/><stop offset="0.5" stop-color="#22FFCA" stop-opacity="0.22"/><stop offset="1" stop-color="#22FFCA" stop-opacity="0"/></radialGradient>
+<linearGradient id="xc30_frost" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#547BAA" stop-opacity="0.9"/><stop offset="1" stop-color="#203F69" stop-opacity="0.98"/></linearGradient>
+
+</defs>
+<g clip-path="url(#xc30_frameClip)">
+<rect x="0" y="0" width="800" height="800" rx="32" fill="url(#xc30_night)"/>
+<rect x="0" y="0" width="800" height="800" rx="32" fill="url(#xc30_pool)"/>
+<rect x="16" y="16" width="768" height="768" rx="17" fill="#DEECFF" stroke="#B9E3FF" stroke-width="1.35" fill-opacity=".046" stroke-opacity=".19"/>
+<rect x="19" y="19" width="762" height="762" rx="14" stroke="#030B18" stroke-width="1" opacity="0.54"/>
+<path d="M0 -404.8 800 20.8M0 -344.8 800 80.8M0 -284.8 800 140.8M0 -224.8 800 200.8M0 -164.8 800 260.8M0 -104.8 800 320.8M0 -44.8 800 380.8M0 15.2 800 440.8M0 75.2 800 500.8M0 135.2 800 560.8M0 195.2 800 620.8M0 255.2 800 680.8M0 315.2 800 740.8M0 375.2 800 800.8M0 435.2 800 860.8M0 495.2 800 920.8M0 555.2 800 980.8M0 615.2 800 1040.8M0 675.2 800 1100.8M0 735.2 800 1160.8M0 795.2 800 1220.8M0 20.8 800 -404.8M0 80.8 800 -344.8M0 140.8 800 -284.8M0 200.8 800 -224.8M0 260.8 800 -164.8M0 320.8 800 -104.8M0 380.8 800 -44.8M0 440.8 800 15.2M0 500.8 800 75.2M0 560.8 800 135.2M0 620.8 800 195.2M0 680.8 800 255.2M0 740.8 800 315.2M0 800.8 800 375.2M0 860.8 800 435.2M0 920.8 800 495.2M0 980.8 800 555.2M0 1040.8 800 615.2M0 1100.8 800 675.2M0 1160.8 800 735.2M0 1220.8 800 795.2" stroke="#48C8FF" stroke-width="1" opacity="0.045"/>
+<rect x="85" y="117" width="574" height="565" rx="72" fill="url(#xc30_frost)" stroke="#648EBA" stroke-width="2"/>
+<circle cx="370.36" cy="389.94" r="241.04" fill="#09172C" stroke="#3CE2CF" stroke-width="2.4"/>
+<circle cx="363" cy="395" r="230" fill="url(#xc30_deep)" stroke="#A9D4FB" stroke-width="2.25"/>
+<path d="M504 395 222 395" stroke="#A9D4FB" stroke-width="2.2" opacity="0.54" stroke-dasharray="13 9"/>
+<path d="M363 536 363 254" stroke="#A9D4FB" stroke-width="2.2" opacity="0.54" stroke-dasharray="13 9"/>
+<circle cx="363" cy="395" r="8" fill="#48C8FF"/>
+<g transform="translate(363 329) scale(1.5000)">
+<path d="M5 1A7 7 0 1 1 4.99 1M-1 17 11 -1" stroke="#E2F7FF" stroke-width="1.85" transform="translate(-41.25 -8)"/>
+<path d="M1 4 5 0V16M1 16H9" stroke="#E2F7FF" stroke-width="1.85" transform="translate(-25 -8)"/>
+<path d="M5 0Q10 0 10 5V11Q10 16 5 16Q0 16 0 11V5Q0 0 5 0" stroke="#E2F7FF" stroke-width="1.85" transform="translate(-10.5 -8)"/>
+<path d="M5 14V16L3 19" stroke="#E2F7FF" stroke-width="1.85" transform="translate(4 -8)"/>
+<path d="M5 0Q10 0 10 5V11Q10 16 5 16Q0 16 0 11V5Q0 0 5 0" stroke="#E2F7FF" stroke-width="1.85" transform="translate(18.5 -8)"/>
+<path d="M5 0Q10 0 10 5V11Q10 16 5 16Q0 16 0 11V5Q0 0 5 0" stroke="#E2F7FF" stroke-width="1.85" transform="translate(33 -8)"/>
+</g>
+<path d="M363 395 596 554" stroke="#A9D4FB" stroke-width="2.5"/>
+<circle cx="596" cy="554" r="133" fill="#09172C" stroke="#A9D4FB" stroke-width="2.3"/>
+<circle cx="596" cy="554" r="106.08" fill="url(#xc30_aquaGlass)" stroke="#3CE2CF" stroke-width="3.7"/>
+<circle cx="596" cy="554" r="44.2" stroke="#48C8FF" stroke-width="2.7" stroke-dasharray="8 7"/>
+<path d="M596 554 666.72 505.38" stroke="#E2F7FF" stroke-width="3"/>
+<circle cx="596" cy="554" r="6" fill="#E2F7FF"/>
+<g class="xc30_signal">
+<circle cx="666.72" cy="505.38" r="35.69" fill="url(#xc30_signal)"/>
+</g>
+<circle cx="666.72" cy="505.38" r="8.3" fill="#3CE2CF"/>
+<rect x="0" y="-40" width="190" height="880" fill="url(#xc30_satin)" opacity="0" class="xc30_sweep"/>
+<rect x="0.85" y="0.85" width="798.3" height="798.3" rx="31.15" stroke="url(#xc30_rim)" stroke-width="1.7"/>
+</g>
 </svg>

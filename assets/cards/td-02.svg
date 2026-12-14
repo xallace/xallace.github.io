@@ -1,28 +1,88 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 190" width="360" height="190">
-  <style>
-    text { font-family: 'Cascadia Mono', Consolas, ui-monospace, monospace; }
-  </style>
-  <defs>
-    <radialGradient id="datumGlow" cx="50%" cy="48%" r="55%">
-      <stop offset="0%" stop-color="#61C5FF" stop-opacity="0.22"/>
-      <stop offset="55%" stop-color="#FF846A" stop-opacity="0.10"/>
-      <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-  <rect width="360" height="190" fill="url(#datumGlow)"/>
-  <!-- Isometric 3-2-1 Datum Block -->
-  <polygon points="180,136 112,102 180,68 248,102" fill="rgba(127,231,182,0.16)" stroke="#7FE7B6" stroke-width="1.2"/>
-  <polygon points="112,102 180,68 180,30 112,64" fill="rgba(97,197,255,0.16)" stroke="#61C5FF" stroke-width="1.2"/>
-  <polygon points="180,68 248,102 248,64 180,30" fill="rgba(251,146,60,0.16)" stroke="#fb923c" stroke-width="1.2"/>
-  <polygon points="180,30 248,64 248,102 180,136 112,102 112,64" fill="none" stroke="#fff3c4" stroke-width="1.7" stroke-linejoin="round"/>
-  <!-- 3-2-1 Contact Pins -->
-  <circle cx="152" cy="102" r="3.6" fill="#7FE7B6"/>
-  <circle cx="208" cy="102" r="3.6" fill="#7FE7B6"/>
-  <circle cx="180" cy="118" r="3.6" fill="#7FE7B6"/>
-  <circle cx="136" cy="70" r="3.6" fill="#61C5FF"/>
-  <circle cx="160" cy="54" r="3.6" fill="#61C5FF"/>
-  <circle cx="216" cy="68" r="3.6" fill="#fb923c"/>
-  <!-- Datum FCF Bar -->
-  <rect x="108" y="146" width="144" height="22" rx="4" fill="rgba(8,12,22,0.88)" stroke="rgba(97,197,255,0.5)"/>
-  <text x="180" y="161" fill="#fff3c4" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="10" font-weight="700" text-anchor="middle">| ⌖ | Ø0.20 | A | B | C |</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" role="img" aria-labelledby="xc33_title xc33_desc" class="xc33_frame" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<title id="xc33_title">ISO 5459 · 3-2-1-Aufnahme</title>
+<desc id="xc33_desc" xml:lang="de">Drei Auflagen unten, zwei seitliche Kontakte und ein Stirnanschlag. Die sechs Kontaktnormalen legen die sechs Freiheitsgrade des Werkstücks unter Anlage fest.</desc>
+<defs>
+<style>@keyframes xc33_signal{0%,100%{opacity:.54}50%{opacity:1}}
+.xc33_signal{animation:xc33_signal 4.8s ease-in-out infinite;}
+@keyframes xc33_sweep{0%{transform:translateX(-280px) skewX(-21deg);opacity:0}12%{opacity:.09}34%{transform:translateX(1220px) skewX(-21deg);opacity:0}100%{transform:translateX(1220px) skewX(-21deg);opacity:0}}
+.xc33_sweep{animation:xc33_sweep 12s ease-in-out infinite;}
+@media (prefers-reduced-motion: reduce){.xc33_frame *{animation:none!important}}</style>
+<clipPath id="xc33_frameClip"><rect width="800" height="800" rx="32"/></clipPath>
+<linearGradient id="xc33_face" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#628EB9"/><stop offset="1" stop-color="#31517D"/></linearGradient>
+<linearGradient id="xc33_left" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#294E78"/><stop offset="1" stop-color="#142844"/></linearGradient>
+<linearGradient id="xc33_right" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1D3659"/><stop offset="1" stop-color="#0F2139"/></linearGradient>
+<linearGradient id="xc33_tyre" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#132640"/><stop offset="1" stop-color="#09182C"/></linearGradient>
+<linearGradient id="xc33_slate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#355474"/><stop offset="0.5" stop-color="#182B46"/><stop offset="1" stop-color="#101E34"/></linearGradient>
+<linearGradient id="xc33_deck" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#182C4A"/><stop offset="1" stop-color="#0D1B32"/></linearGradient>
+<linearGradient id="xc33_mint" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#73F9E2"/><stop offset="1" stop-color="#12B4AE"/></linearGradient>
+<linearGradient id="xc33_ocean" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#239995"/><stop offset="1" stop-color="#144767"/></linearGradient>
+<linearGradient id="xc33_iceGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#58D3FF" stop-opacity="0.33"/><stop offset="1" stop-color="#2477FB" stop-opacity="0.18"/></linearGradient>
+<linearGradient id="xc33_rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3FFFF" stop-opacity="0.55"/><stop offset="0.33" stop-color="#78D7FF" stop-opacity="0.23"/><stop offset="0.67" stop-color="#98BBE6" stop-opacity="0.18"/><stop offset="1" stop-color="#C4F6FF" stop-opacity="0.43"/></linearGradient>
+<linearGradient id="xc33_satin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.42"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+<radialGradient id="xc33_night" cx=".5" cy=".46" r=".74"><stop offset="0" stop-color="#172B49"/><stop offset="0.33" stop-color="#101E35"/><stop offset="0.67" stop-color="#080F1E"/><stop offset="1" stop-color="#050912"/></radialGradient>
+<radialGradient id="xc33_pool"><stop offset="0" stop-color="#25B2FF" stop-opacity="0.21"/><stop offset="0.5" stop-color="#0D74C1" stop-opacity="0.07"/><stop offset="1" stop-color="#0183FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="xc33_shadow"><stop offset="0" stop-color="#020714" stop-opacity="0.88"/><stop offset="0.5" stop-color="#020714" stop-opacity="0.52"/><stop offset="1" stop-color="#030712" stop-opacity="0"/></radialGradient>
+<radialGradient id="xc33_light"><stop offset="0" stop-color="#77E9FF" stop-opacity="0.56"/><stop offset="0.5" stop-color="#28C7FF" stop-opacity="0.15"/><stop offset="1" stop-color="#1F97FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="xc33_signal"><stop offset="0" stop-color="#8CFFF6" stop-opacity="0.53"/><stop offset="0.5" stop-color="#22FFCA" stop-opacity="0.22"/><stop offset="1" stop-color="#22FFCA" stop-opacity="0"/></radialGradient>
+
+</defs>
+<g clip-path="url(#xc33_frameClip)">
+<rect x="0" y="0" width="800" height="800" rx="32" fill="url(#xc33_night)"/>
+<rect x="0" y="0" width="800" height="800" rx="32" fill="url(#xc33_pool)"/>
+<rect x="16" y="16" width="768" height="768" rx="17" fill="#DEECFF" stroke="#B9E3FF" stroke-width="1.35" fill-opacity=".046" stroke-opacity=".19"/>
+<rect x="19" y="19" width="762" height="762" rx="14" stroke="#030B18" stroke-width="1" opacity="0.54"/>
+<path d="M0 -404.8 800 20.8M0 -344.8 800 80.8M0 -284.8 800 140.8M0 -224.8 800 200.8M0 -164.8 800 260.8M0 -104.8 800 320.8M0 -44.8 800 380.8M0 15.2 800 440.8M0 75.2 800 500.8M0 135.2 800 560.8M0 195.2 800 620.8M0 255.2 800 680.8M0 315.2 800 740.8M0 375.2 800 800.8M0 435.2 800 860.8M0 495.2 800 920.8M0 555.2 800 980.8M0 615.2 800 1040.8M0 675.2 800 1100.8M0 735.2 800 1160.8M0 795.2 800 1220.8M0 20.8 800 -404.8M0 80.8 800 -344.8M0 140.8 800 -284.8M0 200.8 800 -224.8M0 260.8 800 -164.8M0 320.8 800 -104.8M0 380.8 800 -44.8M0 440.8 800 15.2M0 500.8 800 75.2M0 560.8 800 135.2M0 620.8 800 195.2M0 680.8 800 255.2M0 740.8 800 315.2M0 800.8 800 375.2M0 860.8 800 435.2M0 920.8 800 495.2M0 980.8 800 555.2M0 1040.8 800 615.2M0 1100.8 800 675.2M0 1160.8 800 735.2M0 1220.8 800 795.2" stroke="#48C8FF" stroke-width="1" opacity="0.045"/>
+<ellipse cx="397" cy="544" rx="361" ry="174" fill="url(#xc33_shadow)"/>
+<path d="M62.04 534.42 62.16 535.55 62.85 537.31 64.12 538.97 65.94 540.45 68.22 541.7 447.02 711.45 449.69 712.42 452.63 713.07 455.74 713.38 458.9 713.34 461.98 712.94 464.86 712.21 467.44 711.17 469.62 709.86 704.68 537.29 706.37 535.76 707.51 534.07 708.05 532.29 708.09 531.6 708.09 513.71 708.05 514.39 707.51 516.17 706.37 517.86 704.68 519.39 469.62 691.96 467.44 693.27 464.86 694.31 461.98 695.04 458.9 695.44 455.74 695.48 452.63 695.17 449.69 694.52 447.02 693.55 68.22 523.8 65.94 522.55 64.12 521.07 62.85 519.42 62.16 517.65 62.04 516.52Z" fill="url(#xc33_deck)" stroke="#648EBA" stroke-width="1.8"/>
+<path d="M469.62 709.86 704.68 537.29 704.68 519.39 469.62 691.96Z" fill="url(#xc33_tyre)"/>
+<path d="M65.45 510.84 63.76 512.37 62.62 514.06 62.08 515.84 62.16 517.65 62.85 519.42 64.12 521.07 65.94 522.55 68.22 523.8 447.02 693.55 449.69 694.52 452.63 695.17 455.74 695.48 458.9 695.44 461.98 695.04 464.86 694.31 467.44 693.27 469.62 691.96 704.68 519.39 706.37 517.86 707.51 516.17 708.05 514.39 707.97 512.58 707.28 510.81 706.01 509.16 704.19 507.68 701.91 506.43 323.11 336.68 320.44 335.71 317.5 335.06 314.39 334.75 311.23 334.79 308.15 335.19 305.27 335.92 302.69 336.96 300.51 338.27Z" fill="url(#xc33_slate)" stroke="#648EBA" stroke-width="1.8"/>
+<path d="M62.04 516.52 62.16 517.65 62.85 519.42 64.12 521.07 65.94 522.55 68.22 523.8 447.02 693.55 449.69 694.52 452.63 695.17 455.74 695.48 458.9 695.44 461.98 695.04 464.86 694.31 467.44 693.27 469.62 691.96 704.68 519.39 706.37 517.86 707.51 516.17 708.05 514.39 708.09 513.71" stroke="#E2F7FF" stroke-width="2.1" opacity="0.84"/>
+<path d="M215.99 452.4A17.25 9.89 0 0 0 250.49 452.4L250.49 494.79A17.25 9.89 0 0 1 215.99 494.79Z" fill="url(#xc33_ocean)" stroke="#3CE2CF" stroke-width="1.6"/>
+<ellipse cx="233.24" cy="452.4" rx="17.25" ry="9.89" fill="url(#xc33_mint)" stroke="#3CE2CF" stroke-width="1.6"/>
+<path d="M215.99 452.4A17.25 9.89 0 0 0 250.49 452.4" stroke="#E2F7FF" stroke-width="1.6" opacity="0.69"/>
+<path d="M420.8 544.18A17.25 9.89 0 0 0 455.3 544.18L455.3 586.57A17.25 9.89 0 0 1 420.8 586.57Z" fill="url(#xc33_ocean)" stroke="#3CE2CF" stroke-width="1.6"/>
+<ellipse cx="438.05" cy="544.18" rx="17.25" ry="9.89" fill="url(#xc33_mint)" stroke="#3CE2CF" stroke-width="1.6"/>
+<path d="M420.8 544.18A17.25 9.89 0 0 0 455.3 544.18" stroke="#E2F7FF" stroke-width="1.6" opacity="0.69"/>
+<path d="M431.05 419.87A17.25 9.89 0 0 0 465.55 419.87L465.55 462.26A17.25 9.89 0 0 1 431.05 462.26Z" fill="url(#xc33_ocean)" stroke="#3CE2CF" stroke-width="1.6"/>
+<ellipse cx="448.3" cy="419.87" rx="17.25" ry="9.89" fill="url(#xc33_mint)" stroke="#3CE2CF" stroke-width="1.6"/>
+<path d="M431.05 419.87A17.25 9.89 0 0 0 465.55 419.87" stroke="#E2F7FF" stroke-width="1.6" opacity="0.69"/>
+<path d="M170.69 458.69 449.8 583.76 449.8 411.37 170.69 286.3Z" fill="url(#xc33_iceGlass)" stroke="#48C8FF" stroke-width="2.7"/>
+<path d="M449.8 583.76 601.31 472.53 601.31 300.14 449.8 411.37Z" fill="url(#xc33_iceGlass)" stroke="#48C8FF" stroke-width="2.7"/>
+<path d="M170.69 286.3 449.8 411.37 601.31 300.14 322.2 175.06Z" fill="url(#xc33_iceGlass)" stroke="#48C8FF" stroke-width="2.7"/>
+<g class="xc33_signal">
+<circle cx="233.24" cy="452.4" r="37.84" fill="url(#xc33_signal)"/>
+</g>
+<circle cx="233.24" cy="452.4" r="8.8" fill="#9FFFF0"/>
+<g class="xc33_signal">
+<circle cx="438.05" cy="544.18" r="37.84" fill="url(#xc33_signal)"/>
+</g>
+<circle cx="438.05" cy="544.18" r="8.8" fill="#9FFFF0"/>
+<g class="xc33_signal">
+<circle cx="448.3" cy="419.87" r="37.84" fill="url(#xc33_signal)"/>
+</g>
+<circle cx="448.3" cy="419.87" r="8.8" fill="#9FFFF0"/>
+<path d="M186.8 534.25 208.55 543.99 208.55 438.49 186.8 428.74Z" fill="url(#xc33_left)" stroke="#648EBA" stroke-width="1.5"/>
+<path d="M208.55 543.99 230.5 527.88 230.5 422.37 208.55 438.49Z" fill="url(#xc33_right)" stroke="#648EBA" stroke-width="1.5"/>
+<path d="M186.8 428.74 208.55 438.49 230.5 422.37 208.75 412.63Z" fill="url(#xc33_face)" stroke="#648EBA" stroke-width="1.5"/>
+<g class="xc33_signal">
+<circle cx="219.62" cy="420.33" r="37.84" fill="url(#xc33_light)"/>
+</g>
+<circle cx="219.62" cy="420.33" r="8.8" fill="#48C8FF"/>
+<path d="M361.7 612.62 383.45 622.37 383.45 516.86 361.7 507.12Z" fill="url(#xc33_left)" stroke="#648EBA" stroke-width="1.5"/>
+<path d="M383.45 622.37 405.4 606.26 405.4 500.75 383.45 516.86Z" fill="url(#xc33_right)" stroke="#648EBA" stroke-width="1.5"/>
+<path d="M361.7 507.12 383.45 516.86 405.4 500.75 383.65 491Z" fill="url(#xc33_face)" stroke="#648EBA" stroke-width="1.5"/>
+<g class="xc33_signal">
+<circle cx="394.52" cy="498.7" r="37.84" fill="url(#xc33_light)"/>
+</g>
+<circle cx="394.52" cy="498.7" r="8.8" fill="#48C8FF"/>
+<path d="M538.3 561.18 565.49 573.37 565.49 454.67 538.3 442.49Z" fill="url(#xc33_left)" stroke="#648EBA" stroke-width="1.5"/>
+<path d="M565.49 573.37 582.48 560.89 582.48 442.2 565.49 454.67Z" fill="url(#xc33_right)" stroke="#648EBA" stroke-width="1.5"/>
+<path d="M538.3 442.49 565.49 454.67 582.48 442.2 555.29 430.01Z" fill="url(#xc33_face)" stroke="#648EBA" stroke-width="1.5"/>
+<g class="xc33_signal">
+<circle cx="546.8" cy="439.08" r="38.7" fill="url(#xc33_light)"/>
+</g>
+<circle cx="546.8" cy="439.08" r="9" fill="#FFBD55"/>
+<rect x="0" y="-40" width="190" height="880" fill="url(#xc33_satin)" opacity="0" class="xc33_sweep"/>
+<rect x="0.85" y="0.85" width="798.3" height="798.3" rx="31.15" stroke="url(#xc33_rim)" stroke-width="1.7"/>
+</g>
 </svg>

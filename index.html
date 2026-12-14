@@ -112,7 +112,7 @@ html:not(.js) .project-menu:is(:hover,:focus-within) .popover { display:block; }
   background:radial-gradient(ellipse at 48% 43%,#1c3046,#0f1929 65%,#0a131e);
   border:1px solid var(--border); overflow:hidden;
 }
-.stage::before,.project-media::before {
+.stage::before {
   content:''; position:absolute; inset:0; pointer-events:none;
   background:linear-gradient(#a4b5cc0b 1px,transparent 1px) center / 34px 34px,
     linear-gradient(90deg,#a4b5cc0b 1px,transparent 1px) center / 34px 34px;
@@ -204,16 +204,15 @@ h1.hero-title { font-family:var(--xt-title,'GFS Didot',Didot,'Bodoni MT',Georgia
 @media(min-width:1051px){
   .js .tab-deck { grid-template-rows:minmax(0,1fr); }
   .js .project-pages { height:100%; min-height:0; overflow:hidden; }
-  .js .project-pages > .project-card { height:100%; min-height:0; padding-block:9px; }
-  .js .project-pages > .project-card > .project-media { height:100%; min-height:0; }
-  .js .project-pages > .project-card .art-scene { flex:1 1 auto; min-height:0; display:flex; align-items:center; justify-content:center; margin:42px 0 8px; }
-  .js .project-pages > .project-card .art-scene svg { width:100%; height:auto; max-height:100%; }
+  .js .project-pages > .project-card { height:100%; min-height:0; padding:14px clamp(18px,1.8vw,28px); grid-template-columns:minmax(0,395px) minmax(0,1fr); gap:clamp(20px,2.2vw,36px); align-items:center; }
+  .js .project-pages > .project-card > .project-media { aspect-ratio:1/1; height:100%; width:auto; max-width:100%; max-height:100%; min-height:0; justify-self:start; align-self:center; }
+  .js .project-pages > .project-card .art-scene { flex:none; min-height:0; width:100%; height:100%; display:flex; align-items:center; justify-content:center; margin:0; }
+  .js .project-pages > .project-card .art-scene svg { width:100%; height:100%; max-height:100%; }
   .js .project-pages > .project-card .art-scene img { width:100%; height:100%; max-height:100%; display:block; object-fit:contain; }
   .js .project-pages > .project-card .art-scene img[data-fit="cover"] { object-fit:cover; }
-  .js .project-pages > .project-card .art-scene.multi-art { display:grid; margin:0; height:100%; min-height:0; padding:52px 12px 12px!important; }
-  .js .project-pages > .project-card .art-scene.multi-art > div { min-height:0; }
-  .js .project-pages > .project-card .art-scene.multi-art svg { width:100%; height:100%; max-height:100%; }
-  .js .project-pages > .project-card > .project-content { min-height:0; height:100%; justify-content:center; justify-content:safe center; overflow-y:auto; padding-block:8px; scrollbar-width:thin; scrollbar-color:var(--border) transparent; }
+  .js .project-pages > .project-card > .project-content { min-height:0; height:100%; justify-content:flex-start; overflow-y:auto; padding-block:2px 6px; scrollbar-width:thin; scrollbar-color:var(--border) transparent; }
+  .js .project-pages > .project-card > .project-content > .card-serial-strip { margin-bottom:auto; padding-bottom:12px; }
+  .js .project-pages > .project-card > .project-content > .project-notes { margin-bottom:auto; }
 }
 .deck-tab { max-height:70px; gap:11px; text-align:left; flex:1 1 auto; width:100%; padding:11px; min-height:48px; font-size:.82rem; font-weight:535; line-height:1.32; color:#c0cfe3; }
 .item-id { flex:none; min-width:52px; font:500 .727rem var(--mono); color:var(--dim); letter-spacing:.025em; }
@@ -222,15 +221,16 @@ h1.hero-title { font-family:var(--xt-title,'GFS Didot',Didot,'Bodoni MT',Georgia
 .deck-tab.is-active .item-id { color:var(--primary); }
 .deck-tab::after { content:''; width:6px; height:6px; flex:none; border-top:1.5px solid transparent; border-right:1.5px solid transparent; transform:rotate(45deg); margin-left:auto; }
 .deck-tab.is-active::after { border-color:var(--primary); }
-.project-card { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.03fr); align-items:stretch; min-height:100%; padding:clamp(17px,1.75vw,30px); gap:clamp(22px,2.3vw,42px); }
+.project-card { display:grid; grid-template-columns:minmax(0,395px) minmax(0,1fr); align-items:center; min-height:100%; padding:clamp(14px,1.5vw,26px); gap:clamp(20px,2.2vw,36px); }
 .project-card.is-active,details[open]>.report-body { animation:appear .24s var(--ease); }
 @keyframes appear { from { opacity:.2; transform:translateY(4px); } }
-.project-media { position:relative; isolation:isolate; display:flex; flex-direction:column; min-width:0; align-self:stretch; justify-content:center; min-height:300px; background:radial-gradient(ellipse at 50% 48%,#1a2d42,#0c1623 85%); border:1px solid var(--border-subtle); border-radius:11px; overflow:hidden; }
-.card-serial-strip { display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; position:absolute; left:15px; right:15px; top:15px; z-index:1; pointer-events:none; }
-.serial-code { font:530 .71rem/1.35 var(--mono); color:#c5daf1; }
-.preview-badge { font-size:.68rem; font-weight:550; color:var(--primary); }
-.art-scene { position:relative; margin:44px 0 8px; }
-.art-scene svg { display:block; width:100%; height:auto; }
+.project-media { position:relative; display:flex; align-items:center; justify-content:center; min-width:0; min-height:0; aspect-ratio:1/1; width:100%; background:none; border:none; border-radius:0; overflow:visible; }
+.card-serial-strip { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:4px 10px; width:100%; margin-bottom:12px; text-align:right; }
+.serial-code { font:520 .7rem/1.35 var(--mono); color:var(--dim); letter-spacing:.02em; }
+.preview-badge { font-size:.685rem; font-weight:560; color:var(--primary); }
+.serial-code + .preview-badge::before { content:'·'; color:var(--border); margin-right:10px; }
+.art-scene { position:relative; margin:0; width:100%; height:100%; }
+.art-scene svg { display:block; width:100%; height:100%; }
 .art-scene svg text { font-family:var(--mono); }
 .art-scene img { display:block; width:100%; height:100%; object-fit:contain; }
 .art-scene img[data-fit="cover"] { object-fit:cover; }
@@ -442,7 +442,8 @@ body.exhibiting { overflow:hidden; }
   .hero-actions { margin-top:25px; }
 }
 @media(max-width:1230px){
-  .project-card { grid-template-columns:minmax(0,.88fr) minmax(0,1.05fr); gap:18px; padding:18px; }
+  .project-card,.js .project-pages > .project-card { grid-template-columns:minmax(0,340px) minmax(0,1fr); gap:18px; padding:14px 18px; }
+  .js .project-pages > .project-card > .project-media { width:100%; height:auto; max-height:100%; }
   .nav-container { column-gap:10px; }
   .nav-menu { gap:2px; }
   .nav-link { font-size:.8rem; padding-inline:8px; }
@@ -450,7 +451,7 @@ body.exhibiting { overflow:hidden; }
   .featured-id > span:not(.sr-only) { display:none; }
   .stage-bar { gap:17px; }
   .identity { padding-left:35px; }
-  .card-serial-strip { flex-direction:column; align-items:flex-start; gap:4px; }
+  .card-serial-strip { gap:3px 8px; }
   .group-tab { font-size:.82rem; padding-inline:12px; }
   .group-tab b { padding-left:0; }
   .deck-tab { padding-inline:8px; font-size:.775rem; gap:7px; }
@@ -467,11 +468,10 @@ body.exhibiting { overflow:hidden; }
   .brand-logo { font-size:1.01rem; }
   .nav-link { padding-inline:7px; font-size:.785rem; }
   .nav-link.nav-cv { padding-inline:10px; }
-  .project-card { grid-template-columns:1fr; gap:19px; }
-  .project-media { min-height:240px; }
-  .art-scene { width:min(87%,412px); height:auto; margin:50px auto 14px; }
-  .multi-art { min-height:385px; width:100%; margin:0; }
-  .card-serial-strip { flex-direction:row; align-items:center; }
+  .project-card,.js .project-pages > .project-card { grid-template-columns:1fr; gap:18px; }
+  .project-media,.js .project-pages > .project-card > .project-media { width:min(100%,360px); aspect-ratio:1/1; height:auto; min-height:0; margin-inline:auto; justify-self:center; }
+  .art-scene { width:100%; height:100%; margin:0; }
+  .card-serial-strip { justify-content:flex-end; margin-bottom:10px; }
   .group-tab { padding-inline:9px; gap:7px; }
   .group-tab .ico { width:18px; }
   .project-bar { gap:10px; }
@@ -561,12 +561,11 @@ body.exhibiting { overflow:hidden; }
   .collection-caption h2 { font-size:.93rem; }
   .collapse-label { display:flex; }
   .collection-caption>span:not(.collapse-label) { display:none; }
-  .project-card { padding:10px 8px 19px; min-height:0; gap:16px; }
+  .project-card { padding:12px 10px 19px; min-height:0; gap:14px; }
   .card-title { font-size:1.23rem; }
   .summary-copy { margin:9px 0 15px; }
   .project-notes { margin-top:13px; }
-  .project-media { min-height:175px; }
-  .multi-art { min-height:330px; }
+  .project-media,.js .project-pages > .project-card > .project-media { width:min(100%,340px); aspect-ratio:1/1; height:auto; min-height:0; margin-inline:auto; }
   .card-btn,.contact-btn { min-height:40px; }
   .section-head,.section-header { display:block; margin-bottom:18px; }
   .section-head p,.section-header p { margin-top:10px; }
@@ -596,9 +595,9 @@ body.exhibiting { overflow:hidden; }
   .stage-bar { padding:7px 10px; }
   .stage-actions .icon-button { width:28px; }
   .stage-actions { gap:2px; }
-  .card-serial-strip { align-items:flex-start; flex-direction:column; gap:3px; left:12px; top:11px; }
-  .serial-code,.preview-badge { font-size:.645rem; }
-  .art-scene { width:100%; }
+  .card-serial-strip { justify-content:flex-end; gap:2px 8px; }
+  .serial-code,.preview-badge { font-size:.655rem; }
+  .art-scene { width:100%; height:100%; }
   .contact-links { flex-direction:column; align-items:flex-start; }
   .contact-btn { font-size:.79rem; max-width:100%; overflow-wrap:anywhere; }
   .contact-text { font-size:.855rem; }
@@ -1368,7 +1367,7 @@ html:not(.js) .stage-actions button,html:not(.js) .gesture { display:none; }
         img.dataset.fit=(c.media && c.media.fit)==='cover'?'cover':'contain';
         img.decoding='async';
         scene.append(img);
-        media.append(strip,scene);
+        media.append(scene);
 
         const content=document.createElement('div');
         content.className='project-content';
@@ -1448,7 +1447,7 @@ html:not(.js) .stage-actions button,html:not(.js) .gesture { display:none; }
           details.append(mEl);
         }
 
-        content.append(h3,summary,actions,details);
+        content.append(strip,h3,summary,actions,details);
         article.append(media,content);
         deck.append(article);
       });

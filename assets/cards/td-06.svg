@@ -1,30 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 190" width="360" height="190">
-  <style>
-    text { font-family: 'Cascadia Mono', Consolas, ui-monospace, monospace; }
-    .geo-spin-slow { animation: slowOrbitSpin 38s linear infinite; }
-  @keyframes slowOrbitSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
-  </style>
-  <defs>
-    <radialGradient id="isoGlow" cx="50%" cy="45%" r="55%">
-      <stop offset="0%" stop-color="#f97316" stop-opacity="0.22"/>
-      <stop offset="55%" stop-color="#61C5FF" stop-opacity="0.10"/>
-      <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="isoPlane" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#fb923c" stop-opacity="0.34"/>
-      <stop offset="100%" stop-color="#61C5FF" stop-opacity="0.08"/>
-    </linearGradient>
-  </defs>
-  <rect width="360" height="190" fill="url(#isoGlow)"/>
-  <g class="geo-spin-slow" style="transform-origin:180px 96px;" opacity="0.35">
-    <circle cx="180" cy="96" r="76" fill="none" stroke="#F4AC63" stroke-width="0.9" stroke-dasharray="6 9"/>
-    <circle cx="180" cy="96" r="54" fill="none" stroke="#61C5FF" stroke-width="0.8" stroke-dasharray="16 6"/>
-  </g>
-  <polygon points="82,118 232,68 278,104 128,154" fill="url(#isoPlane)" stroke="#fb923c" stroke-width="1.3"/>
-  <path d="M96 122 C136 96, 178 134, 214 98 S256 110, 266 92" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round"/>
-  <line x1="92" y1="86" x2="262" y2="58" stroke="#61C5FF" stroke-width="1.1" stroke-dasharray="4 3"/>
-  <circle cx="178" cy="111" r="4.5" fill="#fb923c" stroke="#fff3c4" stroke-width="1.4"/>
-  <rect x="116" y="42" width="128" height="22" rx="4" fill="rgba(8,12,22,0.85)" stroke="rgba(244,172,99,0.5)"/>
-  <text x="180" y="57" fill="#fff3c4" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle">—  ⟨[ // | A ]  MZS</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" role="img" aria-labelledby="xc29_title xc29_desc" class="xc29_frame" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<title id="xc29_title">ISO 1101 · Geradheit einer Linie</title>
+<desc id="xc29_desc" xml:lang="de">Eine vertikale Schnittebene bestimmt eine einzelne Oberflächenlinie. Die extrahierte Linie muss zwischen zwei parallelen Geraden liegen. Das Abweichungsprofil und die Toleranzbreite sind überhöht.</desc>
+<defs>
+<style>@keyframes xc29_sweep{0%{transform:translateX(-280px) skewX(-21deg);opacity:0}12%{opacity:.09}34%{transform:translateX(1220px) skewX(-21deg);opacity:0}100%{transform:translateX(1220px) skewX(-21deg);opacity:0}}
+.xc29_sweep{animation:xc29_sweep 12s ease-in-out infinite;}
+@media (prefers-reduced-motion: reduce){.xc29_frame *{animation:none!important}}</style>
+<clipPath id="xc29_frameClip"><rect width="800" height="800" rx="32"/></clipPath>
+<linearGradient id="xc29_face" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#628EB9"/><stop offset="1" stop-color="#31517D"/></linearGradient>
+<linearGradient id="xc29_left" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#294E78"/><stop offset="1" stop-color="#142844"/></linearGradient>
+<linearGradient id="xc29_right" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1D3659"/><stop offset="1" stop-color="#0F2139"/></linearGradient>
+<linearGradient id="xc29_iceGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#58D3FF" stop-opacity="0.33"/><stop offset="1" stop-color="#2477FB" stop-opacity="0.18"/></linearGradient>
+<linearGradient id="xc29_rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3FFFF" stop-opacity="0.55"/><stop offset="0.33" stop-color="#78D7FF" stop-opacity="0.23"/><stop offset="0.67" stop-color="#98BBE6" stop-opacity="0.18"/><stop offset="1" stop-color="#C4F6FF" stop-opacity="0.43"/></linearGradient>
+<linearGradient id="xc29_satin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.42"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+<radialGradient id="xc29_night" cx=".5" cy=".46" r=".74"><stop offset="0" stop-color="#172B49"/><stop offset="0.33" stop-color="#101E35"/><stop offset="0.67" stop-color="#080F1E"/><stop offset="1" stop-color="#050912"/></radialGradient>
+<radialGradient id="xc29_pool"><stop offset="0" stop-color="#25B2FF" stop-opacity="0.21"/><stop offset="0.5" stop-color="#0D74C1" stop-opacity="0.07"/><stop offset="1" stop-color="#0183FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="xc29_shadow"><stop offset="0" stop-color="#020714" stop-opacity="0.88"/><stop offset="0.5" stop-color="#020714" stop-opacity="0.52"/><stop offset="1" stop-color="#030712" stop-opacity="0"/></radialGradient>
+
+</defs>
+<g clip-path="url(#xc29_frameClip)">
+<rect x="0" y="0" width="800" height="800" rx="32" fill="url(#xc29_night)"/>
+<rect x="0" y="0" width="800" height="800" rx="32" fill="url(#xc29_pool)"/>
+<rect x="16" y="16" width="768" height="768" rx="17" fill="#DEECFF" stroke="#B9E3FF" stroke-width="1.35" fill-opacity=".046" stroke-opacity=".19"/>
+<rect x="19" y="19" width="762" height="762" rx="14" stroke="#030B18" stroke-width="1" opacity="0.54"/>
+<path d="M0 -404.8 800 20.8M0 -344.8 800 80.8M0 -284.8 800 140.8M0 -224.8 800 200.8M0 -164.8 800 260.8M0 -104.8 800 320.8M0 -44.8 800 380.8M0 15.2 800 440.8M0 75.2 800 500.8M0 135.2 800 560.8M0 195.2 800 620.8M0 255.2 800 680.8M0 315.2 800 740.8M0 375.2 800 800.8M0 435.2 800 860.8M0 495.2 800 920.8M0 555.2 800 980.8M0 615.2 800 1040.8M0 675.2 800 1100.8M0 735.2 800 1160.8M0 795.2 800 1220.8M0 20.8 800 -404.8M0 80.8 800 -344.8M0 140.8 800 -284.8M0 200.8 800 -224.8M0 260.8 800 -164.8M0 320.8 800 -104.8M0 380.8 800 -44.8M0 440.8 800 15.2M0 500.8 800 75.2M0 560.8 800 135.2M0 620.8 800 195.2M0 680.8 800 255.2M0 740.8 800 315.2M0 800.8 800 375.2M0 860.8 800 435.2M0 920.8 800 495.2M0 980.8 800 555.2M0 1040.8 800 615.2M0 1100.8 800 675.2M0 1160.8 800 735.2M0 1220.8 800 795.2" stroke="#48C8FF" stroke-width="1" opacity="0.045"/>
+<ellipse cx="400" cy="517" rx="342" ry="156" fill="url(#xc29_shadow)" transform="rotate(17 400 517)"/>
+<path d="M106.93 394.89 113.49 396.82 120.04 398.98 126.59 401.36 133.14 403.95 139.7 406.72 146.25 409.65 152.8 412.71 159.36 415.85 165.91 419.06 172.46 422.29 179.01 425.49 185.57 428.64 192.12 431.7 198.67 434.63 205.22 437.4 211.78 439.98 218.33 442.37 224.88 444.53 231.44 446.46 237.99 448.16 244.54 449.63 251.09 450.88 257.65 451.93 264.2 452.79 270.75 453.49 277.31 454.07 283.86 454.55 290.41 454.98 296.96 455.38 303.52 455.81 310.07 456.29 316.62 456.87 323.17 457.57 329.73 458.43 336.28 459.48 342.83 460.73 349.39 462.2 355.94 463.9 362.49 465.83 369.04 467.99 375.6 470.38 382.15 472.96 388.7 475.73 395.25 478.66 401.81 481.72 408.36 484.87 414.91 488.07 421.47 491.3 428.02 494.51 434.57 497.66 441.12 500.71 447.68 503.64 454.23 506.41 460.78 509 467.33 511.38 473.89 513.54 480.44 515.47 486.99 517.17 493.55 518.64 500.1 519.89 506.65 520.94 513.2 521.8 519.76 522.5 526.31 523.08 532.86 523.56 539.41 523.99 545.97 524.4 552.52 524.82 559.07 525.3 565.63 525.88 572.18 526.59 578.73 527.45 585.28 528.49 591.84 529.74 598.39 531.21 604.94 532.91 604.94 627.74 106.93 489.72Z" fill="url(#xc29_left)" stroke="#648EBA" stroke-width="2.1"/>
+<path d="M604.94 627.74 693.07 548.25 693.07 453.42 604.94 532.91Z" fill="url(#xc29_right)" stroke="#648EBA" stroke-width="2.1"/>
+<path d="M106.93 394.89 113.49 396.82 120.04 398.98 126.59 401.36 133.14 403.95 139.7 406.72 146.25 409.65 152.8 412.71 159.36 415.85 165.91 419.06 172.46 422.29 179.01 425.49 185.57 428.64 192.12 431.7 198.67 434.63 205.22 437.4 211.78 439.98 218.33 442.37 224.88 444.53 231.44 446.46 237.99 448.16 244.54 449.63 251.09 450.88 257.65 451.93 264.2 452.79 270.75 453.49 277.31 454.07 283.86 454.55 290.41 454.98 296.96 455.38 303.52 455.81 310.07 456.29 316.62 456.87 323.17 457.57 329.73 458.43 336.28 459.48 342.83 460.73 349.39 462.2 355.94 463.9 362.49 465.83 369.04 467.99 375.6 470.38 382.15 472.96 388.7 475.73 395.25 478.66 401.81 481.72 408.36 484.87 414.91 488.07 421.47 491.3 428.02 494.51 434.57 497.66 441.12 500.71 447.68 503.64 454.23 506.41 460.78 509 467.33 511.38 473.89 513.54 480.44 515.47 486.99 517.17 493.55 518.64 500.1 519.89 506.65 520.94 513.2 521.8 519.76 522.5 526.31 523.08 532.86 523.56 539.41 523.99 545.97 524.4 552.52 524.82 559.07 525.3 565.63 525.88 572.18 526.59 578.73 527.45 585.28 528.49 591.84 529.74 598.39 531.21 604.94 532.91 693.07 453.42 686.51 451.72 679.96 450.25 673.41 449 666.86 447.96 660.3 447.1 653.75 446.39 647.2 445.82 640.64 445.33 634.09 444.91 627.54 444.5 620.99 444.07 614.43 443.59 607.88 443.01 601.33 442.31 594.78 441.45 588.22 440.4 581.67 439.15 575.12 437.68 568.56 435.98 562.01 434.05 555.46 431.89 548.91 429.51 542.35 426.92 535.8 424.15 529.25 421.22 522.69 418.17 516.14 415.02 509.59 411.81 503.04 408.58 496.48 405.38 489.93 402.23 483.38 399.17 476.83 396.24 470.27 393.47 463.72 390.89 457.17 388.5 450.61 386.34 444.06 384.41 437.51 382.71 430.96 381.24 424.4 379.99 417.85 378.94 411.3 378.08 404.75 377.38 398.19 376.8 391.64 376.32 385.09 375.89 378.53 375.49 371.98 375.06 365.43 374.58 358.88 374 352.32 373.3 345.77 372.44 339.22 371.39 332.67 370.14 326.11 368.67 319.56 366.97 313.01 365.04 306.45 362.88 299.9 360.49 293.35 357.91 286.8 355.14 280.24 352.21 273.69 349.15 267.14 346 260.59 342.8 254.03 339.57 247.48 336.36 240.93 333.22 234.37 330.16 227.82 327.23 221.27 324.46 214.72 321.87 208.16 319.49 201.61 317.33 195.06 315.4Z" fill="url(#xc29_face)" stroke="#A9D4FB" stroke-width="2.15"/>
+<path d="M151 363.68 151 225.22 649 363.25 649 501.7Z" fill="url(#xc29_iceGlass)" stroke="#48C8FF" stroke-width="2.3"/>
+<path d="M151 386.44 649 524.46" stroke="#3CE2CF" stroke-width="3.6"/>
+<path d="M151 340.92 649 478.94" stroke="#3CE2CF" stroke-width="3.6"/>
+<path d="M151 355.14 157.55 357.07 164.1 359.24 170.65 361.62 177.21 364.21 183.76 366.98 190.31 369.9 196.86 372.96 203.42 376.11 209.97 379.32 216.52 382.54 223.08 385.75 229.63 388.9 236.18 391.95 242.73 394.88 249.29 397.65 255.84 400.24 262.39 402.62 268.95 404.78 275.5 406.72 282.05 408.42 288.6 409.89 295.16 411.14 301.71 412.18 308.26 413.04 314.81 413.75 321.37 414.32 327.92 414.81 334.47 415.23 341.03 415.64 347.58 416.06 354.13 416.55 360.68 417.12 367.24 417.83 373.79 418.69 380.34 419.73 386.89 420.98 393.45 422.45 400 424.15 406.55 426.09 413.11 428.25 419.66 430.63 426.21 433.22 432.76 435.99 439.32 438.92 445.87 441.97 452.42 445.12 458.97 448.33 465.53 451.55 472.08 454.76 478.63 457.91 485.19 460.97 491.74 463.89 498.29 466.67 504.84 469.25 511.4 471.63 517.95 473.8 524.5 475.73 531.05 477.43 537.61 478.9 544.16 480.15 550.71 481.19 557.27 482.06 563.82 482.76 570.37 483.34 576.92 483.82 583.48 484.24 590.03 484.65 596.58 485.08 603.14 485.56 609.69 486.14 616.24 486.84 622.79 487.7 629.35 488.75 635.9 490 642.45 491.47 649 493.17" stroke="#E2F7FF" stroke-width="4.3"/>
+<path d="M400 208.15 400 415.15" stroke="#E2F7FF" stroke-width="5"/>
+<circle cx="400" cy="415.15" r="9" fill="#FF7382"/>
+<rect x="0" y="-40" width="190" height="880" fill="url(#xc29_satin)" opacity="0" class="xc29_sweep"/>
+<rect x="0.85" y="0.85" width="798.3" height="798.3" rx="31.15" stroke="url(#xc29_rim)" stroke-width="1.7"/>
+</g>
 </svg>

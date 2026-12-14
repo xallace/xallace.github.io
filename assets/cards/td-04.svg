@@ -1,23 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 190" width="360" height="190">
-  <style>
-    text { font-family: 'Cascadia Mono', Consolas, ui-monospace, monospace; }
-  </style>
-  <defs>
-    <radialGradient id="profGlow" cx="50%" cy="48%" r="55%">
-      <stop offset="0%" stop-color="#FF846A" stop-opacity="0.22"/>
-      <stop offset="55%" stop-color="#7FE7B6" stop-opacity="0.10"/>
-      <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-  <rect width="360" height="190" fill="url(#profGlow)"/>
-  <!-- Stepped Housing Outer/Inner Profile ⌓ Skin -->
-  <path d="M96,128 L264,128 L264,74 Q264,46 214,46 L160,46 L160,72 L96,72 Z" fill="rgba(127,231,182,0.12)" stroke="#7FE7B6" stroke-width="1.5" stroke-dasharray="5 4"/>
-  <path d="M108,118 L252,118 L252,74 Q252,56 214,56 L172,56 L172,82 L108,82 Z" fill="rgba(8,12,22,0.55)" stroke="#fff3c4" stroke-width="1.8"/>
-  <!-- Shifted actual contour breaching right shoulder -->
-  <path d="M114,121 L258,116 L259,70 Q258,42 214,42 L176,53 L176,80 L112,80 Z" fill="none" stroke="#fb923c" stroke-width="2"/>
-  <!-- Surface Profile Symbol Badge -->
-  <circle cx="294" cy="50" r="15" fill="rgba(8,12,22,0.88)" stroke="#fb923c" stroke-width="1.6"/>
-  <path d="M285 55 A9 9 0 0 1 303 55 Z" fill="none" stroke="#fff3c4" stroke-width="1.7" stroke-linejoin="round"/>
-  <rect x="86" y="146" width="188" height="22" rx="4" fill="rgba(8,12,22,0.88)" stroke="rgba(255,132,106,0.55)"/>
-  <text x="180" y="161" fill="#fff3c4" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="9.6" font-weight="700" text-anchor="middle">| ⌓ | 0.40 | A | B | C |</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" role="img" aria-labelledby="xc31_title xc31_desc" class="xc31_frame" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<title id="xc31_title">ISO 22081 · Flächenprofil</title>
+<desc id="xc31_desc" xml:lang="de">Schnitt durch eine gleichmäßig verteilte Profiltoleranz von 0,40 mm. Die beiden Grenzkonturen folgen dem Sollprofil im Normalabstand von je 0,20 mm. Die weiße Messkontur bleibt innerhalb der Zone. Abweichungen sind überhöht.</desc>
+<defs>
+<style>@keyframes xc31_signal{0%,100%{opacity:.54}50%{opacity:1}}
+.xc31_signal{animation:xc31_signal 4.8s ease-in-out infinite;}
+@keyframes xc31_sweep{0%{transform:translateX(-280px) skewX(-21deg);opacity:0}12%{opacity:.09}34%{transform:translateX(1220px) skewX(-21deg);opacity:0}100%{transform:translateX(1220px) skewX(-21deg);opacity:0}}
+.xc31_sweep{animation:xc31_sweep 12s ease-in-out infinite;}
+@media (prefers-reduced-motion: reduce){.xc31_frame *{animation:none!important}}</style>
+<clipPath id="xc31_frameClip"><rect width="800" height="800" rx="32"/></clipPath>
+<linearGradient id="xc31_aquaGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#54F7DA" stop-opacity="0.35"/><stop offset="1" stop-color="#1296BD" stop-opacity="0.13"/></linearGradient>
+<linearGradient id="xc31_rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3FFFF" stop-opacity="0.55"/><stop offset="0.33" stop-color="#78D7FF" stop-opacity="0.23"/><stop offset="0.67" stop-color="#98BBE6" stop-opacity="0.18"/><stop offset="1" stop-color="#C4F6FF" stop-opacity="0.43"/></linearGradient>
+<linearGradient id="xc31_satin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.42"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+<radialGradient id="xc31_night" cx=".5" cy=".46" r=".74"><stop offset="0" stop-color="#172B49"/><stop offset="0.33" stop-color="#101E35"/><stop offset="0.67" stop-color="#080F1E"/><stop offset="1" stop-color="#050912"/></radialGradient>
+<radialGradient id="xc31_pool"><stop offset="0" stop-color="#25B2FF" stop-opacity="0.21"/><stop offset="0.5" stop-color="#0D74C1" stop-opacity="0.07"/><stop offset="1" stop-color="#0183FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="xc31_signal"><stop offset="0" stop-color="#8CFFF6" stop-opacity="0.53"/><stop offset="0.5" stop-color="#22FFCA" stop-opacity="0.22"/><stop offset="1" stop-color="#22FFCA" stop-opacity="0"/></radialGradient>
+
+</defs>
+<g clip-path="url(#xc31_frameClip)">
+<rect x="0" y="0" width="800" height="800" rx="32" fill="url(#xc31_night)"/>
+<rect x="0" y="0" width="800" height="800" rx="32" fill="url(#xc31_pool)"/>
+<rect x="16" y="16" width="768" height="768" rx="17" fill="#DEECFF" stroke="#B9E3FF" stroke-width="1.35" fill-opacity=".046" stroke-opacity=".19"/>
+<rect x="19" y="19" width="762" height="762" rx="14" stroke="#030B18" stroke-width="1" opacity="0.54"/>
+<path d="M0 -404.8 800 20.8M0 -344.8 800 80.8M0 -284.8 800 140.8M0 -224.8 800 200.8M0 -164.8 800 260.8M0 -104.8 800 320.8M0 -44.8 800 380.8M0 15.2 800 440.8M0 75.2 800 500.8M0 135.2 800 560.8M0 195.2 800 620.8M0 255.2 800 680.8M0 315.2 800 740.8M0 375.2 800 800.8M0 435.2 800 860.8M0 495.2 800 920.8M0 555.2 800 980.8M0 615.2 800 1040.8M0 675.2 800 1100.8M0 735.2 800 1160.8M0 795.2 800 1220.8M0 20.8 800 -404.8M0 80.8 800 -344.8M0 140.8 800 -284.8M0 200.8 800 -224.8M0 260.8 800 -164.8M0 320.8 800 -104.8M0 380.8 800 -44.8M0 440.8 800 15.2M0 500.8 800 75.2M0 560.8 800 135.2M0 620.8 800 195.2M0 680.8 800 255.2M0 740.8 800 315.2M0 800.8 800 375.2M0 860.8 800 435.2M0 920.8 800 495.2M0 980.8 800 555.2M0 1040.8 800 615.2M0 1100.8 800 675.2M0 1160.8 800 735.2M0 1220.8 800 795.2" stroke="#48C8FF" stroke-width="1" opacity="0.045"/>
+<path d="M663.58 410.07 659.23 430.09 652.96 450.34 645.05 470.78 635.68 491.28 625 511.61 613.14 531.5 600.15 550.68 586.08 568.81 570.88 585.59 558.71 597.09 545.83 607.5 532.21 616.66 517.88 624.4 502.9 630.57 487.39 635.05 471.55 637.82 460.88 638.72 450.18 638.92 428.85 637.38 407.7 633.62 381.59 626.5 355.87 617.43 325.59 604.96 286.73 587.32 237.99 563.89 210.91 550.04 193.65 540.29 178.04 529.95 166.71 520.56 156.65 509.47 150.35 499.82 145.57 489.18 143.36 481.76 141.92 474.26 141.1 459.39 142.96 441.24 148.01 419.44 155.22 396.8 167.38 364.89 180.01 335.96 192.33 311.25 206.4 287.42 217.09 272.43 229.13 258.47 242.79 245.92 254.16 237.69 266.48 230.72 279.59 225.13 293.32 220.98 312.35 217.59 322.09 216.72 336.97 216.35 352.16 216.93 367.67 218.33 399.62 223.09 438.25 231.07 488.78 243.73 537.85 258.26 573.27 271.15 587.44 277.35 600.9 284.14 613.6 291.7 621.6 297.27 629.18 303.34 636.26 309.97 642.77 317.19 648.62 325 655.9 337.76 661.19 351.48 663.58 360.98 665.08 370.65 665.76 380.42 665.69 390.26 663.58 410.07ZM602.42 399.93 599.31 414.15 595.82 425.83 589.71 442.37 582.13 459.59 573.29 476.99 563.4 494.1 552.7 510.43 544.26 521.89 532.65 535.79 523.78 544.98 514.87 553.01 505.97 559.8 497.12 565.36 488.31 569.74 479.46 573.02 467.31 575.83 457.72 576.81 447.55 576.83 436.73 575.88 425.22 573.97 413.06 571.12 395.97 565.98 364.29 554.04 336.27 541.88 303.93 526.88 265.48 508.31 237.02 493.68 223.22 485.7 211.73 477.62 205.96 471.89 204.42 469.44 203.45 466.39 203.27 457.64 204.97 447.03 208.53 433.32 214.97 413.8 223.23 392.14 232.8 369.6 243.29 347.58 252.54 330.63 260.17 318.54 267.94 308.09 273.81 301.45 281.69 294.19 287.7 289.84 296.14 285.26 305.55 281.86 313.59 280.03 322.65 278.85 332.82 278.35 352.19 279.1 374.29 281.73 403.65 287 445.75 296.6 488.35 307.98 523.34 318.77 549.71 328.5 568.02 336.87 579.73 343.63 588.65 350.27 596.13 358.15 600.62 365.98 603.17 375.3 603.75 387.63 602.42 399.93Z" fill="url(#xc31_aquaGlass)" stroke="#3CE2CF" stroke-width="3.9" fill-rule="evenodd"/>
+<path d="M633 405 630.38 417.75 625.25 435.54 618.44 454.01 610.14 472.87 600.54 491.77 589.8 510.34 578.1 528.2 565.55 544.96 552.25 560.26 541.83 570.58 531.05 579.78 519.92 587.77 508.46 594.47 496.67 599.82 484.54 603.82 472.08 606.46 459.3 607.77 441.76 607.54 428.25 605.99 409.82 602.28 390.96 596.95 371.8 590.31 347.62 580.68 318.74 567.97 277.17 548.46 239.99 530.22 218.89 519.08 201.42 508.51 189.91 499.76 181.31 490.68 177.53 484.9 175.58 480.86 174.07 476.63 172.62 469.91 172.2 457.53 174.05 443.53 178.8 424.53 185.78 403.36 196.06 376.65 208.11 349.05 219.64 325.92 230.12 307.84 239.17 294.59 248.92 282.7 259.46 272.37 267.97 265.75 280.22 258.5 290.14 254.28 300.72 251.08 312.01 248.89 332.4 247.36 345.58 247.6 359.43 248.63 388.99 252.7 420.53 258.87 469.71 270.73 512.79 282.87 547.76 294.49 565.87 301.66 578.34 307.36 596.67 317.67 608.91 326.8 618.85 336.9 626.39 348.08 631.52 360.45 634.27 374.07 634.72 388.94 633 405Z" stroke="#48C8FF" stroke-width="2.8" opacity="0.84" stroke-dasharray="12 12"/>
+<path d="M636.79 405.63 636.71 424.1 633.81 443.64 628.04 463.59 621.88 478.44 614.25 492.95 602.01 511.37 591.51 524.26 576.17 539.92 563.97 550.34 547.3 562.32 530.71 572.07 510.79 581.33 492.06 588.06 470.15 594.06 450.73 597.82 429.15 600.14 410.24 600.54 390.2 599.36 369.51 596.47 348.69 591.83 333.3 587.24 313.39 579.71 294.49 570.76 276.82 560.62 256.69 546.8 238.88 532.42 218.19 512.96 201.15 494.33 183.91 473.69 178.31 464.81 173.66 452.24 171.11 436.47 171.28 418.51 173.59 403.21 177.92 387.53 184.25 371.81 192.45 356.36 202.28 341.48 213.38 327.47 228.39 311.6 243.77 298.01 258.66 286.87 277.92 274.63 300.12 262.66 316.77 255.64 332.45 250.74 350.18 246.95 369.67 244.64 390.47 244.07 412.12 245.44 428.66 247.76 450.81 252.58 472.72 259.25 494.08 267.52 514.55 277.09 538.42 290.26 559.79 303.97 581.36 319.95 600.49 336.56 614.72 351.23 623.48 362.88 629.62 374.59 634.28 388.92 636.79 405.63Z" stroke="#E2F7FF" stroke-width="4.7"/>
+<g class="xc31_signal">
+<circle cx="439.74" cy="249.93" r="34.4" fill="url(#xc31_signal)"/>
+</g>
+<circle cx="439.74" cy="249.93" r="8" fill="#3CE2CF"/>
+<rect x="0" y="-40" width="190" height="880" fill="url(#xc31_satin)" opacity="0" class="xc31_sweep"/>
+<rect x="0.85" y="0.85" width="798.3" height="798.3" rx="31.15" stroke="url(#xc31_rim)" stroke-width="1.7"/>
+</g>
 </svg>

@@ -1,54 +1,70 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 190" width="360" height="190">
-  <style>
-    text { font-family: 'Cascadia Mono', Consolas, ui-monospace, monospace; }
-    .gps-zone-breathe { animation: gpsZoneBreathe 7s ease-in-out infinite; }
-  @keyframes gpsZoneBreathe { 0%, 100% { transform: scale(1); opacity: 0.92; } 50% { transform: scale(1.03); opacity: 1; } }
-    .gps-probe-glide { animation: gpsProbeGlide 6s ease-in-out infinite; }
-  @keyframes gpsProbeGlide { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(8px, -4px); } }
-    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
-  </style>
-  <defs>
-    <radialGradient id="gpsGlow" cx="50%" cy="46%" r="58%">
-      <stop offset="0%" stop-color="#61c5ff" stop-opacity="0.18"/>
-      <stop offset="58%" stop-color="#172332" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="#090d16" stop-opacity="0"/>
-    </radialGradient>
-    <pattern id="gpsGrid" width="24" height="24" patternUnits="userSpaceOnUse">
-      <path d="M24 0H0V24" fill="none" stroke="rgba(97,197,255,0.075)" stroke-width="0.7"/>
-    </pattern>
-  </defs>
-  <rect width="360" height="190" fill="url(#gpsGlow)"/>
-  <rect width="360" height="190" fill="url(#gpsGrid)" opacity="0.65"/>
-  <!-- Subtle JM3.5 quadcopter datum silhouette -->
-  <g stroke="#2b3f57" stroke-width="2.2" fill="none" stroke-linecap="round">
-    <path d="M126 52 L234 124 M234 52 L126 124"/>
-  </g>
-  <g fill="none" stroke="#b8f53d" stroke-width="1.35" opacity="0.58">
-    <circle cx="122" cy="49" r="14" stroke-dasharray="9 5"/>
-    <circle cx="238" cy="49" r="14" stroke-dasharray="9 5"/>
-    <circle cx="122" cy="127" r="14" stroke-dasharray="9 5"/>
-    <circle cx="238" cy="127" r="14" stroke-dasharray="9 5"/>
-  </g>
-  <!-- Nominal crosshair & cylindrical tolerance zone (Ice Blue #61C5FF) -->
-  <line x1="88" y1="88" x2="272" y2="88" stroke="#61c5ff" stroke-width="0.85" stroke-dasharray="6 4" opacity="0.5"/>
-  <line x1="180" y1="22" x2="180" y2="144" stroke="#61c5ff" stroke-width="0.85" stroke-dasharray="6 4" opacity="0.5"/>
-  <g class="gps-zone-breathe" style="transform-origin:180px 88px;">
-    <circle cx="180" cy="88" r="44" fill="rgba(97,197,255,0.06)" stroke="#61c5ff" stroke-width="1.2" stroke-dasharray="14 6" opacity="0.72"/>
-    <circle cx="180" cy="88" r="24" fill="rgba(23,35,50,0.88)" stroke="#61c5ff" stroke-width="1.75"/>
-  </g>
-  <!-- Nominal axis center -->
-  <circle cx="180" cy="88" r="2.8" fill="#61c5ff"/>
-  <!-- Live simulated actual axis (Coral #FF846A) gliding smoothly -->
-  <g class="gps-probe-glide">
-    <line x1="180" y1="88" x2="195" y2="79" stroke="#ff846a" stroke-width="1.6"/>
-    <circle cx="195" cy="79" r="4.2" fill="#ff846a" stroke="#edf4ff" stroke-width="1.2"/>
-  </g>
-  <!-- Live Comparison PASS/FAIL indicator tags -->
-  <rect x="24" y="100" width="76" height="19" rx="4" fill="#172332" stroke="rgba(127,231,182,0.45)"/>
-  <text x="62" y="113" fill="#7fe7b6" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8.6" font-weight="700" text-anchor="middle">⊥ PASS</text>
-  <rect x="260" y="100" width="76" height="19" rx="4" fill="#172332" stroke="rgba(255,98,107,0.48)"/>
-  <text x="298" y="113" fill="#ff626b" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8.6" font-weight="700" text-anchor="middle">⌖ FAIL</text>
-  <!-- Feature Control Frame readout -->
-  <rect x="78" y="150" width="204" height="22" rx="4" fill="rgba(16,25,39,0.92)" stroke="rgba(97,197,255,0.48)"/>
-  <text x="180" y="165" fill="#edf4ff" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="9.5" font-weight="700" text-anchor="middle">| ⌖ | Ø0.10 | A | B | C | · JM3.5</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" role="img" aria-labelledby="xc34_title xc34_desc" class="xc34_frame" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<title id="xc34_title">GPS-Grundlagen · Rundlaufprüfung</title>
+<desc id="xc34_desc" xml:lang="de">Radialer Rundlauf an einer Motorglocke des Quadcopters. Die Glocke dreht sich um die Bezugsachse A der Welle, der Messtaster steht radial und bleibt am gleichen Messquerschnitt. Gezeigt wird der ideale Rundlauf ohne Ausschlag.</desc>
+<defs>
+<style>@keyframes xc34_signal{0%,100%{opacity:.54}50%{opacity:1}}
+.xc34_signal{animation:xc34_signal 4.8s ease-in-out infinite;}
+@keyframes xc34_sweep{0%{transform:translateX(-280px) skewX(-21deg);opacity:0}12%{opacity:.09}34%{transform:translateX(1220px) skewX(-21deg);opacity:0}100%{transform:translateX(1220px) skewX(-21deg);opacity:0}}
+.xc34_sweep{animation:xc34_sweep 12s ease-in-out infinite;}
+@keyframes xc34_bell{to{transform:rotate(360deg)}}
+.xc34_bell{animation:xc34_bell 13s linear infinite;transform-origin:295px 356px;transform-box:view-box}
+@media (prefers-reduced-motion: reduce){.xc34_frame *{animation:none!important}}</style>
+<clipPath id="xc34_frameClip"><rect width="800" height="800" rx="32"/></clipPath>
+<linearGradient id="xc34_face" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#628EB9"/><stop offset="1" stop-color="#31517D"/></linearGradient>
+<linearGradient id="xc34_left" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#294E78"/><stop offset="1" stop-color="#142844"/></linearGradient>
+<linearGradient id="xc34_tyre" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#132640"/><stop offset="1" stop-color="#09182C"/></linearGradient>
+<linearGradient id="xc34_deep" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E5390"/><stop offset="1" stop-color="#102C57"/></linearGradient>
+<linearGradient id="xc34_rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3FFFF" stop-opacity="0.55"/><stop offset="0.33" stop-color="#78D7FF" stop-opacity="0.23"/><stop offset="0.67" stop-color="#98BBE6" stop-opacity="0.18"/><stop offset="1" stop-color="#C4F6FF" stop-opacity="0.43"/></linearGradient>
+<linearGradient id="xc34_satin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.42"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+<radialGradient id="xc34_night" cx=".5" cy=".46" r=".74"><stop offset="0" stop-color="#172B49"/><stop offset="0.33" stop-color="#101E35"/><stop offset="0.67" stop-color="#080F1E"/><stop offset="1" stop-color="#050912"/></radialGradient>
+<radialGradient id="xc34_pool"><stop offset="0" stop-color="#25B2FF" stop-opacity="0.21"/><stop offset="0.5" stop-color="#0D74C1" stop-opacity="0.07"/><stop offset="1" stop-color="#0183FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="xc34_signal"><stop offset="0" stop-color="#8CFFF6" stop-opacity="0.53"/><stop offset="0.5" stop-color="#22FFCA" stop-opacity="0.22"/><stop offset="1" stop-color="#22FFCA" stop-opacity="0"/></radialGradient>
+<linearGradient id="xc34_frost" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#547BAA" stop-opacity="0.9"/><stop offset="1" stop-color="#203F69" stop-opacity="0.98"/></linearGradient>
+
+</defs>
+<g clip-path="url(#xc34_frameClip)">
+<rect x="0" y="0" width="800" height="800" rx="32" fill="url(#xc34_night)"/>
+<rect x="0" y="0" width="800" height="800" rx="32" fill="url(#xc34_pool)"/>
+<rect x="16" y="16" width="768" height="768" rx="17" fill="#DEECFF" stroke="#B9E3FF" stroke-width="1.35" fill-opacity=".046" stroke-opacity=".19"/>
+<rect x="19" y="19" width="762" height="762" rx="14" stroke="#030B18" stroke-width="1" opacity="0.54"/>
+<path d="M0 -404.8 800 20.8M0 -344.8 800 80.8M0 -284.8 800 140.8M0 -224.8 800 200.8M0 -164.8 800 260.8M0 -104.8 800 320.8M0 -44.8 800 380.8M0 15.2 800 440.8M0 75.2 800 500.8M0 135.2 800 560.8M0 195.2 800 620.8M0 255.2 800 680.8M0 315.2 800 740.8M0 375.2 800 800.8M0 435.2 800 860.8M0 495.2 800 920.8M0 555.2 800 980.8M0 615.2 800 1040.8M0 675.2 800 1100.8M0 735.2 800 1160.8M0 795.2 800 1220.8M0 20.8 800 -404.8M0 80.8 800 -344.8M0 140.8 800 -284.8M0 200.8 800 -224.8M0 260.8 800 -164.8M0 320.8 800 -104.8M0 380.8 800 -44.8M0 440.8 800 15.2M0 500.8 800 75.2M0 560.8 800 135.2M0 620.8 800 195.2M0 680.8 800 255.2M0 740.8 800 315.2M0 800.8 800 375.2M0 860.8 800 435.2M0 920.8 800 495.2M0 980.8 800 555.2M0 1040.8 800 615.2M0 1100.8 800 675.2M0 1160.8 800 735.2M0 1220.8 800 795.2" stroke="#48C8FF" stroke-width="1" opacity="0.045"/>
+<rect x="159" y="607" width="507" height="40" rx="7" fill="url(#xc34_left)" stroke="#648EBA" stroke-width="2.7"/>
+<rect x="250" y="442" width="90" height="169" rx="10" fill="url(#xc34_frost)" stroke="#648EBA" stroke-width="2"/>
+<circle cx="295" cy="356" r="160" fill="url(#xc34_deep)" stroke="#48C8FF" stroke-width="3.9"/>
+<circle cx="295" cy="356" r="129" fill="url(#xc34_tyre)" stroke="#648EBA" stroke-width="2.8"/>
+<g class="xc34_bell">
+<path d="M295 356 425 356" stroke="#258BFF" stroke-width="26"/>
+<path d="M295 356 335.17 479.64" stroke="#258BFF" stroke-width="26"/>
+<path d="M295 356 189.83 432.41" stroke="#258BFF" stroke-width="26"/>
+<path d="M295 356 189.83 279.59" stroke="#258BFF" stroke-width="26"/>
+<path d="M295 356 335.17 232.36" stroke="#258BFF" stroke-width="26"/>
+<circle cx="295" cy="356" r="47" fill="url(#xc34_face)" stroke="#A9D4FB" stroke-width="3"/>
+<circle cx="295" cy="356" r="18" fill="#071223" stroke="#3CE2CF" stroke-width="2.6"/>
+</g>
+<path d="M100 356 A195 195 0 0 1 331.54 164.45" stroke="#3CE2CF" stroke-width="4.4"/>
+<path d="M331.54 164.45 311.87 170.63 313.38 154.7Z" fill="#3CE2CF"/>
+<path d="M593 444 593 607" stroke="#648EBA" stroke-width="19"/>
+<path d="M466 356 542 356" stroke="#E2F7FF" stroke-width="7"/>
+<circle cx="464" cy="356" r="9" fill="#FF7382"/>
+<circle cx="593" cy="356" r="94" fill="url(#xc34_tyre)" stroke="#A9D4FB" stroke-width="3.1"/>
+<path d="M664 356 675 356" stroke="#A9D4FB" stroke-width="3.7"/>
+<path d="M654.49 391.5 664.01 397" stroke="#A9D4FB" stroke-width="3.7"/>
+<path d="M628.5 417.49 634 427.01" stroke="#A9D4FB" stroke-width="3.7"/>
+<path d="M593 427 593 438" stroke="#A9D4FB" stroke-width="3.7"/>
+<path d="M557.5 417.49 552 427.01" stroke="#A9D4FB" stroke-width="3.7"/>
+<path d="M531.51 391.5 521.99 397" stroke="#A9D4FB" stroke-width="3.7"/>
+<path d="M522 356 511 356" stroke="#A9D4FB" stroke-width="3.7"/>
+<path d="M531.51 320.5 521.99 315" stroke="#A9D4FB" stroke-width="3.7"/>
+<path d="M557.5 294.51 552 284.99" stroke="#A9D4FB" stroke-width="3.7"/>
+<path d="M593 285 593 274" stroke="#A9D4FB" stroke-width="3.7"/>
+<path d="M628.5 294.51 634 284.99" stroke="#A9D4FB" stroke-width="3.7"/>
+<path d="M654.49 320.5 664.01 315" stroke="#A9D4FB" stroke-width="3.7"/>
+<path d="M593 356 593 288" stroke="#3CE2CF" stroke-width="5.4"/>
+<g class="xc34_signal">
+<circle cx="593" cy="356" r="30.1" fill="url(#xc34_signal)"/>
+</g>
+<circle cx="593" cy="356" r="7" fill="#3CE2CF"/>
+<rect x="0" y="-40" width="190" height="880" fill="url(#xc34_satin)" opacity="0" class="xc34_sweep"/>
+<rect x="0.85" y="0.85" width="798.3" height="798.3" rx="31.15" stroke="url(#xc34_rim)" stroke-width="1.7"/>
+</g>
 </svg>

@@ -1,84 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 436 336" width="436" height="336">
-  <style>
-    text { font-family: 'Cascadia Mono', Consolas, ui-monospace, monospace; }
-  </style>
-  <defs>
-    <radialGradient id="sim-05-glow" cx="50%" cy="48%" r="58%">
-      <stop offset="0%" stop-color="#61c5ff" stop-opacity="0.18"/>
-      <stop offset="58%" stop-color="#ff846a" stop-opacity="0.08"/>
-      <stop offset="100%" stop-color="#090d16" stop-opacity="0"/>
-    </radialGradient>
-    <clipPath id="sim-05-clip-1"><rect x="10" y="6" width="416" height="149" rx="8"/></clipPath>
-    <clipPath id="sim-05-clip-2"><rect x="10" y="165" width="203" height="165" rx="8"/></clipPath>
-    <clipPath id="sim-05-clip-3"><rect x="223" y="165" width="203" height="165" rx="8"/></clipPath>
-  </defs>
-  <rect width="436" height="336" fill="url(#sim-05-glow)"/>
-  <g clip-path="url(#sim-05-clip-1)">
-    <rect x="10" y="6" width="416" height="149" rx="8" fill="rgba(14,23,34,0.88)"/>
-    <svg x="10" y="6" width="416" height="149" viewBox="0 0 320 132" preserveAspectRatio="xMidYMid meet">
-      <g stroke="rgba(231,238,249,0.06)" stroke-width="0.7">
-        <line x1="0" y1="40" x2="320" y2="40"/><line x1="0" y1="88" x2="320" y2="88"/>
-        <line x1="80" y1="18" x2="80" y2="132"/><line x1="160" y1="18" x2="160" y2="132"/><line x1="240" y1="18" x2="240" y2="132"/>
-      </g>
-      <text x="10" y="16" fill="#61C5FF" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="9.5" font-weight="700">LAB 1 · WIND TUNNEL</text>
-      <text x="310" y="16" fill="#A4B5CC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8.2" text-anchor="end">CIRCUIT · BALANCE · Re/Ma · A/A*</text>
-      <path d="M20 34 L84 34 C112 34 118 54 142 54 L196 54 L300 40" fill="none" stroke="#E7EEF9" stroke-width="1.8"/>
-      <path d="M20 106 L84 106 C112 106 118 86 142 86 L196 86 L300 100" fill="none" stroke="#E7EEF9" stroke-width="1.8"/>
-      <line x1="12" y1="70" x2="308" y2="70" stroke="#8DA2BC" stroke-width="0.9" stroke-dasharray="10 3 2 3"/>
-      <g stroke="#A4B5CC" stroke-width="0.9" stroke-dasharray="3 3">
-        <line x1="40" y1="35" x2="40" y2="105"/><line x1="58" y1="35" x2="58" y2="105"/>
-      </g>
-      <ellipse cx="169" cy="70" rx="14" ry="4.5" fill="rgba(231,238,249,0.22)" stroke="#E7EEF9" stroke-width="1.2" transform="rotate(-10 169 70)"/>
-      <g stroke="#61C5FF" stroke-width="1.5" stroke-linecap="round">
-        <line x1="68" y1="52" x2="82" y2="52"/><line x1="68" y1="70" x2="82" y2="70"/><line x1="68" y1="88" x2="82" y2="88"/>
-        <line x1="138" y1="62" x2="158" y2="62"/><line x1="184" y1="62" x2="204" y2="62"/>
-        <line x1="138" y1="78" x2="158" y2="78"/><line x1="184" y1="78" x2="204" y2="78"/>
-        <line x1="238" y1="58" x2="256" y2="58"/><line x1="238" y1="82" x2="256" y2="82"/>
-      </g>
-      <text x="10" y="124" fill="#A4B5CC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8">24 checks · Anderson &amp; White</text>
-    </svg>
-  </g>
-  <rect x="10.5" y="6.5" width="415" height="148" rx="8" fill="none" stroke="rgba(97,197,255,0.45)" stroke-width="1"/>
-  <g clip-path="url(#sim-05-clip-2)">
-    <rect x="10" y="165" width="203" height="165" rx="8" fill="rgba(14,23,34,0.88)"/>
-    <svg x="10" y="165" width="203" height="165" viewBox="0 0 156 146" preserveAspectRatio="xMidYMid meet">
-      <g stroke="rgba(231,238,249,0.06)" stroke-width="0.7">
-        <line x1="0" y1="48" x2="156" y2="48"/><line x1="0" y1="100" x2="156" y2="100"/>
-        <line x1="52" y1="18" x2="52" y2="146"/><line x1="104" y1="18" x2="104" y2="146"/>
-      </g>
-      <text x="8" y="16" fill="#FF846A" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="9" font-weight="700">LAB 2 · CLUTCH</text>
-      <rect x="10" y="68" width="52" height="14" fill="rgba(231,238,249,0.14)" stroke="#E7EEF9" stroke-width="1.2"/>
-      <rect x="94" y="68" width="52" height="14" fill="rgba(231,238,249,0.14)" stroke="#E7EEF9" stroke-width="1.2"/>
-      <rect x="62" y="34" width="12" height="82" fill="rgba(231,238,249,0.14)" stroke="#E7EEF9" stroke-width="1.2"/>
-      <rect x="75" y="42" width="5" height="66" fill="#FF846A"/>
-      <rect x="81" y="42" width="13" height="66" fill="rgba(231,238,249,0.14)" stroke="#E7EEF9" stroke-width="1.2"/>
-      <line x1="4" y1="75" x2="152" y2="75" stroke="#8DA2BC" stroke-width="0.9" stroke-dasharray="8 3 2 3"/>
-      <path d="M124 48 L100 48" stroke="#FF846A" stroke-width="1.8"/><polygon points="96,48 103,44 103,52" fill="#FF846A"/>
-      <text x="114" y="42" fill="#FF846A" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="9" font-weight="700">F</text>
-      <text x="8" y="136" fill="#A4B5CC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.8">9 types · T = μ·F·z·r_m</text>
-    </svg>
-  </g>
-  <rect x="10.5" y="165.5" width="202" height="164" rx="8" fill="none" stroke="rgba(255,132,106,0.45)" stroke-width="1"/>
-  <g clip-path="url(#sim-05-clip-3)">
-    <rect x="223" y="165" width="203" height="165" rx="8" fill="rgba(14,23,34,0.88)"/>
-    <svg x="223" y="165" width="203" height="165" viewBox="0 0 156 146" preserveAspectRatio="xMidYMid meet">
-      <g stroke="rgba(231,238,249,0.06)" stroke-width="0.7">
-        <line x1="0" y1="48" x2="156" y2="48"/><line x1="0" y1="100" x2="156" y2="100"/>
-        <line x1="52" y1="18" x2="52" y2="146"/><line x1="104" y1="18" x2="104" y2="146"/>
-      </g>
-      <text x="8" y="16" fill="#7FE7B6" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="9" font-weight="700">LAB 3 · BEARING</text>
-      <circle cx="78" cy="74" r="44" fill="none" stroke="#E7EEF9" stroke-width="1.6"/>
-      <circle cx="78" cy="74" r="34" fill="none" stroke="#E7EEF9" stroke-width="1.1"/>
-      <circle cx="78" cy="74" r="18" fill="none" stroke="#E7EEF9" stroke-width="1.1"/>
-      <circle cx="78" cy="74" r="10" fill="none" stroke="#E7EEF9" stroke-width="1.6"/>
-      <line x1="26" y1="74" x2="130" y2="74" stroke="#8DA2BC" stroke-width="0.8" stroke-dasharray="8 3 2 3"/>
-      <line x1="78" y1="24" x2="78" y2="124" stroke="#8DA2BC" stroke-width="0.8" stroke-dasharray="8 3 2 3"/>
-      <g fill="#090d16" stroke="#7FE7B6" stroke-width="1.4">
-        <circle cx="104" cy="74" r="7.4"/><circle cx="91" cy="96.5" r="7.4"/><circle cx="65" cy="96.5" r="7.4"/>
-        <circle cx="52" cy="74" r="7.4"/><circle cx="65" cy="51.5" r="7.4"/><circle cx="91" cy="51.5" r="7.4"/>
-      </g>
-      <text x="8" y="136" fill="#A4B5CC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.8">9 types · L10 · Hertz</text>
-    </svg>
-  </g>
-  <rect x="223.5" y="165.5" width="202" height="164" rx="8" fill="none" stroke="rgba(127,231,182,0.45)" stroke-width="1"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" role="img" aria-labelledby="xc20_title xc20_desc" class="xc20_frame" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<title id="xc20_title">Rillenkugellager · Abwälzkinematik</title>
+<desc id="xc20_desc" xml:lang="de">Idealisierte Wälzbewegung ohne Schlupf bei festem Außenring. Zehn Kugeln berühren beide konzentrischen Laufbahnen. Der Käfig dreht sich mit 37,5 % der Innenringdrehzahl, der Punkt auf einer Kugel zeigt die Eigendrehung.</desc>
+<defs>
+<style>@keyframes xc20_sweep{0%{transform:translateX(-280px) skewX(-21deg);opacity:0}12%{opacity:.09}34%{transform:translateX(1220px) skewX(-21deg);opacity:0}100%{transform:translateX(1220px) skewX(-21deg);opacity:0}}
+.xc20_sweep{animation:xc20_sweep 12s ease-in-out infinite;}
+@keyframes xc20_race{to{transform:rotate(360deg)}}
+.xc20_race{animation:xc20_race 12s linear infinite;transform-origin:400px 400px;transform-box:view-box}
+@keyframes xc20_retainer{to{transform:rotate(360deg)}}
+.xc20_retainer{animation:xc20_retainer 32s linear infinite;transform-origin:400px 400px;transform-box:view-box}
+@keyframes xc20_spin{to{transform:rotate(-360deg)}}
+.xc20_spin{animation:xc20_spin 6.4s linear infinite;transform-origin:0px 0px;transform-box:view-box}
+@media (prefers-reduced-motion: reduce){.xc20_frame *{animation:none!important}}</style>
+<clipPath id="xc20_frameClip"><rect width="800" height="800" rx="32"/></clipPath>
+<linearGradient id="xc20_face" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#628EB9"/><stop offset="1" stop-color="#31517D"/></linearGradient>
+<linearGradient id="xc20_left" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#294E78"/><stop offset="1" stop-color="#142844"/></linearGradient>
+<linearGradient id="xc20_tyre" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#132640"/><stop offset="1" stop-color="#09182C"/></linearGradient>
+<linearGradient id="xc20_ocean" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#239995"/><stop offset="1" stop-color="#144767"/></linearGradient>
+<linearGradient id="xc20_rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3FFFF" stop-opacity="0.55"/><stop offset="0.33" stop-color="#78D7FF" stop-opacity="0.23"/><stop offset="0.67" stop-color="#98BBE6" stop-opacity="0.18"/><stop offset="1" stop-color="#C4F6FF" stop-opacity="0.43"/></linearGradient>
+<linearGradient id="xc20_satin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.42"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+<radialGradient id="xc20_night" cx=".5" cy=".46" r=".74"><stop offset="0" stop-color="#172B49"/><stop offset="0.33" stop-color="#101E35"/><stop offset="0.67" stop-color="#080F1E"/><stop offset="1" stop-color="#050912"/></radialGradient>
+<radialGradient id="xc20_pool"><stop offset="0" stop-color="#25B2FF" stop-opacity="0.21"/><stop offset="0.5" stop-color="#0D74C1" stop-opacity="0.07"/><stop offset="1" stop-color="#0183FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="xc20_shadow"><stop offset="0" stop-color="#020714" stop-opacity="0.88"/><stop offset="0.5" stop-color="#020714" stop-opacity="0.52"/><stop offset="1" stop-color="#030712" stop-opacity="0"/></radialGradient>
+
+</defs>
+<g clip-path="url(#xc20_frameClip)">
+<rect x="0" y="0" width="800" height="800" rx="32" fill="url(#xc20_night)"/>
+<rect x="0" y="0" width="800" height="800" rx="32" fill="url(#xc20_pool)"/>
+<rect x="16" y="16" width="768" height="768" rx="17" fill="#DEECFF" stroke="#B9E3FF" stroke-width="1.35" fill-opacity=".046" stroke-opacity=".19"/>
+<rect x="19" y="19" width="762" height="762" rx="14" stroke="#030B18" stroke-width="1" opacity="0.54"/>
+<path d="M0 -404.8 800 20.8M0 -344.8 800 80.8M0 -284.8 800 140.8M0 -224.8 800 200.8M0 -164.8 800 260.8M0 -104.8 800 320.8M0 -44.8 800 380.8M0 15.2 800 440.8M0 75.2 800 500.8M0 135.2 800 560.8M0 195.2 800 620.8M0 255.2 800 680.8M0 315.2 800 740.8M0 375.2 800 800.8M0 435.2 800 860.8M0 495.2 800 920.8M0 555.2 800 980.8M0 615.2 800 1040.8M0 675.2 800 1100.8M0 735.2 800 1160.8M0 795.2 800 1220.8M0 20.8 800 -404.8M0 80.8 800 -344.8M0 140.8 800 -284.8M0 200.8 800 -224.8M0 260.8 800 -164.8M0 320.8 800 -104.8M0 380.8 800 -44.8M0 440.8 800 15.2M0 500.8 800 75.2M0 560.8 800 135.2M0 620.8 800 195.2M0 680.8 800 255.2M0 740.8 800 315.2M0 800.8 800 375.2M0 860.8 800 435.2M0 920.8 800 495.2M0 980.8 800 555.2M0 1040.8 800 615.2M0 1100.8 800 675.2M0 1160.8 800 735.2M0 1220.8 800 795.2" stroke="#48C8FF" stroke-width="1" opacity="0.045"/>
+<ellipse cx="400" cy="441" rx="351" ry="335" fill="url(#xc20_shadow)"/>
+<path d="M680 400A280 280 0 1 1 120 400A280 280 0 1 1 680 400ZM480 400A80 80 0 1 1 320 400A80 80 0 1 1 480 400Z" fill="url(#xc20_tyre)" fill-rule="evenodd"/>
+<path d="M680 400A280 280 0 1 1 120 400A280 280 0 1 1 680 400ZM625 400A225 225 0 1 1 175 400A225 225 0 1 1 625 400Z" fill="url(#xc20_left)" stroke="#48C8FF" stroke-width="3.25" fill-rule="evenodd"/>
+<path d="M535 400A135 135 0 1 1 265 400A135 135 0 1 1 535 400ZM480 400A80 80 0 1 1 320 400A80 80 0 1 1 480 400Z" fill="url(#xc20_face)" stroke="#A9D4FB" stroke-width="3.25" fill-rule="evenodd"/>
+<g class="xc20_race">
+<path d="M366.94 298.24 A107 107 0 0 1 433.06 298.24" stroke="#9FFFF0" stroke-width="6.6"/>
+</g>
+<g class="xc20_retainer">
+<circle cx="400" cy="400" r="180" stroke="url(#xc20_ocean)" stroke-width="22"/>
+<circle cx="400" cy="220" r="45" fill="#5082B0" stroke="#A9D4FB" stroke-width="3"/>
+<g transform="translate(400 220)">
+<g class="xc20_spin">
+<circle cx="0" cy="-25" r="7" fill="#9FFFF0"/>
+</g>
+</g>
+<circle cx="505.8" cy="254.38" r="45" fill="#5082B0" stroke="#A9D4FB" stroke-width="3"/>
+<circle cx="571.19" cy="344.38" r="45" fill="#5082B0" stroke="#A9D4FB" stroke-width="3"/>
+<circle cx="571.19" cy="455.62" r="45" fill="#5082B0" stroke="#A9D4FB" stroke-width="3"/>
+<circle cx="505.8" cy="545.62" r="45" fill="#5082B0" stroke="#A9D4FB" stroke-width="3"/>
+<circle cx="400" cy="580" r="45" fill="#5082B0" stroke="#A9D4FB" stroke-width="3"/>
+<circle cx="294.2" cy="545.62" r="45" fill="#5082B0" stroke="#A9D4FB" stroke-width="3"/>
+<circle cx="228.81" cy="455.62" r="45" fill="#5082B0" stroke="#A9D4FB" stroke-width="3"/>
+<circle cx="228.81" cy="344.38" r="45" fill="#5082B0" stroke="#A9D4FB" stroke-width="3"/>
+<circle cx="294.2" cy="254.38" r="45" fill="#5082B0" stroke="#A9D4FB" stroke-width="3"/>
+</g>
+<rect x="0" y="-40" width="190" height="880" fill="url(#xc20_satin)" opacity="0" class="xc20_sweep"/>
+<rect x="0.85" y="0.85" width="798.3" height="798.3" rx="31.15" stroke="url(#xc20_rim)" stroke-width="1.7"/>
+</g>
 </svg>

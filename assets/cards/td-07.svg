@@ -1,35 +1,59 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 190" width="360" height="190">
-  <style>
-    text { font-family: 'Cascadia Mono', Consolas, ui-monospace, monospace; }
-  </style>
-  <defs>
-    <radialGradient id="mbdGlow" cx="50%" cy="48%" r="55%">
-      <stop offset="0%" stop-color="#61C5FF" stop-opacity="0.24"/>
-      <stop offset="55%" stop-color="#7FE7B6" stop-opacity="0.10"/>
-      <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-  <rect width="360" height="190" fill="url(#mbdGlow)"/>
-  <!-- Isometric FLG-42 base flange -->
-  <polygon points="180,138 96,102 180,66 264,102" fill="rgba(17,23,34,0.82)" stroke="#E7EEF9" stroke-width="1.5" stroke-linejoin="round"/>
-  <polygon points="96,102 180,138 180,148 96,112" fill="rgba(127,231,182,0.28)" stroke="#7FE7B6" stroke-width="1.3" stroke-linejoin="round"/>
-  <polygon points="180,138 264,102 264,112 180,148" fill="rgba(15,21,31,0.88)" stroke="#A4B5CC" stroke-width="1.2" stroke-linejoin="round"/>
-  <!-- Cylindrical bearing boss & cyan H7 bore -->
-  <path d="M144,92 L144,68 A36,16 0 0 1 216,68 L216,92 A36,16 0 0 1 144,92 Z" fill="rgba(17,23,34,0.90)" stroke="#E7EEF9" stroke-width="1.5"/>
-  <ellipse cx="180" cy="68" rx="36" ry="16" fill="rgba(15,21,31,0.92)" stroke="#E7EEF9" stroke-width="1.4"/>
-  <ellipse cx="180" cy="68" rx="23" ry="10" fill="rgba(97,197,255,0.34)" stroke="#61C5FF" stroke-width="1.8"/>
-  <!-- Section A-A vertical cut plane -->
-  <line x1="180" y1="36" x2="180" y2="146" stroke="#61C5FF" stroke-width="1.2" stroke-dasharray="5 3" opacity="0.72"/>
-  <!-- Smooth C1 Bezier leaders -->
-  <path d="M168,68 C132,68 118,44 96,44" fill="none" stroke="#61C5FF" stroke-width="1.6"/>
-  <circle cx="168" cy="68" r="3.4" fill="#61C5FF" stroke="#E7EEF9" stroke-width="1"/>
-  <rect x="20" y="34" width="76" height="20" rx="4" fill="rgba(14,23,34,0.92)" stroke="#61C5FF" stroke-width="1.2"/>
-  <text x="58" y="47" fill="#E7EEF9" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8.6" font-weight="700" text-anchor="middle">Ø42 H7 Ⓜ</text>
-  <path d="M214,82 C238,82 248,46 266,46" fill="none" stroke="#7FE7B6" stroke-width="1.4"/>
-  <circle cx="214" cy="82" r="3.2" fill="#7FE7B6"/>
-  <rect x="266" y="36" width="76" height="20" rx="4" fill="rgba(14,23,34,0.92)" stroke="#7FE7B6" stroke-width="1.2"/>
-  <text x="304" y="49" fill="#7FE7B6" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8.2" font-weight="700" text-anchor="middle">#204 FACE</text>
-  <!-- Semantic PMI bar -->
-  <rect x="74" y="154" width="212" height="22" rx="4" fill="rgba(8,12,22,0.90)" stroke="rgba(97,197,255,0.52)"/>
-  <text x="180" y="169" fill="#E7EEF9" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="9.4" font-weight="700" text-anchor="middle">| ⌖ | Ø0.04 Ⓜ | A | B | C | · CODE 5</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" role="img" aria-labelledby="xc01_title xc01_desc" class="xc01_frame" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<title id="xc01_title">ISO 16792 · FLG-42 / 3D-PMI</title>
+<desc id="xc01_desc" xml:lang="de">Flansch mit vier Befestigungsbohrungen und gestuftem Lagersitz. Der Hinweis zeigt auf die Ø42-H7-Bohrung.</desc>
+<defs>
+<style>@keyframes xc01_sweep{0%{transform:translateX(-280px) skewX(-21deg);opacity:0}12%{opacity:.09}34%{transform:translateX(1220px) skewX(-21deg);opacity:0}100%{transform:translateX(1220px) skewX(-21deg);opacity:0}}
+.xc01_sweep{animation:xc01_sweep 12s ease-in-out infinite;}
+@media (prefers-reduced-motion: reduce){.xc01_frame *{animation:none!important}}</style>
+<clipPath id="xc01_frameClip"><rect width="800" height="800" rx="32"/></clipPath>
+<linearGradient id="xc01_face" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#628EB9"/><stop offset="1" stop-color="#31517D"/></linearGradient>
+<linearGradient id="xc01_left" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#294E78"/><stop offset="1" stop-color="#142844"/></linearGradient>
+<linearGradient id="xc01_right" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1D3659"/><stop offset="1" stop-color="#0F2139"/></linearGradient>
+<linearGradient id="xc01_bore" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#081328"/><stop offset="1" stop-color="#102845"/></linearGradient>
+<linearGradient id="xc01_ocean" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#239995"/><stop offset="1" stop-color="#144767"/></linearGradient>
+<linearGradient id="xc01_rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3FFFF" stop-opacity="0.55"/><stop offset="0.33" stop-color="#78D7FF" stop-opacity="0.23"/><stop offset="0.67" stop-color="#98BBE6" stop-opacity="0.18"/><stop offset="1" stop-color="#C4F6FF" stop-opacity="0.43"/></linearGradient>
+<linearGradient id="xc01_satin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.42"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+<radialGradient id="xc01_night" cx=".5" cy=".46" r=".74"><stop offset="0" stop-color="#172B49"/><stop offset="0.33" stop-color="#101E35"/><stop offset="0.67" stop-color="#080F1E"/><stop offset="1" stop-color="#050912"/></radialGradient>
+<radialGradient id="xc01_pool"><stop offset="0" stop-color="#25B2FF" stop-opacity="0.21"/><stop offset="0.5" stop-color="#0D74C1" stop-opacity="0.07"/><stop offset="1" stop-color="#0183FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="xc01_shadow"><stop offset="0" stop-color="#020714" stop-opacity="0.88"/><stop offset="0.5" stop-color="#020714" stop-opacity="0.52"/><stop offset="1" stop-color="#030712" stop-opacity="0"/></radialGradient>
+<clipPath id="xc01_cut0"><path d="M509.98 340.74 509.58 345.96 508.4 351.13 506.43 356.24 503.7 361.23 500.22 366.07 496.01 370.73 491.12 375.18 485.57 379.38 479.4 383.29 472.66 386.91 465.4 390.19 457.66 393.11 449.51 395.66 441.01 397.81 432.2 399.54 423.17 400.86 413.97 401.74 404.67 402.19 395.33 402.19 386.03 401.74 376.83 400.86 367.8 399.54 358.99 397.81 350.49 395.66 342.34 393.11 334.6 390.19 327.34 386.91 320.6 383.29 314.43 379.38 308.88 375.18 303.99 370.73 299.78 366.07 296.3 361.23 293.57 356.24 291.6 351.13 290.42 345.96 290.02 340.74 290.42 335.52 291.6 330.35 293.57 325.24 296.3 320.25 299.78 315.41 303.99 310.75 308.88 306.3 314.43 302.1 320.6 298.19 327.34 294.57 334.6 291.29 342.34 288.37 350.49 285.83 358.99 283.68 367.8 281.94 376.83 280.62 386.03 279.74 395.33 279.3 404.67 279.3 413.97 279.74 423.17 280.62 432.2 281.94 441.01 283.68 449.51 285.83 457.66 288.37 465.4 291.29 472.66 294.57 479.4 298.19 485.57 302.1 491.12 306.3 496.01 310.75 500.22 315.41 503.7 320.25 506.43 325.24 508.4 330.35 509.58 335.52Z" clip-rule="evenodd"/></clipPath>
+</defs>
+<g clip-path="url(#xc01_frameClip)">
+<rect x="0" y="0" width="800" height="800" rx="32" fill="url(#xc01_night)"/>
+<rect x="0" y="0" width="800" height="800" rx="32" fill="url(#xc01_pool)"/>
+<rect x="16" y="16" width="768" height="768" rx="17" fill="#DEECFF" stroke="#B9E3FF" stroke-width="1.35" fill-opacity=".046" stroke-opacity=".19"/>
+<rect x="19" y="19" width="762" height="762" rx="14" stroke="#030B18" stroke-width="1" opacity="0.54"/>
+<path d="M0 -404.8 800 20.8M0 -344.8 800 80.8M0 -284.8 800 140.8M0 -224.8 800 200.8M0 -164.8 800 260.8M0 -104.8 800 320.8M0 -44.8 800 380.8M0 15.2 800 440.8M0 75.2 800 500.8M0 135.2 800 560.8M0 195.2 800 620.8M0 255.2 800 680.8M0 315.2 800 740.8M0 375.2 800 800.8M0 435.2 800 860.8M0 495.2 800 920.8M0 555.2 800 980.8M0 615.2 800 1040.8M0 675.2 800 1100.8M0 735.2 800 1160.8M0 795.2 800 1220.8M0 20.8 800 -404.8M0 80.8 800 -344.8M0 140.8 800 -284.8M0 200.8 800 -224.8M0 260.8 800 -164.8M0 320.8 800 -104.8M0 380.8 800 -44.8M0 440.8 800 15.2M0 500.8 800 75.2M0 560.8 800 135.2M0 620.8 800 195.2M0 680.8 800 255.2M0 740.8 800 315.2M0 800.8 800 375.2M0 860.8 800 435.2M0 920.8 800 495.2M0 980.8 800 555.2M0 1040.8 800 615.2M0 1100.8 800 675.2M0 1160.8 800 735.2M0 1220.8 800 795.2" stroke="#48C8FF" stroke-width="1" opacity="0.045"/>
+<ellipse cx="400" cy="528" rx="337" ry="187" fill="url(#xc01_shadow)"/>
+<path d="M96.47 467.24 96.72 469.55 98.17 473.17 100.86 476.56 104.68 479.59 109.48 482.15 456.14 633.6 461.74 635.59 467.93 636.93 474.47 637.56 481.1 637.47 487.57 636.66 493.64 635.16 499.06 633.03 503.64 630.34 696.35 492.41 699.91 489.28 702.3 485.82 703.43 482.16 703.53 480.76 703.53 431.66 703.43 433.07 702.3 436.72 699.91 440.18 696.35 443.31 503.64 581.25 499.06 583.93 493.64 586.07 487.57 587.57 481.1 588.38 474.47 588.47 467.93 587.83 461.74 586.49 456.14 584.51 109.48 433.06 104.68 430.5 100.86 427.46 98.17 424.07 96.72 420.45 96.47 418.14Z" fill="url(#xc01_left)" stroke="#648EBA" stroke-width="1.6"/>
+<path d="M503.64 630.34 696.35 492.41 696.35 443.31 503.64 581.25Z" fill="url(#xc01_right)"/>
+<path d="M103.65 406.49 100.09 409.63 97.7 413.09 96.57 416.74 96.72 420.45 98.17 424.07 100.86 427.46 104.68 430.5 109.48 433.06 456.14 584.51 461.74 586.49 467.93 587.83 474.47 588.47 481.1 588.38 487.57 587.57 493.64 586.07 499.06 583.93 503.64 581.25 696.35 443.31 699.91 440.18 702.3 436.72 703.43 433.07 703.28 429.36 701.83 425.74 699.14 422.35 695.32 419.31 690.52 416.75 343.86 265.3 338.26 263.31 332.07 261.98 325.53 261.34 318.9 261.43 312.43 262.24 306.36 263.74 300.94 265.88 296.36 268.56Z" fill="url(#xc01_face)" stroke="#648EBA" stroke-width="1.6"/>
+<path d="M96.47 418.14 96.72 420.45 98.17 424.07 100.86 427.46 104.68 430.5 109.48 433.06 456.14 584.51 461.74 586.49 467.93 587.83 474.47 588.47 481.1 588.38 487.57 587.57 493.64 586.07 499.06 583.93 503.64 581.25 696.35 443.31 699.91 440.18 702.3 436.72 703.43 433.07 703.53 431.66" stroke="#E2F7FF" stroke-width="2.1" opacity="0.84"/>
+<ellipse cx="154.06" cy="416.51" rx="13.96" ry="7.81" fill="url(#xc01_bore)" stroke="#3CE2CF" stroke-width="1.9"/>
+<ellipse cx="325.94" cy="293.49" rx="13.96" ry="7.81" fill="url(#xc01_bore)" stroke="#3CE2CF" stroke-width="1.9"/>
+<ellipse cx="474.06" cy="556.32" rx="13.96" ry="7.81" fill="url(#xc01_bore)" stroke="#3CE2CF" stroke-width="1.9"/>
+<ellipse cx="645.94" cy="433.3" rx="13.96" ry="7.81" fill="url(#xc01_bore)" stroke="#3CE2CF" stroke-width="1.9"/>
+<path d="M264.64 340.74A135.36 75.69 0 0 0 535.36 340.74L535.36 424.9A135.36 75.69 0 0 1 264.64 424.9Z" fill="url(#xc01_left)" stroke="#A9D4FB" stroke-width="2.4"/>
+<ellipse cx="400" cy="340.74" rx="135.36" ry="75.69" fill="url(#xc01_face)" stroke="#A9D4FB" stroke-width="2.4"/>
+<path d="M264.64 340.74A135.36 75.69 0 0 0 535.36 340.74" stroke="#E2F7FF" stroke-width="2.4" opacity="0.69"/>
+<ellipse cx="400" cy="340.74" rx="109.98" ry="61.5" fill="url(#xc01_bore)" stroke="#48C8FF" stroke-width="1.9"/>
+<g clip-path="url(#xc01_cut0)">
+<ellipse cx="400" cy="382.82" rx="109.98" ry="61.5" fill="url(#xc01_face)"/>
+<ellipse cx="400" cy="382.82" rx="88.83" ry="49.67" fill="url(#xc01_ocean)" stroke="#3CE2CF" stroke-width="3"/>
+</g>
+<ellipse cx="400" cy="340.74" rx="109.98" ry="61.5" stroke="#A9D4FB" stroke-width="2.6"/>
+<path d="M441.87 339.01 534 164 683 164" stroke="#3CE2CF" stroke-width="2.8"/>
+<path d="M441.87 339.01 444.94 320.29 455.56 325.88Z" fill="#3CE2CF"/>
+<g transform="translate(608.5 141) scale(1.4375)">
+<path d="M5 1A7 7 0 1 1 4.99 1M-1 17 11 -1" stroke="#E2F7FF" stroke-width="1.85" transform="translate(-38.5 -8)"/>
+<path d="M8 16V0H7L0 11H11" stroke="#E2F7FF" stroke-width="1.85" transform="translate(-22.25 -8)"/>
+<path d="M0 4Q0 0 5 0T10 4Q10 6 7 9L0 16H10" stroke="#E2F7FF" stroke-width="1.85" transform="translate(-7.75 -8)"/>
+<path d="M0 0V16M0 8H10M10 0V16" stroke="#E2F7FF" stroke-width="1.85" transform="translate(15.75 -8)"/>
+<path d="M0 0H10L3 16" stroke="#E2F7FF" stroke-width="1.85" transform="translate(30.25 -8)"/>
+</g>
+<circle cx="683" cy="164" r="3.7" fill="#3CE2CF"/>
+<circle cx="441.87" cy="339.01" r="4.3" fill="#3CE2CF"/>
+<rect x="0" y="-40" width="190" height="880" fill="url(#xc01_satin)" opacity="0" class="xc01_sweep"/>
+<rect x="0.85" y="0.85" width="798.3" height="798.3" rx="31.15" stroke="url(#xc01_rim)" stroke-width="1.7"/>
+</g>
 </svg>

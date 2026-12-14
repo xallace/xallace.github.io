@@ -1,26 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 190" width="360" height="190">
-  <style>
-    text { font-family: 'Cascadia Mono', Consolas, ui-monospace, monospace; }
-  </style>
-  <defs>
-    <radialGradient id="bananaGlow" cx="50%" cy="48%" r="55%">
-      <stop offset="0%" stop-color="#FF846A" stop-opacity="0.22"/>
-      <stop offset="55%" stop-color="#61C5FF" stop-opacity="0.10"/>
-      <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-  <rect width="360" height="190" fill="url(#bananaGlow)"/>
-  <line x1="42" y1="96" x2="318" y2="96" stroke="#A4B5CC" stroke-width="0.8" stroke-dasharray="10 4 2 4" opacity="0.5"/>
-  <!-- GN circumscribed envelope -->
-  <rect x="78" y="60" width="204" height="72" fill="rgba(97,197,255,0.08)" stroke="#61C5FF" stroke-width="1.3" stroke-dasharray="6 4"/>
-  <!-- Bent banana shaft -->
-  <path d="M84,84 Q180,52 276,84 L276,118 Q180,86 84,118 Z" fill="rgba(251,146,60,0.16)" stroke="#fff3c4" stroke-width="2"/>
-  <!-- Two-point LP green jaws -->
-  <line x1="180" y1="68" x2="180" y2="102" stroke="#7FE7B6" stroke-width="2"/>
-  <rect x="172" y="63" width="16" height="5" fill="#7FE7B6"/>
-  <rect x="172" y="102" width="16" height="5" fill="#7FE7B6"/>
-  <!-- Envelope E badge -->
-  <circle cx="294" cy="52" r="14" fill="rgba(8,12,22,0.88)" stroke="#61C5FF" stroke-width="1.6"/>
-  <text x="294" y="57" fill="#61C5FF" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="13" font-weight="800" text-anchor="middle">E</text>
-  <text x="180" y="156" fill="#fff3c4" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="10" font-weight="700" text-anchor="middle">Ø20 H7/f7 · LP ✓ vs GN &gt; GX · Ⓔ</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" role="img" aria-labelledby="xc32_title xc32_desc" class="xc32_frame" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<title id="xc32_title">ISO 14405-1 · Gebogene Welle</title>
+<desc id="xc32_desc" xml:lang="de">Überhöhte Darstellung: Das örtliche Zweipunktmaß Ø19,974 liegt in der f7-Toleranz. Bei 40 µm Durchbiegung benötigt die Welle eine gerade Hülle von Ø20,014. Die gestrichelte Bohrungsgrenze Ø20,004 wird überschritten.</desc>
+<defs>
+<style>@keyframes xc32_sweep{0%{transform:translateX(-280px) skewX(-21deg);opacity:0}12%{opacity:.09}34%{transform:translateX(1220px) skewX(-21deg);opacity:0}100%{transform:translateX(1220px) skewX(-21deg);opacity:0}}
+.xc32_sweep{animation:xc32_sweep 12s ease-in-out infinite;}
+@media (prefers-reduced-motion: reduce){.xc32_frame *{animation:none!important}}</style>
+<clipPath id="xc32_frameClip"><rect width="800" height="800" rx="32"/></clipPath>
+<linearGradient id="xc32_left" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#294E78"/><stop offset="1" stop-color="#142844"/></linearGradient>
+<linearGradient id="xc32_deep" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E5390"/><stop offset="1" stop-color="#102C57"/></linearGradient>
+<linearGradient id="xc32_rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3FFFF" stop-opacity="0.55"/><stop offset="0.33" stop-color="#78D7FF" stop-opacity="0.23"/><stop offset="0.67" stop-color="#98BBE6" stop-opacity="0.18"/><stop offset="1" stop-color="#C4F6FF" stop-opacity="0.43"/></linearGradient>
+<linearGradient id="xc32_satin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.42"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+<radialGradient id="xc32_night" cx=".5" cy=".46" r=".74"><stop offset="0" stop-color="#172B49"/><stop offset="0.33" stop-color="#101E35"/><stop offset="0.67" stop-color="#080F1E"/><stop offset="1" stop-color="#050912"/></radialGradient>
+<radialGradient id="xc32_pool"><stop offset="0" stop-color="#25B2FF" stop-opacity="0.21"/><stop offset="0.5" stop-color="#0D74C1" stop-opacity="0.07"/><stop offset="1" stop-color="#0183FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="xc32_shadow"><stop offset="0" stop-color="#020714" stop-opacity="0.88"/><stop offset="0.5" stop-color="#020714" stop-opacity="0.52"/><stop offset="1" stop-color="#030712" stop-opacity="0"/></radialGradient>
+<linearGradient id="xc32_frost" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#547BAA" stop-opacity="0.9"/><stop offset="1" stop-color="#203F69" stop-opacity="0.98"/></linearGradient>
+
+</defs>
+<g clip-path="url(#xc32_frameClip)">
+<rect x="0" y="0" width="800" height="800" rx="32" fill="url(#xc32_night)"/>
+<rect x="0" y="0" width="800" height="800" rx="32" fill="url(#xc32_pool)"/>
+<rect x="16" y="16" width="768" height="768" rx="17" fill="#DEECFF" stroke="#B9E3FF" stroke-width="1.35" fill-opacity=".046" stroke-opacity=".19"/>
+<rect x="19" y="19" width="762" height="762" rx="14" stroke="#030B18" stroke-width="1" opacity="0.54"/>
+<path d="M0 -404.8 800 20.8M0 -344.8 800 80.8M0 -284.8 800 140.8M0 -224.8 800 200.8M0 -164.8 800 260.8M0 -104.8 800 320.8M0 -44.8 800 380.8M0 15.2 800 440.8M0 75.2 800 500.8M0 135.2 800 560.8M0 195.2 800 620.8M0 255.2 800 680.8M0 315.2 800 740.8M0 375.2 800 800.8M0 435.2 800 860.8M0 495.2 800 920.8M0 555.2 800 980.8M0 615.2 800 1040.8M0 675.2 800 1100.8M0 735.2 800 1160.8M0 795.2 800 1220.8M0 20.8 800 -404.8M0 80.8 800 -344.8M0 140.8 800 -284.8M0 200.8 800 -224.8M0 260.8 800 -164.8M0 320.8 800 -104.8M0 380.8 800 -44.8M0 440.8 800 15.2M0 500.8 800 75.2M0 560.8 800 135.2M0 620.8 800 195.2M0 680.8 800 255.2M0 740.8 800 315.2M0 800.8 800 375.2M0 860.8 800 435.2M0 920.8 800 495.2M0 980.8 800 555.2M0 1040.8 800 615.2M0 1100.8 800 675.2M0 1160.8 800 735.2M0 1220.8 800 795.2" stroke="#48C8FF" stroke-width="1" opacity="0.045"/>
+<g transform="rotate(14 400 398)">
+<ellipse cx="400" cy="537" rx="337" ry="86" fill="url(#xc32_shadow)"/>
+<path d="M115 363Q400 215 685 363A24 72 0 0 1 685 507Q400 359 115 507A24 72 0 0 1 115 363Z" fill="url(#xc32_frost)" stroke="#A9D4FB" stroke-width="2.7"/>
+<path d="M115 435Q400 287 685 435" stroke="#48C8FF" stroke-width="2.6" opacity="0.9"/>
+<ellipse cx="685" cy="435" rx="24" ry="72" fill="url(#xc32_left)" stroke="#E2F7FF" stroke-width="2.8"/>
+<path d="M91 298.25 710 298.25" stroke="#FF7382" stroke-width="2.6" opacity="0.89" stroke-dasharray="9 8"/>
+<path d="M91 497.75 710 497.75" stroke="#FF7382" stroke-width="2.6" opacity="0.89" stroke-dasharray="9 8"/>
+<path d="M91 289 710 289" stroke="#3CE2CF" stroke-width="2.8"/>
+<path d="M91 507 710 507" stroke="#3CE2CF" stroke-width="2.8"/>
+<g transform="translate(400 289) scale(1 -1)">
+<path d="M0 3 0 100" stroke="#A9D4FB" stroke-width="11"/>
+<rect x="-19" y="53" width="38" height="55" rx="5" fill="url(#xc32_deep)" stroke="#48C8FF" stroke-width="2.7"/>
+</g>
+<g transform="translate(400 433) scale(1 1)">
+<path d="M0 3 0 100" stroke="#A9D4FB" stroke-width="11"/>
+<rect x="-19" y="53" width="38" height="55" rx="5" fill="url(#xc32_deep)" stroke="#48C8FF" stroke-width="2.7"/>
+</g>
+<path d="M400 289 406.72 305 393.28 305Z" fill="#E2F7FF"/>
+<path d="M400 433 393.28 417 406.72 417Z" fill="#E2F7FF"/>
+<path d="M400 305 400 417" stroke="#E2F7FF" stroke-width="3.6"/>
+</g>
+<rect x="0" y="-40" width="190" height="880" fill="url(#xc32_satin)" opacity="0" class="xc32_sweep"/>
+<rect x="0.85" y="0.85" width="798.3" height="798.3" rx="31.15" stroke="url(#xc32_rim)" stroke-width="1.7"/>
+</g>
 </svg>

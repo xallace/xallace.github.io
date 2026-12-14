@@ -1,86 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 436 336" width="436" height="336">
-  <style>
-    text { font-family: 'Cascadia Mono', Consolas, ui-monospace, monospace; }
-  </style>
-  <defs>
-    <radialGradient id="sim-06-glow" cx="50%" cy="48%" r="58%">
-      <stop offset="0%" stop-color="#ff846a" stop-opacity="0.16"/>
-      <stop offset="58%" stop-color="#7fe7b6" stop-opacity="0.08"/>
-      <stop offset="100%" stop-color="#090d16" stop-opacity="0"/>
-    </radialGradient>
-    <clipPath id="sim-06-clip-1"><rect x="10" y="6" width="416" height="154" rx="8"/></clipPath>
-    <clipPath id="sim-06-clip-2"><rect x="10" y="170" width="203" height="160" rx="8"/></clipPath>
-    <clipPath id="sim-06-clip-3"><rect x="223" y="170" width="203" height="160" rx="8"/></clipPath>
-  </defs>
-  <rect width="436" height="336" fill="url(#sim-06-glow)"/>
-  <g clip-path="url(#sim-06-clip-1)">
-    <rect x="10" y="6" width="416" height="154" rx="8" fill="rgba(14,23,34,0.88)"/>
-    <svg x="10" y="6" width="416" height="154" viewBox="0 0 320 132" preserveAspectRatio="xMidYMid meet">
-      <g stroke="rgba(231,238,249,0.06)" stroke-width="0.7">
-        <line x1="0" y1="40" x2="320" y2="40"/><line x1="0" y1="88" x2="320" y2="88"/>
-        <line x1="80" y1="18" x2="80" y2="132"/><line x1="160" y1="18" x2="160" y2="132"/><line x1="240" y1="18" x2="240" y2="132"/>
-      </g>
-      <text x="10" y="16" fill="#FF846A" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="9.2" font-weight="700">FRONT SLA · LONG-TRAVEL</text>
-      <text x="310" y="16" fill="#A4B5CC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8" text-anchor="end">RC · IC · CAMBER · BUMP STEER</text>
-      <!-- Ground & Centerline -->
-      <line x1="16" y1="112" x2="304" y2="112" stroke="#A4B5CC" stroke-width="1.2"/>
-      <line x1="160" y1="22" x2="160" y2="118" stroke="#8DA2BC" stroke-width="0.8" stroke-dasharray="8 3 2 3"/>
-      <!-- Chassis Box -->
-      <rect x="132" y="34" width="56" height="46" fill="rgba(231,238,249,0.08)" stroke="#A4B5CC" stroke-width="1.1"/>
-      <!-- Tires -->
-      <rect x="44" y="42" width="24" height="70" rx="4" fill="#0f151f" stroke="#E7EEF9" stroke-width="1.5"/>
-      <rect x="252" y="42" width="24" height="70" rx="4" fill="#0f151f" stroke="#E7EEF9" stroke-width="1.5"/>
-      <!-- FVSA dashed rays to RC -->
-      <line x1="56" y1="112" x2="160" y2="86" stroke="#61C5FF" stroke-width="1" stroke-dasharray="4 3"/>
-      <line x1="264" y1="112" x2="160" y2="86" stroke="#61C5FF" stroke-width="1" stroke-dasharray="4 3"/>
-      <!-- Control Arms -->
-      <line x1="138" y1="42" x2="80" y2="48" stroke="#FF846A" stroke-width="2.2"/>
-      <line x1="146" y1="74" x2="72" y2="82" stroke="#FF846A" stroke-width="2.4"/>
-      <line x1="182" y1="42" x2="240" y2="48" stroke="#FF846A" stroke-width="2.2"/>
-      <line x1="174" y1="74" x2="248" y2="82" stroke="#FF846A" stroke-width="2.4"/>
-      <!-- Uprights -->
-      <line x1="80" y1="48" x2="72" y2="82" stroke="#E7EEF9" stroke-width="1.8"/>
-      <line x1="240" y1="48" x2="248" y2="82" stroke="#E7EEF9" stroke-width="1.8"/>
-      <!-- RC marker -->
-      <circle cx="160" cy="86" r="4.5" fill="none" stroke="#7FE7B6" stroke-width="1.5"/>
-      <line x1="154" y1="86" x2="166" y2="86" stroke="#7FE7B6" stroke-width="1.2"/>
-      <line x1="160" y1="80" x2="160" y2="92" stroke="#7FE7B6" stroke-width="1.2"/>
-      <text x="171" y="89" fill="#7FE7B6" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8.2">RC</text>
-    </svg>
-  </g>
-  <rect x="10.5" y="6.5" width="415" height="153" rx="8" fill="none" stroke="rgba(255,132,106,0.45)" stroke-width="1"/>
-  <g clip-path="url(#sim-06-clip-2)">
-    <rect x="10" y="170" width="203" height="160" rx="8" fill="rgba(14,23,34,0.88)"/>
-    <svg x="10" y="170" width="203" height="160" viewBox="0 0 156 146" preserveAspectRatio="xMidYMid meet">
-      <text x="8" y="16" fill="#7FE7B6" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8.8" font-weight="700">REAR WATTS + COIL</text>
-      <line x1="8" y1="116" x2="148" y2="116" stroke="#A4B5CC" stroke-width="1"/>
-      <rect x="14" y="54" width="16" height="62" rx="3" fill="#0f151f" stroke="#E7EEF9" stroke-width="1.3"/>
-      <rect x="126" y="54" width="16" height="62" rx="3" fill="#0f151f" stroke="#E7EEF9" stroke-width="1.3"/>
-      <line x1="30" y1="86" x2="126" y2="86" stroke="#E7EEF9" stroke-width="3.2"/>
-      <circle cx="78" cy="86" r="10" fill="#0f151f" stroke="#E7EEF9" stroke-width="1.4"/>
-      <line x1="40" y1="32" x2="40" y2="92" stroke="#FF846A" stroke-width="1.8" stroke-dasharray="3 2"/>
-      <line x1="116" y1="32" x2="116" y2="92" stroke="#FF846A" stroke-width="1.8" stroke-dasharray="3 2"/>
-      <line x1="34" y1="74" x2="78" y2="74" stroke="#61C5FF" stroke-width="1.8"/>
-      <line x1="78" y1="98" x2="122" y2="98" stroke="#61C5FF" stroke-width="1.8"/>
-      <line x1="78" y1="74" x2="78" y2="98" stroke="#7FE7B6" stroke-width="2.6"/>
-      <text x="8" y="136" fill="#A4B5CC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.6">M16 bind · CV plunge</text>
-    </svg>
-  </g>
-  <rect x="10.5" y="170.5" width="202" height="159" rx="8" fill="none" stroke="rgba(127,231,182,0.45)" stroke-width="1"/>
-  <g clip-path="url(#sim-06-clip-3)">
-    <rect x="223" y="170" width="203" height="160" rx="8" fill="rgba(14,23,34,0.88)"/>
-    <svg x="223" y="170" width="203" height="160" viewBox="0 0 156 146" preserveAspectRatio="xMidYMid meet">
-      <text x="8" y="16" fill="#61C5FF" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="8.8" font-weight="700">100 kWh EV CG</text>
-      <line x1="8" y1="116" x2="148" y2="116" stroke="#A4B5CC" stroke-width="1"/>
-      <circle cx="34" cy="98" r="17" fill="#0f151f" stroke="#E7EEF9" stroke-width="1.4"/>
-      <circle cx="122" cy="98" r="17" fill="#0f151f" stroke="#E7EEF9" stroke-width="1.4"/>
-      <rect x="44" y="64" width="22" height="16" rx="2" fill="rgba(255,132,106,0.22)" stroke="#FF846A" stroke-width="1.2"/>
-      <rect x="72" y="60" width="26" height="20" rx="2" fill="rgba(255,132,106,0.22)" stroke="#FF846A" stroke-width="1.2"/>
-      <rect x="102" y="56" width="16" height="16" rx="2" fill="rgba(255,132,106,0.22)" stroke="#FF846A" stroke-width="1.2"/>
-      <line x1="34" y1="92" x2="122" y2="78" stroke="#7FE7B6" stroke-width="1.4" stroke-dasharray="4 3"/>
-      <circle cx="80" cy="68" r="3.5" fill="none" stroke="#FF846A" stroke-width="1.4"/>
-      <text x="8" y="136" fill="#A4B5CC" font-family="Iosevka Charon Mono, Consolas, monospace" font-size="7.6">Roll axis · Fusion CSV</text>
-    </svg>
-  </g>
-  <rect x="223.5" y="170.5" width="202" height="159" rx="8" fill="none" stroke="rgba(97,197,255,0.45)" stroke-width="1"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" role="img" aria-labelledby="xc21_title xc21_desc" class="xc21_frame" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<title id="xc21_title">Doppelquerlenker · Vorderachse</title>
+<desc id="xc21_desc" xml:lang="de">Rechte Vorderachse des Rallye-Beispiels in statischer Lage. Der obere Querlenker ist 442 mm lang, der untere 684 mm. Die Position des Radträgers folgt aus dem Schnitt der Gelenkkreise. Das Rad berührt die Fahrbahn.</desc>
+<defs>
+<style>@keyframes xc21_signal{0%,100%{opacity:.54}50%{opacity:1}}
+.xc21_signal{animation:xc21_signal 4.8s ease-in-out infinite;}
+@keyframes xc21_sweep{0%{transform:translateX(-280px) skewX(-21deg);opacity:0}12%{opacity:.09}34%{transform:translateX(1220px) skewX(-21deg);opacity:0}100%{transform:translateX(1220px) skewX(-21deg);opacity:0}}
+.xc21_sweep{animation:xc21_sweep 12s ease-in-out infinite;}
+@media (prefers-reduced-motion: reduce){.xc21_frame *{animation:none!important}}</style>
+<clipPath id="xc21_frameClip"><rect width="800" height="800" rx="32"/></clipPath>
+<linearGradient id="xc21_tyre" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#132640"/><stop offset="1" stop-color="#09182C"/></linearGradient>
+<linearGradient id="xc21_rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3FFFF" stop-opacity="0.55"/><stop offset="0.33" stop-color="#78D7FF" stop-opacity="0.23"/><stop offset="0.67" stop-color="#98BBE6" stop-opacity="0.18"/><stop offset="1" stop-color="#C4F6FF" stop-opacity="0.43"/></linearGradient>
+<linearGradient id="xc21_satin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.42"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+<radialGradient id="xc21_night" cx=".5" cy=".46" r=".74"><stop offset="0" stop-color="#172B49"/><stop offset="0.33" stop-color="#101E35"/><stop offset="0.67" stop-color="#080F1E"/><stop offset="1" stop-color="#050912"/></radialGradient>
+<radialGradient id="xc21_pool"><stop offset="0" stop-color="#25B2FF" stop-opacity="0.21"/><stop offset="0.5" stop-color="#0D74C1" stop-opacity="0.07"/><stop offset="1" stop-color="#0183FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="xc21_signal"><stop offset="0" stop-color="#8CFFF6" stop-opacity="0.53"/><stop offset="0.5" stop-color="#22FFCA" stop-opacity="0.22"/><stop offset="1" stop-color="#22FFCA" stop-opacity="0"/></radialGradient>
+<linearGradient id="xc21_frost" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#547BAA" stop-opacity="0.9"/><stop offset="1" stop-color="#203F69" stop-opacity="0.98"/></linearGradient>
+
+</defs>
+<g clip-path="url(#xc21_frameClip)">
+<rect x="0" y="0" width="800" height="800" rx="32" fill="url(#xc21_night)"/>
+<rect x="0" y="0" width="800" height="800" rx="32" fill="url(#xc21_pool)"/>
+<rect x="16" y="16" width="768" height="768" rx="17" fill="#DEECFF" stroke="#B9E3FF" stroke-width="1.35" fill-opacity=".046" stroke-opacity=".19"/>
+<rect x="19" y="19" width="762" height="762" rx="14" stroke="#030B18" stroke-width="1" opacity="0.54"/>
+<path d="M0 -404.8 800 20.8M0 -344.8 800 80.8M0 -284.8 800 140.8M0 -224.8 800 200.8M0 -164.8 800 260.8M0 -104.8 800 320.8M0 -44.8 800 380.8M0 15.2 800 440.8M0 75.2 800 500.8M0 135.2 800 560.8M0 195.2 800 620.8M0 255.2 800 680.8M0 315.2 800 740.8M0 375.2 800 800.8M0 435.2 800 860.8M0 495.2 800 920.8M0 555.2 800 980.8M0 615.2 800 1040.8M0 675.2 800 1100.8M0 735.2 800 1160.8M0 795.2 800 1220.8M0 20.8 800 -404.8M0 80.8 800 -344.8M0 140.8 800 -284.8M0 200.8 800 -224.8M0 260.8 800 -164.8M0 320.8 800 -104.8M0 380.8 800 -44.8M0 440.8 800 15.2M0 500.8 800 75.2M0 560.8 800 135.2M0 620.8 800 195.2M0 680.8 800 255.2M0 740.8 800 315.2M0 800.8 800 375.2M0 860.8 800 435.2M0 920.8 800 495.2M0 980.8 800 555.2M0 1040.8 800 615.2M0 1100.8 800 675.2M0 1160.8 800 735.2M0 1220.8 800 795.2" stroke="#48C8FF" stroke-width="1" opacity="0.045"/>
+<path d="M106 169.48 233.87 169.48 246.9 208.55 157.5 439.43 106 439.43Z" fill="url(#xc21_frost)" stroke="#648EBA" stroke-width="2.6"/>
+<g transform="translate(611.78 411.97) rotate(-0.28 0 0) scale(0.592)">
+<rect x="-142.5" y="-415.4" width="285" height="815.8" rx="65" fill="url(#xc21_tyre)" stroke="#648EBA" stroke-width="4.2"/>
+<path d="M0 -342 0 342" stroke="#648EBA" stroke-width="3" opacity="0.66" stroke-dasharray="24 12"/>
+</g>
+<path d="M536.16 416.81 611.78 411.97" stroke="#A9D4FB" stroke-width="15"/>
+<path d="M233.87 198.49 495.33 208.89" stroke="#3CE2CF" stroke-width="12"/>
+<path d="M143.89 415.75 545.74 465.57" stroke="#48C8FF" stroke-width="12"/>
+<path d="M545.74 465.57 495.33 208.89" stroke="#A9D4FB" stroke-width="12"/>
+<circle cx="233.87" cy="198.49" r="13" fill="#071223" stroke="#A9D4FB" stroke-width="3"/>
+<circle cx="143.89" cy="415.75" r="13" fill="#071223" stroke="#A9D4FB" stroke-width="3"/>
+<circle cx="545.74" cy="465.57" r="13" fill="#071223" stroke="#A9D4FB" stroke-width="3"/>
+<circle cx="495.33" cy="208.89" r="13" fill="#071223" stroke="#A9D4FB" stroke-width="3"/>
+<circle cx="611.78" cy="411.97" r="13" fill="#071223" stroke="#A9D4FB" stroke-width="3"/>
+<path d="M99 649 715 649" stroke="#648EBA" stroke-width="3.4"/>
+<g class="xc21_signal">
+<circle cx="612.95" cy="649" r="33.54" fill="url(#xc21_signal)"/>
+</g>
+<circle cx="612.95" cy="649" r="7.8" fill="#3CE2CF"/>
+<rect x="0" y="-40" width="190" height="880" fill="url(#xc21_satin)" opacity="0" class="xc21_sweep"/>
+<rect x="0.85" y="0.85" width="798.3" height="798.3" rx="31.15" stroke="url(#xc21_rim)" stroke-width="1.7"/>
+</g>
 </svg>
