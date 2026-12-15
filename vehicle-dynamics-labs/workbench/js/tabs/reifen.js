@@ -143,8 +143,11 @@
       refBtn.setAttribute('aria-expanded', String(open));
     };
     refBtn.addEventListener('click', () => setRefOpen(refPanel.hidden));
-    refPanel.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { setRefOpen(false); refBtn.focus(); }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && active && !refPanel.hidden) {
+        setRefOpen(false);
+        refBtn.focus();
+      }
     });
 
     const box = el('div', 'viewport');
