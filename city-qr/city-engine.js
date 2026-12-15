@@ -10,8 +10,8 @@ export const CITY_STYLES = [
   { id: 'metropolis', label: 'Metropolis', desc: 'Modern glass & steel corporate skyline' },
   { id: 'cyberpunk', label: 'Cyberpunk', desc: 'Neo-Tokyo monoliths with glowing neon' },
   { id: 'artdeco', label: 'Art Deco', desc: 'Stepped ziggurats & golden spires' },
-  { id: 'voxel', label: 'Voxel City', desc: 'Modular low-poly urban blocks & parks' },
-  { id: 'scifi', label: 'Sci-Fi Megacity', desc: 'Podium arcologies, glass domes & energy conduits' }
+  { id: 'voxel', label: 'Voxel', desc: 'Modular low-poly urban blocks & parks' },
+  { id: 'scifi', label: 'Sci-Fi', desc: 'Podium arcologies, glass domes & energy conduits' }
 ];
 
 export const COLOR_PALETTES = [
@@ -433,14 +433,20 @@ export class CityEngine {
   }
 
   updateQR(text) {
-    this.text = text || 'https://xallace.github.io/';
+    const nextText = (typeof text === 'string' && text.trim()) ? text.trim() : 'https://xallace.github.io/';
 
     // Generate QR matrix using Kazuhiko Arase's qrcode-generator
-    // Error correction 'H' = 30% recovery (ideal for 3D barcodes!)
-    const qr = window.qrcode(0, 'H');
-    qr.addData(this.text);
-    qr.make();
+    // Error correction 'H' = 30% recovery (ideal for 3D QR codes)
+    let qr;
+    try {
+      qr = window.qrcode(0, 'H');
+      qr.addData(nextText);
+      qr.make();
+    } catch (_err) {
+      return false;
+    }
 
+    this.text = nextText;
     this.moduleCount = qr.getModuleCount();
     this.matrix = [];
     for (let r = 0; r < this.moduleCount; r++) {
@@ -453,6 +459,7 @@ export class CityEngine {
 
     this.buildCity();
     this.refreshQrCamera();
+    return true;
   }
 
   buildCity() {

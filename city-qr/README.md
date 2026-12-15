@@ -1,4 +1,4 @@
-# City QR (Metro QR) — 3D Procedural Metropolis QR Code Generator
+# City QR — 3D Skyline QR Code Generator
 
 > **Inspired by [Bubbbly Bloom](https://www.bubbbly.com/bloom)**: Reimagining the interactive 3D flower bouquet QR morph as a procedural 3D city skyline that transforms into a scannable QR code.
 
@@ -39,8 +39,8 @@ With a tap on the canvas or the button in the control panel, the camera glides i
   1. **Metropolis:** Glass and steel towers with lit office windows, accent spire antennas, and rooftop helipads.
   2. **Cyberpunk:** Thin, spiky monoliths with glowing multicolour windows, neon bands, holographic billboards, and beacon masts.
   3. **Art Deco:** Stepped sandstone ziggurats with fluted facades, gold cornices, and golden spires.
-  4. **Voxel City:** Whole-unit blocks in a flat colour palette, stacked setbacks, rooftop units, and parks with blocky trees.
-  5. **Sci-Fi Megacity:** Podium arcologies with slender towers, glass domes, halo rings, glowing hull strips, and energy conduits between the landmark towers.
+  4. **Voxel:** Whole-unit blocks in a flat colour palette, stacked setbacks, rooftop units, and parks with blocky trees.
+  5. **Sci-Fi:** Podium arcologies with slender towers, glass domes, halo rings, glowing hull strips, and energy conduits between the landmark towers.
   - Every style collapses into the same flat, dark, matte module plane in QR mode, so scannability does not depend on the style.
 
 - **6 Lighting Palettes:**
@@ -57,8 +57,8 @@ With a tap on the canvas or the button in the control panel, the camera glides i
 - **Export & Sharing Tools:**
   - PNG export at twice the on-screen resolution (`engine.capture(2)`).
   - Shareable URL parameters (`?u=...&style=...&palette=...`).
-  - Quick presets (Portfolio, GitHub, Wikipedia, TypingMind).
-  - Libraries bundled locally (`three.min.js`, `OrbitControls.js`, `qrcode.min.js`); only the web fonts load from Google Fonts.
+  - Quick presets (Portfolio, GitHub, Wikipedia).
+  - All libraries (`three.min.js`, `OrbitControls.js`, `qrcode.min.js`) and web fonts (`/fonts/xallace-type.css`) are self-hosted with zero external CDN requests.
 
 ---
 
@@ -93,10 +93,13 @@ python -m http.server 8080
 
 ```text
 city-qr/
-├── index.html          # Web app container, glassmorphic HUD & control panel
-├── style.css           # Glassmorphism design, scanner HUD reticle, responsive layout
+├── index.html          # Web app container, floating HUD & control panel
+├── style.css           # Design-Freeze v1.0 cyan theme, scanner HUD reticle, responsive layout
+├── model.js            # Pure state, validation & share-URL helpers
 ├── app.js              # State manager, URL debounce, presets, Web Audio synth, QR framing insets
 ├── city-engine.js      # Three.js procedural city generator, style kits, QR builder, morph engine
+├── tests/
+│   └── verify.mjs      # Node unit tests for model.js and static HTML/copy checks
 ├── vendor/
 │   ├── three.min.js      # Three.js r128
 │   ├── OrbitControls.js  # Camera navigation

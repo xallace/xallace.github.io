@@ -1,14 +1,15 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-accent="cyan">
 <head>
   <meta charset="UTF-8">
   <link rel="stylesheet" href="/fonts/xallace-type.css">
+  <link rel="stylesheet" href="/design/xallace-ui.css">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>City QR — A 3D Metropolis that Aligns into a Scannable QR Code</title>
-  <meta name="description" content="Type any link and watch a 3D procedural skyline of skyscrapers seamlessly align into a functioning, scannable QR code. Built with Three.js.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏙️</text></svg>">
+  <meta name="theme-color" content="#090d16">
+  <title>City QR — 3D Skyline QR Generator</title>
+  <meta name="description" content="Enter any link to build a 3D skyline that aligns into a scannable Level-H QR code.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111722'/%3E%3Crect x='5' y='5' width='8' height='8' rx='1.5' fill='none' stroke='%2356a8e4' stroke-width='2.2'/%3E%3Crect x='19' y='5' width='8' height='8' rx='1.5' fill='none' stroke='%2356a8e4' stroke-width='2.2'/%3E%3Crect x='5' y='19' width='8' height='8' rx='1.5' fill='none' stroke='%2356a8e4' stroke-width='2.2'/%3E%3Crect x='19' y='19' width='3.5' height='3.5' rx='.6' fill='%2356a8e4'/%3E%3Crect x='23.5' y='23.5' width='3.5' height='3.5' rx='.6' fill='%2356a8e4'/%3E%3Crect x='19' y='23.5' width='3.5' height='3.5' rx='.6' fill='%2356a8e4' opacity='.5'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
-
 
   <!-- Vendor Libraries (bundled locally) -->
   <script src="vendor/three.min.js"></script>
@@ -20,8 +21,8 @@
   <!-- Fullscreen 3D WebGL Canvas -->
   <div id="canvas-container"></div>
 
-  <!-- Cybernetic Scanner HUD (Visible when aligned in QR mode) -->
-  <div id="scanner-hud" class="scanner-hud">
+  <!-- Scanner HUD Reticle (visible when aligned in QR mode) -->
+  <div id="scanner-hud" class="scanner-hud" aria-hidden="true">
     <div class="hud-corner tl"></div>
     <div class="hud-corner tr"></div>
     <div class="hud-corner bl"></div>
@@ -31,106 +32,109 @@
   <!-- Top-Left Brand Header -->
   <header class="brand-header">
     <div class="brand-row">
-      <a href="../index.html" class="back-link" title="Return to Engineering Portfolio">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      <a href="../index.html#projects" class="pill-btn back-chip" title="Back to portfolio" aria-label="Back to portfolio">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
         <span>Portfolio</span>
       </a>
-      <span class="brand-badge">Three.js 3D</span>
     </div>
     <div class="brand-title">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+          <path d="M14 14h3v3h-3zM18 18h3v3h-3z"/>
+        </svg>
+      </span>
       <h1>City QR</h1>
     </div>
-    <p class="brand-subtitle">
-      A procedural 3D metropolis of skyscrapers that smoothly aligns into a scannable barcode.
-    </p>
+    <p class="brand-subtitle">3D skyline that aligns into a scannable QR code.</p>
   </header>
 
   <!-- Mobile Toggle Button -->
-  <button id="mobile-toggle" class="mobile-toggle-btn" aria-label="Toggle Control Panel">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+  <button type="button" id="mobile-toggle" class="mobile-toggle-btn" aria-label="Toggle controls" aria-expanded="false" aria-controls="control-panel">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="var(--bg-card-solid)"/><circle cx="15" cy="17" r="2.5" fill="var(--bg-card-solid)"/></svg>
   </button>
 
-  <!-- Floating Control Panel (Top Right) -->
-  <aside id="control-panel" class="control-panel">
+  <!-- Floating Control Panel (Top Right on Desktop, Bottom Sheet on Mobile) -->
+  <aside id="control-panel" class="control-panel" aria-label="City QR controls">
     <!-- URL Input -->
-    <div class="panel-section">
+    <div class="control-section">
       <div class="section-label">
-        <span>Link to Encode</span>
-        <span style="font-family: var(--xt-small); font-size: 0.68rem; color: var(--accent-cyan);">Live Sync</span>
+        <label for="inp-url">Link</label>
       </div>
       <div class="input-row">
-        <input type="text" id="inp-url" class="url-input" placeholder="https://your-link.com" spellcheck="false" autocomplete="off">
-        <button id="btn-clear" class="input-clear-btn" title="Clear URL">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        <input type="text" id="inp-url" class="url-input" placeholder="https://example.com" spellcheck="false" autocomplete="off">
+        <button type="button" id="btn-clear" class="input-clear-btn" title="Clear URL" aria-label="Clear URL">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
 
       <!-- Quick Preset Pills -->
-      <div class="presets-row">
-        <button class="pill-btn preset-btn active" data-url="https://xallace.github.io/">Portfolio</button>
-        <button class="pill-btn preset-btn" data-url="https://github.com/xallace">GitHub</button>
-        <button class="pill-btn preset-btn" data-url="https://en.wikipedia.org/wiki/Skyscraper">Wikipedia</button>
-        <button class="pill-btn preset-btn" data-url="https://www.typingmind.com/">TypingMind</button>
+      <div class="presets-row" role="group" aria-label="Example links">
+        <button type="button" class="preset-btn active" data-url="https://xallace.github.io/" aria-pressed="true">Portfolio</button>
+        <button type="button" class="preset-btn" data-url="https://github.com/xallace" aria-pressed="false">GitHub</button>
+        <button type="button" class="preset-btn" data-url="https://en.wikipedia.org/wiki/Skyscraper" aria-pressed="false">Wikipedia</button>
       </div>
     </div>
 
-    <!-- Architectural Style -->
-    <div class="panel-section">
+    <!-- Architecture -->
+    <div class="control-section">
       <div class="section-label">
-        <span>Architecture Style</span>
+        <span>Architecture</span>
       </div>
-      <div class="styles-grid">
-        <button class="style-card-btn style-btn active" data-style="metropolis">
-          <span class="emoji">🏙️</span>
+      <div class="styles-grid" role="group" aria-label="Architecture style">
+        <button type="button" class="style-card-btn style-btn active" data-style="metropolis" aria-pressed="true">
+          <svg class="style-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V8l5-2v14M13 20V4l7 2v14M2 20h20M7 11h.01M7 14h.01M16 9h.01M16 12h.01M16 15h.01"/></svg>
           <span>Metropolis</span>
         </button>
-        <button class="style-card-btn style-btn" data-style="cyberpunk">
-          <span class="emoji">🌆</span>
+        <button type="button" class="style-card-btn style-btn" data-style="cyberpunk" aria-pressed="false">
+          <svg class="style-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4M9 6h6l2 14H7L9 6zM4 20h16M7 11H4v9M17 13h3v7M10 10h4M10 14h4"/></svg>
           <span>Cyberpunk</span>
         </button>
-        <button class="style-card-btn style-btn" data-style="artdeco">
-          <span class="emoji">🏛️</span>
+        <button type="button" class="style-card-btn style-btn" data-style="artdeco" aria-pressed="false">
+          <svg class="style-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v3M9 5h6v4h3v4h2v7H4v-7h2V9h3V5zM12 9v11M9 13v7M15 13v7"/></svg>
           <span>Art Deco</span>
         </button>
-        <button class="style-card-btn style-btn" data-style="voxel">
-          <span class="emoji">📐</span>
-          <span>Voxel City</span>
+        <button type="button" class="style-card-btn style-btn" data-style="voxel" aria-pressed="false">
+          <svg class="style-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 4v10l-7 4-7-4V7l7-4zM5 7l7 4 7-4M12 11v10"/></svg>
+          <span>Voxel</span>
         </button>
-        <button class="style-card-btn style-btn" data-style="scifi">
-          <span class="emoji">🛸</span>
+        <button type="button" class="style-card-btn style-btn" data-style="scifi" aria-pressed="false">
+          <svg class="style-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 19a6 6 0 0 1 12 0M3 19h18M12 13V9M4 11c2.5 2 13.5 2 16 0"/><circle cx="12" cy="6" r="1.5"/></svg>
           <span>Sci-Fi</span>
         </button>
       </div>
     </div>
 
-    <!-- Atmosphere / Lighting Palettes -->
-    <div class="panel-section">
+    <!-- Lighting Palettes -->
+    <div class="control-section">
       <div class="section-label">
-        <span>Lighting Atmosphere</span>
+        <span>Lighting</span>
       </div>
-      <div class="palettes-row">
-        <button class="palette-btn active" data-palette="midnight">
-          <span class="palette-swatch" style="background-color: #00f0ff;"></span>
+      <div class="palettes-row" role="group" aria-label="Lighting palette">
+        <button type="button" class="palette-btn active" data-palette="midnight" aria-pressed="true">
+          <span class="palette-swatch" aria-hidden="true"></span>
           <span>Midnight</span>
         </button>
-        <button class="palette-btn" data-palette="sunset">
-          <span class="palette-swatch" style="background-color: #f59e0b;"></span>
+        <button type="button" class="palette-btn" data-palette="sunset" aria-pressed="false">
+          <span class="palette-swatch" aria-hidden="true"></span>
           <span>Sunset</span>
         </button>
-        <button class="palette-btn" data-palette="daylight">
-          <span class="palette-swatch" style="background-color: #0284c7;"></span>
+        <button type="button" class="palette-btn" data-palette="daylight" aria-pressed="false">
+          <span class="palette-swatch" aria-hidden="true"></span>
           <span>Daylight</span>
         </button>
-        <button class="palette-btn" data-palette="matrix">
-          <span class="palette-swatch" style="background-color: #22c55e;"></span>
+        <button type="button" class="palette-btn" data-palette="matrix" aria-pressed="false">
+          <span class="palette-swatch" aria-hidden="true"></span>
           <span>Matrix</span>
         </button>
-        <button class="palette-btn" data-palette="synthwave">
-          <span class="palette-swatch" style="background-color: #d946ef;"></span>
+        <button type="button" class="palette-btn" data-palette="synthwave" aria-pressed="false">
+          <span class="palette-swatch" aria-hidden="true"></span>
           <span>Synthwave</span>
         </button>
-        <button class="palette-btn" data-palette="blueprint">
-          <span class="palette-swatch" style="background-color: #38bdf8;"></span>
+        <button type="button" class="palette-btn" data-palette="blueprint" aria-pressed="false">
+          <span class="palette-swatch" aria-hidden="true"></span>
           <span>Blueprint</span>
         </button>
       </div>
@@ -138,39 +142,39 @@
 
     <!-- Action Buttons -->
     <div class="action-grid">
-      <button id="btn-toggle-view" class="action-btn primary" title="Align camera and rooftops into a scannable QR code">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-        <span>Align to Scannable QR</span>
+      <button type="button" id="btn-toggle-view" class="action-btn primary" title="Switch between 3D skyline and scannable QR view">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Align to QR</span>
       </button>
 
-      <button id="btn-copy-link" class="action-btn" title="Copy shareable link with current configuration">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"></path></svg>
-        <span>Copy Link</span>
+      <button type="button" id="btn-copy-link" class="action-btn" title="Copy shareable link for current URL, style, and palette">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+        <span id="btn-copy-label">Copy Link</span>
       </button>
 
-      <button id="btn-download" class="action-btn" title="Download high-resolution PNG image">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
+      <button type="button" id="btn-download" class="action-btn" title="Download 2× PNG snapshot">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
         <span>Download PNG</span>
       </button>
     </div>
   </aside>
 
   <!-- Bottom Center Floating Hint Bar -->
-  <div id="floating-hint" class="floating-hint-bar" title="Click to toggle between 3D Skyline and Scannable QR Code">
-    <div id="hint-icon-svg" class="hint-icon">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-    </div>
-    <div style="display: flex; flex-direction: column;">
-      <span id="hint-text-main" class="hint-text">🏙️ Tap city to align into scannable QR</span>
-      <span id="hint-text-sub" class="hint-sub">Or drag to orbit 3D view</span>
-    </div>
-  </div>
+  <button type="button" id="floating-hint" class="floating-hint-bar" title="Toggle 3D skyline and QR code view">
+    <span id="hint-icon-svg" class="hint-icon" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+    </span>
+    <span class="hint-copy">
+      <span id="hint-text-main" class="hint-text">Tap city to align QR</span>
+      <span id="hint-text-sub" class="hint-sub">Drag to orbit · Scroll to zoom</span>
+    </span>
+  </button>
 
   <!-- Toast Notification -->
-  <div id="toast-notice" class="toast-notice">✅ Link copied to clipboard!</div>
+  <div id="toast-notice" class="toast-notice" role="status" aria-live="polite"></div>
 
   <!-- App Script (ES Module) -->
   <script type="module" src="app.js"></script>
-<script src="/fonts/xallace-type.js" defer></script>
+  <script src="/fonts/xallace-type.js" defer></script>
 </body>
 </html>
