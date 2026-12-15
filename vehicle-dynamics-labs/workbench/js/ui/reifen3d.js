@@ -28,7 +28,7 @@
     const T = root.THREE;
     if (!T || !hasWebGL()) {
       container.innerHTML = '<p class="note" style="padding:16px">The 3D view requires WebGL, which is not available in this browser.</p>';
-      return { update() {}, setMode() {}, start() {}, stop() {} };
+      return { update() {}, setMode() {}, dispose() {}, start() {}, stop() {} };
     }
 
     const cPaper = tok('--draw-paper', '#0a101a');
@@ -80,16 +80,59 @@
     sun.position.set(2, 3, 1.5);
     scene.add(sun);
 
-    // Road surface with scrolling grid
-    const CELL = 0.2;
-    const road = new T.Mesh(
-      new T.PlaneGeometry(8, 8),
-      new T.MeshBasicMaterial({ color: tc(cPanel), transparent: true, opacity: 0.72 })
-    );
+    // Road surface with stationary, radially feathered scrolling contact-patch grid
+    const CELL = 0.15;
+    const roadGeo = new T.PlaneGeometry(8, 8);
+    const roadMat = new T.MeshBasicMaterial({ color: tc(cPanel), transparent: true, opacity: 0.72 });
+    const road = new T.Mesh(roadGeo, roadMat);
     road.rotation.x = -Math.PI / 2;
     road.position.y = -0.001;
     scene.add(road);
-    const grid = new T.GridHelper(8, 40, tc(cDim), tc(cCard));
+
+    const gridUniforms = {
+      uColor: { value: tc(cInk) },
+      uOpacity: { value: 0.11 },
+      uCell: { value: CELL },
+      uOffset: { value: new T.Vector2(0, 0) },
+    };
+    const gridGeo = new T.PlaneGeometry(2.6, 2.6);
+    const gridMat = new T.ShaderMaterial({
+      uniforms: gridUniforms,
+      extensions: { derivatives: true },
+      transparent: true,
+      depthWrite: false,
+      vertexShader: [
+        'varying vec2 vXZ;',
+        'void main() {',
+        '  vec4 wp = modelMatrix * vec4(position, 1.0);',
+        '  vXZ = wp.xz;',
+        '  gl_Position = projectionMatrix * viewMatrix * wp;',
+        '}',
+      ].join('\n'),
+      fragmentShader: [
+        'uniform vec3 uColor;',
+        'uniform float uOpacity;',
+        'uniform float uCell;',
+        'uniform vec2 uOffset;',
+        'varying vec2 vXZ;',
+        'void main() {',
+        '  vec2 coord = (vXZ - uOffset) / uCell;',
+        '  vec2 fw = fwidth(coord);',
+        '  vec2 grid = abs(fract(coord - 0.5) - 0.5) / max(fw, vec2(1e-4));',
+        '  float line = 1.0 - min(min(grid.x, grid.y), 1.0);',
+        '  float moire = 1.0 - smoothstep(0.2, 0.5, max(fw.x, fw.y));',
+        '  float r = length(vXZ);',
+        '  float radial = 1.0 - smoothstep(0.22, 1.15, r);',
+        '  radial *= radial;',
+        '  float alpha = line * moire * radial * uOpacity;',
+        '  if (alpha < 0.002) discard;',
+        '  gl_FragColor = vec4(uColor, alpha);',
+        '}',
+      ].join('\n'),
+    });
+    const grid = new T.Mesh(gridGeo, gridMat);
+    grid.rotation.x = -Math.PI / 2;
+    grid.position.y = 0.0005;
     scene.add(grid);
 
     // Inertial frame i0, j0, k0 (fixed)
@@ -322,7 +365,9 @@
       camera.updateProjectionMatrix();
       render();
     }
-    new ResizeObserver(resize).observe(container);
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(container);
+    const reducedMotion = root.matchMedia ? root.matchMedia('(prefers-reduced-motion: reduce)') : null;
 
     function render() {
       controls.update();
@@ -335,7 +380,7 @@
       const dt = Math.min(0.05, (now - (state.last || now)) / 1000);
       state.last = now;
       const s = state.s;
-      if (s) {
+      if (s && !(reducedMotion && reducedMotion.matches)) {
         // Circumferential speed from slip (Table 2.3): driving v/(1 − Sx), braking v·(1 − |Sx|)
         const sx = Math.max(-0.999, Math.min(0.95, s.Sx));
         const vr = sx >= 0 ? s.v / (1 - sx) : s.v * (1 + sx);
@@ -344,16 +389,30 @@
         // Road moves relative to wheel at −v along heading ψ + δ − α
         const course = s.delta - s.alpha;
         const d = s.v * SLOWMO * dt;
-        state.roadX = (state.roadX - d * Math.cos(course)) % CELL;
-        state.roadZ = (state.roadZ + d * Math.sin(course)) % CELL;
-        grid.position.set(state.roadX, 0, state.roadZ);
+        state.roadX = (((state.roadX - d * Math.cos(course)) % CELL) + CELL) % CELL;
+        state.roadZ = (((state.roadZ + d * Math.sin(course)) % CELL) + CELL) % CELL;
+        gridUniforms.uOffset.value.set(state.roadX, state.roadZ);
       }
       render();
       state.raf = requestAnimationFrame(tick);
     }
 
+    function dispose() {
+      state.running = false;
+      cancelAnimationFrame(state.raf);
+      resizeObserver.disconnect();
+      controls.dispose();
+      wheelMeshes.forEach((m) => { spin.remove(m); m.geometry.dispose(); if (m.material) m.material.dispose(); });
+      wheelMeshes = [];
+      roadGeo.dispose();
+      roadMat.dispose();
+      gridGeo.dispose();
+      gridMat.dispose();
+      renderer.dispose();
+    }
+
     return {
-      update, setMode,
+      update, setMode, dispose,
       start() { if (state.running) return; state.running = true; state.last = 0; resize(); state.raf = requestAnimationFrame(tick); },
       stop() { state.running = false; cancelAnimationFrame(state.raf); },
     };
