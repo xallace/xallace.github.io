@@ -4,8 +4,11 @@ body { overflow-x: clip; }
 
 .header-nav-chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
+@media (min-width: 1061px) and (max-width: 1190px) {
+  :root { --app-header-offset: 136px; }
+}
 @media (min-width: 1061px) {
-  .control-col { position: sticky; top: 14px; }
+  .control-col { position: sticky; top: var(--app-header-offset, 88px); }
 }
 
 /* Canvas aspect heights */

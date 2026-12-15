@@ -7,8 +7,11 @@ body { overflow-x: clip; }
 
 .verdict-strip.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
+@media (min-width: 1061px) and (max-width: 1170px) {
+  :root { --app-header-offset: 136px; }
+}
 @media (min-width: 1061px) {
-  .control-col { position: sticky; top: 16px; }
+  .control-col { position: sticky; top: var(--app-header-offset, 88px); }
 }
 
 @media (max-width: 1060px) {

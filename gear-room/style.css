@@ -42,6 +42,10 @@ html.is-embed .site-footer {
   display: none !important;
 }
 
+html.is-embed {
+  --app-header-offset: 16px;
+}
+
 /* Split layout: generous 3D viewport left, sticky parameter panel right */
 .gear-layout {
   grid-template-columns: minmax(0, 1.52fr) minmax(300px, 376px);
@@ -49,7 +53,7 @@ html.is-embed .site-footer {
 @media (min-width: 1061px) {
   .gear-layout > .control-col {
     position: sticky;
-    top: 16px;
+    top: var(--app-header-offset, 88px);
     align-self: start;
   }
 }

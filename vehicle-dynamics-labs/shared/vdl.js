@@ -183,8 +183,21 @@
     if (typeof document === 'undefined') return;
     const cols = Array.from(document.querySelectorAll('.split-layout > .control-col'));
     if (!cols.length) return;
-    const pad = 16;
-    const items = cols.map((col) => ({ col, top: pad }));
+    const headerEl = document.querySelector('.app-header');
+    const bottomPad = 16;
+    const getTopPad = () => {
+      if (headerEl) {
+        const hcs = getComputedStyle(headerEl);
+        if (hcs.position === 'sticky' && hcs.display !== 'none') {
+          const h = Math.round(headerEl.getBoundingClientRect().height);
+          const t = parseFloat(hcs.top) || 0;
+          if (h > 0) return Math.round(t + h + 10);
+        }
+      }
+      const cssOff = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--app-header-offset'));
+      return Number.isFinite(cssOff) && cssOff > 0 ? Math.round(cssOff) : bottomPad;
+    };
+    const items = cols.map((col) => ({ col, top: getTopPad() }));
     let lastY = window.scrollY;
     const update = (reset) => {
       const y = window.scrollY;
@@ -192,21 +205,22 @@
       lastY = y;
       const wide = window.innerWidth > 1060;
       const vh = window.innerHeight;
+      const topPad = getTopPad();
       for (const it of items) {
         if (!wide) {
           it.col.style.top = '';
-          it.top = pad;
+          it.top = topPad;
           continue;
         }
         if (!it.col.offsetParent) {
-          it.top = pad;
-          it.col.style.top = pad + 'px';
+          it.top = topPad;
+          it.col.style.top = topPad + 'px';
           continue;
         }
         const ch = it.col.offsetHeight;
-        const minTop = vh - ch - pad;
-        if (minTop >= pad || y <= 0) it.top = pad;
-        else it.top = reset ? pad : Math.max(minTop, Math.min(pad, it.top - dy));
+        const minTop = vh - ch - bottomPad;
+        if (minTop >= topPad || y <= 0) it.top = topPad;
+        else it.top = reset ? topPad : Math.max(minTop, Math.min(topPad, it.top - dy));
         it.col.style.top = Math.round(it.top) + 'px';
       }
     };
@@ -216,6 +230,7 @@
     if (typeof ResizeObserver !== 'undefined') {
       const ro = new ResizeObserver(() => update(false));
       for (const it of items) ro.observe(it.col);
+      if (headerEl) ro.observe(headerEl);
     }
     update(true);
   }

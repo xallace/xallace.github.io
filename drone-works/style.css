@@ -3,7 +3,7 @@
    Accent: ochre (on <html data-accent>). Status colours (ok / fail / warn / info) only with a word. */
 
 :root {
-  --fill-strong: rgba(233, 237, 245, 0.12);   /* text-main at 12 % */
+  --fill-strong: color-mix(in srgb, var(--text-main) 12%, transparent);   /* text-main at 12 % */
   --shadow: rgba(0, 0, 0, 0.28);
 }
 * { box-sizing: border-box; }

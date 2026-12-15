@@ -24,11 +24,15 @@ body {
   text-align: left;
 }
 
+@media (min-width: 1061px) and (max-width: 1305px) {
+  :root { --app-header-offset: 136px; }
+}
+
 .sticky-controls {
   position: sticky;
-  top: 14px;
+  top: var(--app-header-offset, 88px);
   align-self: start;
-  max-height: calc(100vh - 28px);
+  max-height: calc(100vh - var(--app-header-offset, 88px) - 16px);
   overflow-y: auto;
 }
 

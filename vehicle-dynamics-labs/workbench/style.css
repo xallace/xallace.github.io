@@ -51,10 +51,13 @@ body { overflow-x: clip; }
 }
 
 /* Parameter sidebar */
+@media (min-width: 1061px) and (max-width: 1395px) {
+  :root { --app-header-offset: 136px; }
+}
 .params {
   position: sticky;
-  top: 14px;
-  max-height: calc(100vh - 28px);
+  top: var(--app-header-offset, 88px);
+  max-height: calc(100vh - var(--app-header-offset, 88px) - 16px);
   overflow-y: auto;
   background: var(--bg-card-solid);
   border: 1px solid var(--border);

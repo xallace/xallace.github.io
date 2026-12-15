@@ -3,10 +3,13 @@
 
 body { overflow-x: clip; }
 
+@media (min-width: 1061px) and (max-width: 1375px) {
+  :root { --app-header-offset: 136px; }
+}
 @media (min-width: 1061px) {
   .split-layout > .control-col {
     position: sticky;
-    top: 16px;
+    top: var(--app-header-offset, 88px);
     align-self: start;
   }
 }

@@ -1,5 +1,5 @@
-/* Vehicle Dynamics Labs · shared app rules. Tokens and components come from /design/xallace-ui.css;
-   only layout helpers live here (no new colours or fonts). */
+/* Vehicle Dynamics Labs · v2.0 Apple HIG Layout Layer
+   Drop-in replacement for /vehicle-dynamics-labs/shared/vdl.css */
 body { overflow-x: clip; }
 .brand-text .sub-tag { display: inline-block; white-space: nowrap; }
 @media (max-width: 640px) {
@@ -10,82 +10,86 @@ body { overflow-x: clip; }
 @media (min-width: 1061px) {
   .split-layout > .control-col {
     position: sticky;
-    top: 16px;
+    top: var(--app-header-offset, 88px);
     align-self: start;
   }
 }
 
-.control-col > .panel-card { transition: border-color 0.2s ease; }
-
-.view.active { animation: vdlViewIn 0.22s ease both; }
+.view.active { animation: vdlViewIn 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 @keyframes vdlViewIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
 }
 
-.plate-canvas.xtall { height: 660px; }
-.plate-canvas.tall { height: 520px; }
-.plate-canvas.mid { height: 440px; }
-.plate-canvas.short { height: 280px; }
+.plate-canvas.xtall { height: 560px; }
+.plate-canvas.tall { height: 420px; }
+.plate-canvas.mid { height: 320px; }
+.plate-canvas.short { height: 240px; }
 @media (max-width: 640px) {
-  .plate-canvas.xtall { height: 700px; }
-  .plate-canvas.tall { height: 560px; }
-  .plate-canvas.mid { height: 420px; }
-  .plate-canvas.short { height: 240px; }
+  .plate-canvas.xtall { height: 420px; }
+  .plate-canvas.tall { height: 340px; }
+  .plate-canvas.mid { height: 280px; }
+  .plate-canvas.short { height: 220px; }
 }
+
 .verdict-strip.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 1060px) { .verdict-strip.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-.about-sheet { max-width: 920px; margin: 0 auto; }
-.about-sheet + .about-sheet { margin-top: 14px; }
+.about-sheet { max-width: 960px; margin: 0 auto; }
+.about-sheet + .about-sheet { margin-top: 16px; }
 .formula {
-  font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-main);
-  background: var(--bg-panel); border: 1px solid var(--border-soft); border-radius: var(--radius-sm);
-  padding: 8px 10px; margin: 8px 0; overflow-x: auto; white-space: pre;
+  font-family: var(--font-mono); font-size: 0.8rem;
+  color: color-mix(in srgb, var(--text-main) 88%, var(--st-info));
+  background: var(--draw-paper); border: 1px solid color-mix(in srgb, var(--st-info) 24%, transparent); border-radius: var(--radius-md);
+  padding: 14px 16px; margin: 12px 0; overflow-x: auto; white-space: pre; line-height: 1.62;
 }
 .field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
 .field-row.one { grid-template-columns: minmax(0, 1fr); }
 .check-table td:first-child, .check-table th:first-child { text-align: left; }
 .check-table td { white-space: nowrap; padding-left: 14px; }
 .check-table td.wrap { white-space: normal; text-align: left; font-family: var(--font-ui); font-weight: 400; }
-.legend-note { font-size: 0.75rem; color: var(--text-muted); margin: 6px 14px 10px; }
+.legend-note { font-size: 0.76rem; color: var(--text-muted); margin: 10px 4px 2px; line-height: 1.5; }
 .play-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
-/* hub */
-@keyframes vdlCardIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.lab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--gap); }
+/* Hub Cards · Concentric HIG Obsidian Stage */
+.lab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
 .lab-card {
-  display: flex; flex-direction: column; gap: 8px;
-  border: 1px solid var(--border); border-top: 2px solid var(--accent-line);
-  border-radius: var(--radius-lg); background: var(--bg-card-solid);
-  padding: 0 0 14px; overflow: hidden; color: inherit; text-decoration: none;
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, background-color 0.22s ease;
-  animation: vdlCardIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+  display: flex; flex-direction: column; gap: 10px;
+  border: 1px solid var(--border-soft);
+  border-radius: 22px;
+  background: var(--bg-card-solid);
+  padding: 12px 12px 16px;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease;
 }
-.lab-card:nth-child(1) { animation-delay: 0ms; }
-.lab-card:nth-child(2) { animation-delay: 45ms; }
-.lab-card:nth-child(3) { animation-delay: 90ms; }
-.lab-card:nth-child(4) { animation-delay: 135ms; }
-.lab-card:nth-child(5) { animation-delay: 180ms; }
 .lab-card:hover, .lab-card:focus-visible {
   transform: translateY(-3px);
-  border-color: var(--border-strong);
-  border-top-color: var(--accent);
+  border-color: var(--accent);
 }
-.lab-card canvas { display: block; width: 100%; height: 150px; background: var(--draw-paper); border-bottom: 1px solid var(--border-soft); }
-.lab-card h2 { font-family: var(--font-display); font-size: 1.25rem; font-weight: 400; margin: 4px 16px 0; transition: color 0.2s ease; }
+.lab-card canvas {
+  display: block; width: 100%; height: 170px;
+  border-radius: 14px;
+  background: radial-gradient(circle at 25% 18%, #15233d 0%, #091120 60%, #050912 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.lab-card h2 {
+  font-family: var(--font-display); font-size: 1.12rem; font-weight: 400;
+  letter-spacing: 0.005em; margin: 2px 6px 0; transition: color 160ms ease;
+}
 .lab-card:hover h2 { color: var(--accent); }
-.lab-card p { margin: 0 16px; color: var(--text-muted); font-size: 0.86rem; line-height: 1.45; }
-.lab-card .lab-meta { display: flex; gap: 6px; flex-wrap: wrap; margin: 2px 16px 0; }
-.lab-card .lab-try { font-size: 0.8rem; color: var(--text-dim); }
-.hub-intro { max-width: 920px; margin: 0 0 18px; }
+.lab-card p { margin: 0 6px; color: var(--text-muted); font-size: 0.84rem; line-height: 1.5; }
+.lab-card .lab-meta { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 6px; }
+.lab-card .lab-try {
+  font-size: 0.78rem; color: var(--text-dim);
+  padding-top: 8px; margin-top: auto; border-top: 1px solid var(--border-soft);
+}
+.hub-intro { max-width: 820px; margin: 4px 0 22px; }
 .hub-section-head {
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-  margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border-soft);
+  margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border-soft);
 }
 .hub-section-head .plate-heading { margin-bottom: 0; }
 .hub-section-head .pill-btn { margin-left: auto; }
-.hub-section-gap { margin-top: 26px; }
+.hub-section-gap { margin-top: 30px; }
