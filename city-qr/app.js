@@ -95,6 +95,7 @@ window.addEventListener('DOMContentLoaded', () => {
   initEngine();
   bindUIEvents();
   updateUI();
+  updateQrReadout();
 });
 
 function applyPaletteSwatches() {
@@ -106,6 +107,12 @@ function applyPaletteSwatches() {
       swatch.style.backgroundColor = pal.accent;
     }
   });
+}
+
+function updateQrReadout() {
+  const el = document.getElementById('qr-readout');
+  if (!el || !engine || !engine.moduleCount) return;
+  el.textContent = `${engine.moduleCount}×${engine.moduleCount} · ECC H`;
 }
 
 function initEngine() {
@@ -165,6 +172,26 @@ function syncPresetButtons(rawValue) {
   });
 }
 
+function hideShareFallback() {
+  const box = document.getElementById('share-fallback');
+  if (box) box.hidden = true;
+}
+
+function showShareFallback(shareUrl) {
+  const box = document.getElementById('share-fallback');
+  const input = document.getElementById('share-fallback-input');
+  if (!box || !input) return;
+  input.value = shareUrl;
+  box.hidden = false;
+  try {
+    input.focus({ preventScroll: true });
+    input.select();
+    input.setSelectionRange(0, shareUrl.length);
+  } catch (_err) {
+    // Ignore focus/selection error
+  }
+}
+
 function commitInputUrl(rawValue, { updateQr = true } = {}) {
   clearTimeout(debounceTimer);
   debounceTimer = null;
@@ -173,11 +200,16 @@ function commitInputUrl(rawValue, { updateQr = true } = {}) {
   state.url = nextUrl;
 
   if (updateQr && engine && nextUrl !== renderedUrl) {
-    const ok = engine.updateQR(nextUrl);
-    if (ok) {
-      renderedUrl = nextUrl;
-    } else {
-      showToast('Link too long for Level-H QR', 'error');
+    try {
+      const ok = engine.updateQR(nextUrl);
+      if (ok) {
+        renderedUrl = nextUrl;
+        updateQrReadout();
+      } else {
+        showToast('Link too long for Level-H QR', 'error');
+      }
+    } catch (_err) {
+      // Do not break callers if WebGL context is busy
     }
   }
 
@@ -185,40 +217,78 @@ function commitInputUrl(rawValue, { updateQr = true } = {}) {
   syncPresetButtons(rawValue);
 }
 
-async function copyTextToClipboard(text) {
-  if (navigator.clipboard?.writeText && window.isSecureContext) {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch (_err) {
-      // Fall through to execCommand fallback
+/**
+ * Synchronous, Safari/WebKit-safe execCommand('copy') inside the live user gesture.
+ * Uses an in-viewport 2x2 transparent textarea (never offscreen/opacity:0/readOnly)
+ * AND a capture-phase `copy` listener writing `clipboardData.setData('text/plain', text)`.
+ */
+function syncExecCopy(text) {
+  let intercepted = false;
+  const onCopy = (e) => {
+    if (!e.clipboardData) return;
+    e.preventDefault();
+    e.clipboardData.setData('text/plain', text);
+    intercepted = true;
+  };
+  document.addEventListener('copy', onCopy, { capture: true });
+
+  const prevActive = document.activeElement;
+  const selection = window.getSelection?.();
+  const prevRanges = [];
+  if (selection) {
+    for (let i = 0; i < selection.rangeCount; i++) {
+      prevRanges.push(selection.getRangeAt(i).cloneRange());
     }
   }
 
-  const prevActive = document.activeElement;
   const textarea = document.createElement('textarea');
   textarea.value = text;
-  textarea.readOnly = true;
+  textarea.contentEditable = 'true';
   textarea.setAttribute('aria-hidden', 'true');
+  textarea.tabIndex = -1;
   textarea.style.position = 'fixed';
   textarea.style.top = '0';
-  textarea.style.left = '-9999px';
-  textarea.style.opacity = '0';
+  textarea.style.left = '0';
+  textarea.style.width = '2px';
+  textarea.style.height = '2px';
+  textarea.style.padding = '0';
+  textarea.style.border = '0';
+  textarea.style.margin = '0';
+  textarea.style.outline = 'none';
+  textarea.style.boxShadow = 'none';
+  textarea.style.background = 'transparent';
+  textarea.style.opacity = '0.001';
   textarea.style.fontSize = '16px';
   textarea.style.userSelect = 'text';
   textarea.style.webkitUserSelect = 'text';
 
   document.body.appendChild(textarea);
-  let copied = false;
+  let ok = false;
   try {
     textarea.focus({ preventScroll: true });
     textarea.select();
     textarea.setSelectionRange(0, text.length);
-    copied = Boolean(document.execCommand && document.execCommand('copy'));
+    if (selection) {
+      const range = document.createRange();
+      range.selectNodeContents(textarea);
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+    const execOk = Boolean(document.execCommand && document.execCommand('copy'));
+    ok = execOk || intercepted;
   } catch (_err) {
-    copied = false;
+    ok = intercepted;
   } finally {
+    document.removeEventListener('copy', onCopy, { capture: true });
     document.body.removeChild(textarea);
+    if (selection) {
+      try {
+        selection.removeAllRanges();
+        prevRanges.forEach((r) => selection.addRange(r));
+      } catch (_e) {
+        // Ignore selection restore error
+      }
+    }
     if (prevActive && typeof prevActive.focus === 'function') {
       try {
         prevActive.focus({ preventScroll: true });
@@ -227,7 +297,33 @@ async function copyTextToClipboard(text) {
       }
     }
   }
-  return copied;
+  return ok;
+}
+
+/**
+ * Initiates async Clipboard API AND synchronous Safari-safe fallback in the SAME
+ * synchronous click tick so async rejection (e.g. Safari/Firefox NotAllowedError)
+ * never loses user-gesture activation before the fallback runs.
+ */
+function copyTextToClipboard(text) {
+  let asyncPromise = null;
+  if (navigator.clipboard?.writeText && window.isSecureContext) {
+    try {
+      asyncPromise = Promise.resolve(navigator.clipboard.writeText(text)).then(
+        () => true,
+        () => false
+      );
+    } catch (_err) {
+      asyncPromise = null;
+    }
+  }
+
+  const syncOk = syncExecCopy(text);
+
+  if (!asyncPromise) {
+    return Promise.resolve(syncOk);
+  }
+  return asyncPromise.then((asyncOk) => asyncOk || syncOk);
 }
 
 function setMobileDrawerOpen(isOpen) {
@@ -266,6 +362,7 @@ function bindUIEvents() {
     const raw = e.target.value;
     state.url = normalizeUrl(raw);
     syncPresetButtons(raw);
+    hideShareFallback();
 
     clearTimeout(debounceTimer);
     debounceTimer = setTimeout(() => {
@@ -274,6 +371,7 @@ function bindUIEvents() {
         const ok = engine.updateQR(state.url);
         if (ok) {
           renderedUrl = state.url;
+          updateQrReadout();
         } else {
           showToast('Link too long for Level-H QR', 'error');
         }
@@ -291,6 +389,7 @@ function bindUIEvents() {
 
   btnClear.addEventListener('click', () => {
     inpUrl.value = '';
+    hideShareFallback();
     commitInputUrl('', { updateQr: true });
     inpUrl.focus();
     playSound('click');
@@ -302,6 +401,7 @@ function bindUIEvents() {
       const url = btn.getAttribute('data-url');
       if (!url) return;
       inpUrl.value = url;
+      hideShareFallback();
       commitInputUrl(url, { updateQr: true });
       playSound('click');
     });
@@ -312,6 +412,7 @@ function bindUIEvents() {
     btn.addEventListener('click', () => {
       const styleId = validateStyle(btn.getAttribute('data-style'));
       state.style = styleId;
+      hideShareFallback();
       engine.setCityStyle(styleId);
       updateURLParams();
       playSound('click');
@@ -329,6 +430,7 @@ function bindUIEvents() {
     btn.addEventListener('click', () => {
       const pid = validatePalette(btn.getAttribute('data-palette'));
       state.paletteId = pid;
+      hideShareFallback();
       engine.setColorPalette(pid);
       updateURLParams();
       playSound('click');
@@ -352,27 +454,49 @@ function bindUIEvents() {
     engine.toggleViewMode();
   });
 
-  // Copy Link Button
-  btnCopy.addEventListener('click', async () => {
-    // Synchronously flush pending debounce and sync live input/state/URL
-    commitInputUrl(inpUrl.value, { updateQr: true });
-    const shareUrl = buildShareUrl(window.location.href, state);
+  // Copy Link Button — compute shareUrl and initiate clipboard copy FIRST inside
+  // the synchronous click tick before any WebGL/history work or async awaits.
+  btnCopy.addEventListener('click', () => {
+    const rawValue = inpUrl.value;
+    const liveState = {
+      url: normalizeUrl(rawValue),
+      style: state.style,
+      paletteId: state.paletteId
+    };
+    const shareUrl = buildShareUrl(window.location.href, liveState);
 
-    const copied = await copyTextToClipboard(shareUrl);
-    if (copied) {
-      showToast('Link copied');
-      playSound('click');
-      btnCopy.classList.add('copied');
-      if (btnCopyLabel) btnCopyLabel.textContent = 'Copied';
-      clearTimeout(copyLabelTimer);
-      copyLabelTimer = setTimeout(() => {
+    // Trigger both async Clipboard API and synchronous Safari-safe fallback immediately
+    const copyPromise = copyTextToClipboard(shareUrl);
+
+    // Now safely flush debounce, QR update, and history URL sync
+    try {
+      commitInputUrl(rawValue, { updateQr: true });
+    } catch (_err) {
+      // Never abort clipboard feedback if state sync fails
+    }
+
+    copyPromise.then((copied) => {
+      if (copied) {
+        hideShareFallback();
+        showToast('Link copied');
+        playSound('click');
+        btnCopy.classList.add('copied');
+        if (btnCopyLabel) btnCopyLabel.textContent = 'Copied';
+        clearTimeout(copyLabelTimer);
+        copyLabelTimer = setTimeout(() => {
+          copyLabelTimer = null;
+          btnCopy.classList.remove('copied');
+          if (btnCopyLabel) btnCopyLabel.textContent = 'Copy Link';
+        }, 1800);
+      } else {
+        clearTimeout(copyLabelTimer);
         copyLabelTimer = null;
         btnCopy.classList.remove('copied');
         if (btnCopyLabel) btnCopyLabel.textContent = 'Copy Link';
-      }, 1800);
-    } else {
-      showToast('Copy failed — copy URL from address bar', 'error');
-    }
+        showShareFallback(shareUrl);
+        showToast('Press ⌘C / Ctrl+C to copy link', 'error');
+      }
+    });
   });
 
   // Download High-Res Image

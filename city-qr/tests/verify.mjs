@@ -156,20 +156,50 @@ check('TypingMind is completely removed from index.html and README.md', () => {
   assert.equal(/typingmind/i.test(readme), false, 'README.md still mentions TypingMind');
 });
 
-check('index.html uses Design-Freeze v1.0 cyan tokens, clean text, and accessible toast', () => {
+check('index.html uses Precision Lab v1.1 opt-in, clean text, and accessible toast', () => {
   const html = readFileSync(path.join(APP_DIR, 'index.html'), 'utf8');
-  assert.match(html, /<html[^>]+data-accent="cyan"/);
-  assert.match(html, /\/design\/xallace-ui\.css/);
+  assert.match(html, /<html[^>]+data-design="precision-lab"/);
+  assert.equal(/data-accent=/i.test(html), false, 'Precision Lab page must not set data-accent');
+  assert.equal(/\/design\/xallace-ui\.css/i.test(html), false, 'Precision Lab page must not load xallace-ui.css');
   assert.match(html, /<meta[^>]+name="theme-color"[^>]+content="#090d16"/);
   assert.match(html, /<div id="toast-notice"[^>]*role="status"[^>]*aria-live="polite"[^>]*><\/div>/);
+  assert.match(html, /id="share-fallback"/);
   assert.equal(/Three\.js 3D|Live Sync/.test(html), false, 'index.html still has clutter badges');
   assert.equal(/[🏙️🌆🏛️📐🛸📱✅📸]/u.test(html), false, 'index.html still contains UI emojis');
 });
 
-check('app.js has no window.prompt fallback and city-qr.html drops obsolete Metro QR label', () => {
+check('style.css defines all 16 Precision Lab v1.1 tokens and Iosevka Charon Mono readout', () => {
+  const css = readFileSync(path.join(APP_DIR, 'style.css'), 'utf8');
+  const tokens = [
+    ['--bg-app', '#090d16'],
+    ['--bg-panel', '#101927'],
+    ['--bg-card', '#111d2b'],
+    ['--bg-alt', '#0e1722'],
+    ['--border', '#2b394a'],
+    ['--border-subtle', '#223043'],
+    ['--ink', '#edf4ff'],
+    ['--text', '#e7eef9'],
+    ['--muted', '#a4b5cc'],
+    ['--dim', '#8da2bc'],
+    ['--light', '#8496b1'],
+    ['--primary', '#61c5ff'],
+    ['--accent', '#ff846a'],
+    ['--accent-2', '#f4ac63'],
+    ['--ok', '#7fe7b6'],
+    ['--bad', '#ff7b82']
+  ];
+  for (const [name, hex] of tokens) {
+    assert.match(css, new RegExp(`${name}\\s*:\\s*${hex}\\b`, 'i'), `Missing Precision Lab token ${name}: ${hex}`);
+  }
+  assert.match(css, /--xt-mono|Iosevka Charon Mono/i);
+});
+
+check('app.js uses synchronous copy fallback without window.prompt and city-qr.html drops Metro QR', () => {
   const appJs = readFileSync(path.join(APP_DIR, 'app.js'), 'utf8');
   const redirectHtml = readFileSync(path.join(REPO_DIR, 'city-qr.html'), 'utf8');
   assert.equal(/\bprompt\s*\(/.test(appJs), false, 'app.js must not call prompt()');
+  assert.match(appJs, /function syncExecCopy\(/, 'app.js must provide synchronous execCommand fallback');
+  assert.match(appJs, /e\.clipboardData\.setData\('text\/plain'/, 'syncExecCopy must populate clipboardData on copy event');
   assert.equal(/Metro QR/i.test(redirectHtml), false, 'city-qr.html still mentions Metro QR');
 });
 

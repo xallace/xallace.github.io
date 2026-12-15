@@ -16,7 +16,7 @@ Levels: **error** = breaks a hard rule, **warn** = should be fixed, **note** = i
 | dostojewski-presentation | 0 | 4 | 2 | dark-only, tests, lang, back-link |
 | gps-grundlagen | 0 | 0 | 2 | none (Precision Lab app since 13.12.2026, checked against `PRECISION-LAB.md`) |
 | web-cad-studio | 0 | 4 | 4 | dark-only, tests, back-link, palette |
-| city-qr | 0 | 0 | 1 | none (brought in line with v1.0 on 15.12.2026) |
+| city-qr | 0 | 0 | 1 | none (Precision Lab app since 15.12.2026, checked against `PRECISION-LAB.md`) |
 | gravrallye | 0 | 3 | 2 | tests, lang, back-link |
 | iso14405-banana-shaft | 0 | 3 | 2 | wording×2, palette |
 | iso22081-profile-lab | 0 | 3 | 1 | wording×2, palette |
@@ -43,7 +43,7 @@ Levels: **error** = breaks a hard rule, **warn** = should be fixed, **note** = i
 - **note** `ui-css` index.html: not on /design/xallace-ui.css yet (legacy styles, own copy of the tokens)
 
 ### xallace.github.io/city-qr/
-Design-Freeze v1.0 app since 15.12.2026 (`data-accent="cyan"`, `/design/xallace-ui.css`): 0 errors, 0 warnings, 1 note. `12` model checks pass (`node city-qr/tests/verify.mjs`).
+Precision Lab app since 15.12.2026 (`data-design="precision-lab"`), checked against `PRECISION-LAB.md`: 0 errors, 0 warnings, 1 note. `13` model checks pass (`node city-qr/tests/verify.mjs`).
 - **note** `palette` city-engine.js: 86 hard-coded colour(s) outside the palette (3D scene & lighting palettes): #38bdf8×3, #00f0ff×2, #070a12×2, #1e293b×2, #180e1a×2, #22c55e×2
 
 ### cycloid-simulation

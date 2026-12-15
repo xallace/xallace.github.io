@@ -94,7 +94,7 @@ python -m http.server 8080
 ```text
 city-qr/
 ├── index.html          # Web app container, floating HUD & control panel
-├── style.css           # Design-Freeze v1.0 cyan theme, scanner HUD reticle, responsive layout
+├── style.css           # Precision Lab v1.1 theme, scanner HUD reticle, responsive layout
 ├── model.js            # Pure state, validation & share-URL helpers
 ├── app.js              # State manager, URL debounce, presets, Web Audio synth, QR framing insets
 ├── city-engine.js      # Three.js procedural city generator, style kits, QR builder, morph engine

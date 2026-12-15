@@ -1,14 +1,13 @@
 <!DOCTYPE html>
-<html lang="en" data-accent="cyan">
+<html lang="en" data-design="precision-lab">
 <head>
   <meta charset="UTF-8">
   <link rel="stylesheet" href="/fonts/xallace-type.css">
-  <link rel="stylesheet" href="/design/xallace-ui.css">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#090d16">
   <title>City QR — 3D Skyline QR Generator</title>
   <meta name="description" content="Enter any link to build a 3D skyline that aligns into a scannable Level-H QR code.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111722'/%3E%3Crect x='5' y='5' width='8' height='8' rx='1.5' fill='none' stroke='%2356a8e4' stroke-width='2.2'/%3E%3Crect x='19' y='5' width='8' height='8' rx='1.5' fill='none' stroke='%2356a8e4' stroke-width='2.2'/%3E%3Crect x='5' y='19' width='8' height='8' rx='1.5' fill='none' stroke='%2356a8e4' stroke-width='2.2'/%3E%3Crect x='19' y='19' width='3.5' height='3.5' rx='.6' fill='%2356a8e4'/%3E%3Crect x='23.5' y='23.5' width='3.5' height='3.5' rx='.6' fill='%2356a8e4'/%3E%3Crect x='19' y='23.5' width='3.5' height='3.5' rx='.6' fill='%2356a8e4' opacity='.5'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23101927'/%3E%3Crect x='5' y='5' width='8' height='8' rx='1.5' fill='none' stroke='%2361c5ff' stroke-width='2.2'/%3E%3Crect x='19' y='5' width='8' height='8' rx='1.5' fill='none' stroke='%2361c5ff' stroke-width='2.2'/%3E%3Crect x='5' y='19' width='8' height='8' rx='1.5' fill='none' stroke='%2361c5ff' stroke-width='2.2'/%3E%3Crect x='19' y='19' width='3.8' height='3.8' rx='.8' fill='%23ff846a'/%3E%3Crect x='23.5' y='23.5' width='3.5' height='3.5' rx='.6' fill='%2361c5ff'/%3E%3Crect x='19' y='23.5' width='3.5' height='3.5' rx='.6' fill='%2361c5ff' opacity='.5'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 
   <!-- Vendor Libraries (bundled locally) -->
@@ -32,7 +31,7 @@
   <!-- Top-Left Brand Header -->
   <header class="brand-header">
     <div class="brand-row">
-      <a href="../index.html#projects" class="pill-btn back-chip" title="Back to portfolio" aria-label="Back to portfolio">
+      <a href="../index.html#projects" class="back-chip" title="Back to portfolio" aria-label="Back to portfolio">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
         <span>Portfolio</span>
       </a>
@@ -53,7 +52,7 @@
 
   <!-- Mobile Toggle Button -->
   <button type="button" id="mobile-toggle" class="mobile-toggle-btn" aria-label="Toggle controls" aria-expanded="false" aria-controls="control-panel">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="var(--bg-card-solid)"/><circle cx="15" cy="17" r="2.5" fill="var(--bg-card-solid)"/></svg>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="var(--bg-card)"/><circle cx="15" cy="17" r="2.5" fill="var(--bg-card)"/></svg>
   </button>
 
   <!-- Floating Control Panel (Top Right on Desktop, Bottom Sheet on Mobile) -->
@@ -62,6 +61,7 @@
     <div class="control-section">
       <div class="section-label">
         <label for="inp-url">Link</label>
+        <span id="qr-readout" class="qr-readout" title="QR matrix modules and error correction level">29×29 · ECC H</span>
       </div>
       <div class="input-row">
         <input type="text" id="inp-url" class="url-input" placeholder="https://example.com" spellcheck="false" autocomplete="off">
@@ -156,6 +156,12 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
         <span>Download PNG</span>
       </button>
+    </div>
+
+    <!-- Inline Manual Copy Fallback (shown only if browser blocks both clipboard APIs) -->
+    <div id="share-fallback" class="share-fallback" hidden>
+      <label for="share-fallback-input" class="share-fallback-label">Copy share link</label>
+      <input type="text" id="share-fallback-input" class="share-fallback-input" readonly>
     </div>
   </aside>
 
