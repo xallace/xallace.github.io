@@ -200,6 +200,7 @@ check('app.js uses synchronous copy fallback without window.prompt and city-qr.h
   assert.equal(/\bprompt\s*\(/.test(appJs), false, 'app.js must not call prompt()');
   assert.match(appJs, /function syncExecCopy\(/, 'app.js must provide synchronous execCommand fallback');
   assert.match(appJs, /e\.clipboardData\.setData\('text\/plain'/, 'syncExecCopy must populate clipboardData on copy event');
+  assert.equal(/selectNodeContents/.test(appJs), false, 'syncExecCopy must not wipe textarea selection with selectNodeContents');
   assert.equal(/Metro QR/i.test(redirectHtml), false, 'city-qr.html still mentions Metro QR');
 });
 

@@ -243,7 +243,6 @@ function syncExecCopy(text) {
 
   const textarea = document.createElement('textarea');
   textarea.value = text;
-  textarea.contentEditable = 'true';
   textarea.setAttribute('aria-hidden', 'true');
   textarea.tabIndex = -1;
   textarea.style.position = 'fixed';
@@ -268,12 +267,6 @@ function syncExecCopy(text) {
     textarea.focus({ preventScroll: true });
     textarea.select();
     textarea.setSelectionRange(0, text.length);
-    if (selection) {
-      const range = document.createRange();
-      range.selectNodeContents(textarea);
-      selection.removeAllRanges();
-      selection.addRange(range);
-    }
     const execOk = Boolean(document.execCommand && document.execCommand('copy'));
     ok = execOk || intercepted;
   } catch (_err) {
