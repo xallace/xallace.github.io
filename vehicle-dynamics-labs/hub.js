@@ -39,10 +39,17 @@
       tries: 'Try: select Vehicle 8 (oversteering) and sweep speed toward vcrit.', draw: drawWbHandling }
   ];
 
-  const ALL = [...LABS, ...WORKBENCH];
+  const ALL = [...WORKBENCH, ...LABS];
 
-  const labGrid = document.getElementById('lab-grid');
-  labGrid.innerHTML = LABS.map((l) => {
+  const wbCards = WORKBENCH.map((m) => `<a class="lab-card" href="${m.href}" data-accent="${m.accent}" id="card-${m.id}">
+      <canvas aria-hidden="true"></canvas>
+      <h2>${m.title}</h2>
+      <div class="lab-meta"><span class="chip">${m.badge}</span><span class="chip">${m.sec}</span></div>
+      <p>${m.text}</p>
+      <p class="lab-try">${m.tries}</p>
+    </a>`);
+
+  const labCards = LABS.map((l) => {
     const tag = l.ready ? 'a' : 'div', href = l.ready ? ` href="${l.id}/"` : '';
     return `<${tag} class="lab-card"${href} data-accent="${l.accent}" id="card-${l.id}">
       <canvas aria-hidden="true"></canvas>
@@ -51,16 +58,10 @@
       <p>${l.text}</p>
       <p class="lab-try">${l.tries}</p>
     </${tag}>`;
-  }).join('');
+  });
 
-  const wbGrid = document.getElementById('workbench-grid');
-  wbGrid.innerHTML = WORKBENCH.map((m) => `<a class="lab-card" href="${m.href}" data-accent="${m.accent}" id="card-${m.id}">
-      <canvas aria-hidden="true"></canvas>
-      <h2>${m.title}</h2>
-      <div class="lab-meta"><span class="chip">${m.badge}</span><span class="chip">${m.sec}</span></div>
-      <p>${m.text}</p>
-      <p class="lab-try">${m.tries}</p>
-    </a>`).join('');
+  const labGrid = document.getElementById('lab-grid');
+  labGrid.innerHTML = [...wbCards, ...labCards].join('');
 
   const phase = Object.fromEntries(ALL.map((l, i) => [l.id, 1.4 + i * 0.9]));
   let hovered = null;

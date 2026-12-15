@@ -85,11 +85,14 @@ body { overflow-x: clip; }
   font-size: 0.78rem; color: var(--text-dim);
   padding-top: 8px; margin-top: auto; border-top: 1px solid var(--border-soft);
 }
-.hub-intro { max-width: 820px; margin: 4px 0 22px; }
 .hub-section-head {
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-  margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border-soft);
+  margin: 0 0 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border-soft);
 }
 .hub-section-head .plate-heading { margin-bottom: 0; }
 .hub-section-head .pill-btn { margin-left: auto; }
-.hub-section-gap { margin-top: 30px; }
+@media (max-width: 640px) { .hub-section-head .pill-btn { margin-left: 0; } }
+.hub-footer-note {
+  margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--border-soft);
+}
+.hub-intro { max-width: 960px; margin: 0; }
