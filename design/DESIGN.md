@@ -1,13 +1,14 @@
-# xallace design freeze · v1.1
+# xallace design freeze · v2.0
 
-**Status:** frozen since 21.11.2026, v1.1 since 13.12.2026 · **Owner:** Walter Lehn · **Applies to:** every app and page on
+**Status:** frozen since 21.11.2026, v2.0 (HIG Liquid Glass) since 15.12.2026 (Walter's OK) · **Owner:** Walter Lehn · **Applies to:** every app and page on
 `xallace.github.io` (the hub repo, its subfolders and the separate app repos served under it).
 
 Read this before building or changing a portfolio app, whether you are Claude, agy or anyone else.
 
 | File | Purpose |
 |---|---|
-| [`xallace-ui.css`](xallace-ui.css) | Frozen tokens and base components. Every new app loads it. |
+| [`xallace-ui.css`](xallace-ui.css) | Frozen v2.0 tokens and base components (HIG Liquid Glass chrome + opaque obsidian content). Every new app loads it. |
+| [`xallace-home-hig.css`](xallace-home-hig.css) | Liquid Glass v2.0 override loaded by `/index.html`; harmonizes the hub with v2.0 while keeping coral `--accent` (`#FF846A`) distinct from cyan `--primary` (`#38bdf8`). |
 | [`index.html`](index.html) | Living style guide, served at `https://xallace.github.io/design/` (not linked from the hub). |
 | [`template/`](template/) | Starter app: copy it to start a new app. |
 | [`check.mjs`](check.mjs) | Compliance check. Run it before every push. |
@@ -66,21 +67,22 @@ CSS are missing; that is accepted. Test with a local server that maps `/` to the
 
 | Group | Tokens |
 |---|---|
-| Surfaces | `--bg-app #090d16` · `--bg-panel #0f151f` · `--bg-card-solid #111722` · `--bg-glass` · `--bg-hover` |
-| Text | `--text-main #e9edf5` · `--text-muted #a8b3c5` · `--text-dim #7f8b9f` · `--on-accent #111722` (text on accent fills) |
-| Lines | `--border` (0.19) · `--border-soft` (0.11) · `--border-strong` (accent 0.55) |
-| Status, fixed | `--st-ok #58b691` · `--st-fail #ff695d` · `--st-warn #ed864b` · `--st-info #56a8e4` and the matching `--ok-bg`, `--fail-bg`, `--warn-bg`, `--info-bg` |
-| Drawing | `--draw-paper #0a101a` · `--draw-grid` · `--draw-ink #e9edf5` · `--draw-ink-soft #a8b3c5` · `--draw-dim #7f8b9f` · `--draw-part-fill` |
+| Surfaces | `--bg-app #060911` · `--bg-panel #141c2e` · `--bg-card-solid #0d1320` · `--bg-glass` (`rgba(16, 24, 42, 0.68)`) · `--bg-hover` |
+| Liquid Glass (chrome only) | `--glass-border` (0.20) · `--glass-highlight` · `--glass-shadow` · `--glass-blur` (`blur(24px) saturate(180%)`) |
+| Text | `--text-main #f5f7fa` · `--text-muted #a1aec4` · `--text-dim #73829c` · `--on-accent #04101c` (text on accent fills) |
+| Lines | `--border` (0.14) · `--border-soft` (0.09) · `--border-strong` (accent 0.55) |
+| Status, fixed | `--st-ok #34d399` · `--st-fail #fb7185` · `--st-warn #fbbf24` · `--st-info #38bdf8` and the matching `--ok-bg`, `--fail-bg`, `--warn-bg`, `--info-bg` |
+| Drawing | `--draw-paper #070d1a` · `--draw-grid` · `--draw-ink #e2e8f0` · `--draw-ink-soft #94a3b8` · `--draw-dim` · `--draw-part-fill` |
 
 **Accent: one per app**, chosen from five, set once on `<html data-accent="…">` (on `<html>`, not on `body`):
 
 | Accent | Value | Typical use |
 |---|---|---|
-| `vermilion` | `#ff7d61` | default; the GD&T labs |
-| `slate` | `#7aa3c8` | drawing and geometry tools |
-| `emerald` | `#58b691` | |
-| `cyan` | `#56a8e4` | |
-| `ochre` | `#ed864b` | |
+| `vermilion` | `#fb7185` | default; the GD&T labs |
+| `slate` | `#94a3b8` | drawing and geometry tools |
+| `emerald` | `#34d399` | |
+| `cyan` | `#38bdf8` | |
+| `ochre` | `#fbbf24` | |
 
 The accent drives active tabs, solid buttons, sliders, focus rings, dimension lines in drawings and links.
 Derived tokens: `--accent`, `--accent-rgb`, `--accent-soft`, `--accent-line`, `--border-strong`.
@@ -107,15 +109,19 @@ No other colours appear in the UI. `#000`/`#fff` are allowed only for print expo
 
 ## 5 · Layout and components
 
-- **Header** (`.app-header`):
+- **Header** (`.app-header`, sticky Liquid Glass capsule):
+  - floating sticky bar (`position: sticky; top: 10px`, `--bg-glass` + `--glass-blur`); `body` uses `overflow-x: clip` so sticky positioning works without horizontal scrollbars;
+  - `--app-header-offset` (`88px` default, `16px` under `html.is-embed`) drives `scroll-padding-top` and sticky sidebar clearance (`top: var(--app-header-offset)` or measured header height) so sticky control panels never collide with the header;
   - `← Portfolio` back chip (`.pill-btn.back-chip`) linking to `https://xallace.github.io/#<group>`;
   - `.brand-badge` with a small line icon;
   - `h1` with a `.sub-tag` (the standard or subject, e.g. `ISO 22081`) and a `.source-ref` line;
-  - `.main-tabs` with numbered tabs `1 · Name`.
-- **Workspace**:
-  - `.workspace` with a maximum width of 1500 px;
+  - `.main-tabs` pill bar with numbered tabs `1 · Name`.
+- **Workspace & surface discipline**:
+  - `.workspace` with a maximum width of `1440 px` (`--content-max`);
+  - Liquid Glass stays strictly on floating navigation/control layers (`.app-header`, `.main-tabs`); content cards (`.plate-card`, `.panel-card`, `.verdict-cell`) use solid opaque `--bg-card-solid` with concentric radii (`20–22 px` cards → `14 px` plates → `10 px` inputs → `999 px` pills);
   - `.split-layout`: **drawing left (`.stage-col`), controls right (`.control-col`)**;
-  - the split stacks below 1060 px; below 640 px everything is one column and the tabs fill the width.
+  - the split stacks below 1060 px; below 640 px everything is one column and the tabs fill the width;
+  - built-in `@media (prefers-contrast: more)` (opaque high-contrast glass fallback) and `@media (prefers-reduced-motion: reduce)`.
 - **No horizontal scroll at 390 px** (phone), and none at 1440 px. Wide tables go in `.table-scroll`.
 - **Components** (see the style guide):
   - `.verdict-strip` / `.verdict-cell.pass|fail|warn|info`;
@@ -170,7 +176,7 @@ No other colours appear in the UI. `#000`/`#fff` are allowed only for print expo
 
 ## 9 · Portfolio hub
 
-- The hub (`/index.html`) keeps its own palette and layout. These rules govern the apps; the hub follows §4 (type) and §3 (dark only).
+- The hub (`/index.html`) keeps its own palette and layout and loads `/design/xallace-home-hig.css` for the v2.0 Liquid Glass header/popovers, concentric radii, and unified self-hosted typography while preserving its coral `--accent` (`#FF846A`) distinct from cyan `--primary` (`#38bdf8`). These rules govern the apps; the hub follows §4 (type) and §3 (dark only).
 - A new app gets a card in the matching tab deck (Technical Design, Simulations, More Projects): `article.project-card` with
   `.serial-code` (e.g. `TD-07`), `.card-title` (optionally `data-tab-title` for a short tab label) and a CSS schematic
   `.<name>-vis` in `style.css`. Card blocks start with a comment indented by exactly 10 spaces.
@@ -225,3 +231,4 @@ node tests/verify.mjs                              # inside the app
 |---|---|---|
 | 1.0 | 21.11.2026 | Freeze. Tokens and components extracted from `iso22081-profile-lab`; five accents; type system from 21.11. (`/fonts/`); style guide, template, `check.mjs`, deviation list. |
 | 1.1 | 13.12.2026 | Second design language Precision Lab (`PRECISION-LAB.md`), opt-in per app with `<html data-design="precision-lab">`; `check.mjs` checks those apps against it. v1.0 stays the default; its look is unchanged. Reference apps: `gps-grundlagen`, `solar-utc-clock`. |
+| 2.0 | 15.12.2026 | HIG Liquid Glass upgrade (Walter's OK): deeper obsidian surface/status/accent token refresh in `xallace-ui.css` (100 % class- & draw-token-compatible); sticky Liquid Glass `.app-header` (`body { overflow-x: clip }`, `--app-header-offset` clearance for sticky sidebars & `html.is-embed`), solid content cards with concentric radii, built-in `prefers-contrast: more` & `prefers-reduced-motion: reduce`, self-hosted `xallace-type` hierarchy, and hub override `xallace-home-hig.css`. |
