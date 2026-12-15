@@ -98,13 +98,12 @@
   }
 
   function init(sec) {
-    const L = UI.tabLayout(sec, {
-      title: 'Part I · Tires',
-      intro: 'Wheel forces and aligning torque according to the extended HSRI tire model (Table 2.3). Adjust slip, slip angle, and camber ' +
-        'and observe the force directions in the 3D view based on Fig. 2.1. The plots compare the model with digitized measurements ' +
-        'from Fig. 2.44 (205/60 R 15 tire, Fz = 4 kN, dry).',
-      src: 'Ch. 2 · Fig. 2.1 (p. 10), Eqs. (2.35)/(2.37), Fig. 2.44 (p. 48), Table 2.3 (p. 51)',
-    });
+    const INTRO = 'Wheel forces and aligning torque according to the extended HSRI tire model (Table 2.3). Adjust slip, slip angle, and camber ' +
+      'and observe the force directions in the 3D view based on Fig. 2.1. The plots compare the model with digitized measurements ' +
+      'from Fig. 2.44 (205/60 R 15 tire, Fz = 4 kN, dry).';
+    const SRC = 'Ch. 2 · Fig. 2.1 (p. 10), Eqs. (2.35)/(2.37), Fig. 2.44 (p. 48), Table 2.3 (p. 51)';
+
+    const L = UI.tabLayout(sec, { title: 'Part I · Tires' });
     kpiEl = L.kpis;
     L.aside.appendChild(el('h3', '', 'Inputs'));
     const pre = UI.presets(L.aside, POINTS, (pt) => { Object.assign(values, pt.p); panel.refresh(); refresh(); });
@@ -124,6 +123,30 @@
     const tools = el('span', 'card-tools');
     vp.previousSibling.appendChild(tools);
     UI.seg(tools, [['rad', 'Forces on wheel (2.1b)'], ['fahrbahn', 'on road (2.1c)']], 'rad', (m) => view.setMode(m));
+
+    const refBtn = el('button', 'reifen-ref-btn', 'Info · Ch. 2 (HSRI) <span class="chev" aria-hidden="true">▾</span>');
+    refBtn.type = 'button';
+    refBtn.setAttribute('aria-expanded', 'false');
+    refBtn.setAttribute('aria-controls', 'reifen-ref-panel');
+    tools.appendChild(refBtn);
+
+    const refPanel = el('div', 'reifen-ref-panel');
+    refPanel.id = 'reifen-ref-panel';
+    refPanel.hidden = true;
+    refPanel.appendChild(el('div', 'ref-title', 'Part I · Tires — Extended HSRI Model'));
+    refPanel.appendChild(el('p', '', INTRO));
+    refPanel.appendChild(el('p', 'src', SRC));
+    vp.parentNode.insertBefore(refPanel, vp);
+
+    const setRefOpen = (open) => {
+      refPanel.hidden = !open;
+      refBtn.setAttribute('aria-expanded', String(open));
+    };
+    refBtn.addEventListener('click', () => setRefOpen(refPanel.hidden));
+    refPanel.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { setRefOpen(false); refBtn.focus(); }
+    });
+
     const box = el('div', 'viewport');
     vp.appendChild(box);
     view = root.KReifen3D.create(box);

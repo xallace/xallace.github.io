@@ -515,8 +515,83 @@ table.checks tr.sect td {
   color: var(--text-main);
 }
 
-/* Part I (#reifen): desktop left vertical KPI rail alongside a taller 3D viewer,
-   top-aligned flush with the right-hand parameter sidebar. */
+/* Part I (#reifen): pack intro/reference into card-header disclosure so the
+   left KPI rail, taller 3D viewer, and right parameter panel sit flush at the top. */
+#tab-reifen > .tab-head {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+#tab-reifen .reifen-ref-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card-solid);
+  color: var(--text-muted);
+  font-family: var(--font-sub);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 9px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+#tab-reifen .reifen-ref-btn:hover {
+  color: var(--text-main);
+  border-color: var(--border-strong);
+  background: var(--bg-hover);
+}
+#tab-reifen .reifen-ref-btn[aria-expanded="true"] {
+  background: var(--accent-soft);
+  border-color: var(--border-strong);
+  color: var(--accent);
+}
+#tab-reifen .reifen-ref-btn .chev {
+  display: inline-block;
+  font-size: 0.66rem;
+  transition: transform 0.15s ease;
+}
+#tab-reifen .reifen-ref-btn[aria-expanded="true"] .chev {
+  transform: rotate(180deg);
+}
+#tab-reifen .reifen-ref-panel {
+  padding: 10px 14px 11px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border-soft);
+  border-left: 3px solid var(--accent);
+}
+#tab-reifen .reifen-ref-panel[hidden] {
+  display: none;
+}
+#tab-reifen .reifen-ref-panel .ref-title {
+  font-family: var(--font-sub);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+#tab-reifen .reifen-ref-panel p {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--text-main);
+  max-width: 920px;
+}
+#tab-reifen .reifen-ref-panel .src {
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  margin-top: 5px;
+}
+
 #tab-reifen .reifen-stage {
   display: grid;
   grid-template-columns: 200px minmax(0, 1fr);
@@ -571,7 +646,7 @@ table.checks tr.sect td {
 #tab-reifen .reifen-viewer .viewport {
   flex: 1 1 auto;
   height: auto;
-  min-height: clamp(500px, 60vh, 560px);
+  min-height: clamp(540px, 70vh, 650px);
 }
 #tab-reifen .reifen-viewer .viewport canvas {
   position: absolute;
@@ -583,7 +658,7 @@ table.checks tr.sect td {
     grid-template-columns: 186px minmax(0, 1fr);
   }
   #tab-reifen .reifen-viewer .viewport {
-    min-height: 490px;
+    min-height: 510px;
   }
 }
 
