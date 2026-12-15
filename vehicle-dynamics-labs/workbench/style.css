@@ -515,10 +515,115 @@ table.checks tr.sect td {
   color: var(--text-main);
 }
 
+/* Part I (#reifen): desktop left vertical KPI rail alongside a taller 3D viewer,
+   top-aligned flush with the right-hand parameter sidebar. */
+#tab-reifen .reifen-stage {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+  min-width: 0;
+}
+#tab-reifen .reifen-stage .kpis {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+#tab-reifen .reifen-stage .kpi {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-top: 1px solid var(--border);
+  border-left: 3px solid var(--border-strong);
+  padding: 6px 10px;
+}
+#tab-reifen .reifen-stage .kpi.ok   { border-left-color: var(--st-ok); }
+#tab-reifen .reifen-stage .kpi.warn { border-left-color: var(--st-warn); }
+#tab-reifen .reifen-stage .kpi.bad  { border-left-color: var(--st-fail); }
+#tab-reifen .reifen-stage .kpi-label {
+  font-size: 0.70rem;
+  line-height: 1.2;
+}
+#tab-reifen .reifen-stage .kpi-value {
+  font-size: 1.18rem;
+  line-height: 1.12;
+  margin-top: 2px;
+}
+#tab-reifen .reifen-stage .kpi-unit {
+  font-size: 0.70rem;
+}
+#tab-reifen .reifen-stage .kpi-sub {
+  font-size: 0.70rem;
+  line-height: 1.25;
+  margin-top: 2px;
+}
+#tab-reifen .reifen-viewer {
+  display: flex;
+  flex-direction: column;
+}
+#tab-reifen .reifen-viewer .card-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+#tab-reifen .reifen-viewer .viewport {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: clamp(500px, 60vh, 560px);
+}
+#tab-reifen .reifen-viewer .viewport canvas {
+  position: absolute;
+  inset: 0;
+}
+
+@media (max-width: 1279px) {
+  #tab-reifen .reifen-stage {
+    grid-template-columns: 186px minmax(0, 1fr);
+  }
+  #tab-reifen .reifen-viewer .viewport {
+    min-height: 490px;
+  }
+}
+
+@media (max-width: 1099px) {
+  #tab-reifen .reifen-stage {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  #tab-reifen .reifen-stage .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+    gap: 10px;
+  }
+  #tab-reifen .reifen-stage .kpi {
+    display: block;
+    border-top: 3px solid var(--border-strong);
+    border-left: 1px solid var(--border);
+    padding: 9px 12px;
+  }
+  #tab-reifen .reifen-stage .kpi.ok   { border-top-color: var(--st-ok);   border-left-color: var(--border); }
+  #tab-reifen .reifen-stage .kpi.warn { border-top-color: var(--st-warn); border-left-color: var(--border); }
+  #tab-reifen .reifen-stage .kpi.bad  { border-top-color: var(--st-fail); border-left-color: var(--border); }
+  #tab-reifen .reifen-stage .kpi-label { font-size: 0.72rem; line-height: 1.25; }
+  #tab-reifen .reifen-stage .kpi-value { font-size: 1.32rem; line-height: 1.15; margin-top: 3px; }
+  #tab-reifen .reifen-stage .kpi-unit  { font-size: 0.72rem; }
+  #tab-reifen .reifen-stage .kpi-sub   { font-size: 0.73rem; line-height: 1.3; }
+  #tab-reifen .reifen-viewer .viewport {
+    flex: none;
+    min-height: 0;
+    height: 410px;
+  }
+}
+
 @media (max-width: 640px) {
   .viewport { height: 300px; }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .kpi-value { font-size: 1.12rem; }
+  #tab-reifen .reifen-stage .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  #tab-reifen .reifen-stage .kpi-value { font-size: 1.12rem; }
+  #tab-reifen .reifen-viewer .viewport { height: 300px; }
   .prow-select { grid-template-columns: minmax(0, 1fr); }
   .card-body { padding: 10px; }
 }

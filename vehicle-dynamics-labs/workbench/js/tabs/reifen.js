@@ -114,9 +114,13 @@
     L.aside.appendChild(el('p', 'note', '<b>Sign convention:</b> Sx &lt; 0 braking. Positive α rotates v toward the −j* side, ' +
       'so lateral force points toward +j*. Positive camber tilts the wheel toward the −j* side, and camber thrust points in that direction.'));
 
-    const vp = UI.card(L.cards, 'Wheel and Road (per Fig. 2.1)', 'The wheel remains stationary while the road moves beneath it in slow motion at −v. ' +
+    const stage = el('div', 'reifen-stage');
+    L.main.insertBefore(stage, L.cards);
+    stage.appendChild(L.kpis);
+
+    const vp = UI.card(stage, 'Wheel and Road (per Fig. 2.1)', 'The wheel remains stationary while the road moves beneath it in slow motion at −v. ' +
       'During braking the wheel spins slower than pure rolling; under a slip angle the grid runs obliquely relative to the wheel. ' +
-      'Ochre: resultant horizontal force. Slate: aligning torque Mz about k*.', 'wide');
+      'Ochre: resultant horizontal force. Slate: aligning torque Mz about k*.', 'reifen-viewer');
     const tools = el('span', 'card-tools');
     vp.previousSibling.appendChild(tools);
     UI.seg(tools, [['rad', 'Forces on wheel (2.1b)'], ['fahrbahn', 'on road (2.1c)']], 'rad', (m) => view.setMode(m));
