@@ -1,6 +1,6 @@
 # Precision Lab · second design language · v1.1
 
-**Status:** adopted 13.12.2026 as the alternative to the design freeze ([`DESIGN.md`](DESIGN.md) v1.1) · **Owner:** Walter Lehn
+**Status:** adopted 13.12.2026 as the alternative to the design freeze ([`DESIGN.md`](DESIGN.md) v2.0) · **Owner:** Walter Lehn
 **Source:** the German guide „Precision Lab – Designsprache für interaktive HTML-Anwendungen“ 1.1 (13.12.2026, six pages).
 This file is the English working version. For the portfolio, readouts use the self-hosted Iosevka Charon Mono (§4).
 
@@ -12,15 +12,16 @@ Choose **Werkraum** (§2.1) for a 3D exhibit. The exhibit uses the same controls
 
 ## 0 · When to use it
 
-- The design freeze v1.0 stays the **default**. An app uses Precision Lab only when Walter chooses it for that app.
+- The design freeze v2.0 stays the **default**. An app uses Precision Lab only when Walter chooses it for that app.
 - An app opts in on every page with `<html lang="en" data-design="precision-lab">`. `check.mjs` then checks it against this file
-  instead of the v1.0 palette and type (§6). Do not mix the two languages in one app.
+  instead of the v2.0 palette and type (§6). Do not mix the two languages in one app.
 - Apps on Precision Lab:
 
 | App | Since | Notes |
 |---|---|---|
 | [`gps-grundlagen/`](https://xallace.github.io/gps-grundlagen/) (GPS Fundamentals · 3D Drone Lab) | 13.12.2026 | Reference app; 0 errors, 0 warnings (notes: shades and 3D scene colours, see [`DEVIATIONS.md`](DEVIATIONS.md)). |
 | [`solar-utc-clock`](https://xallace.github.io/solar-utc-clock/) (Helios & Chronos) | 13.12.2026 | Reference app; 0 errors, 0 warnings, 0 notes. |
+| [`city-qr/`](https://xallace.github.io/city-qr/) (City QR · 3D Metropolis) | 15.12.2026 | 0 errors, 0 warnings, 1 note (3D scene & lighting palettes, see [`DEVIATIONS.md`](DEVIATIONS.md)). |
 
 - **Still binding from `DESIGN.md`:**
   - dark only, UI in English;
@@ -242,12 +243,12 @@ In Precision Lab mode `check.mjs` (from v1.1):
 - **Warns:**
   - if one of the sixteen tokens of §3 is missing or has another value;
   - if no readout uses Iosevka Charon Mono (`--xt-mono`);
-  - if only some pages of an app carry the attribute. The app is then checked against v1.0.
+  - if only some pages of an app carry the attribute. The app is then checked against v2.0.
 - **Notes:**
   - other colour values, as shades;
   - body text not in Segoe UI or system-ui.
 - **Skips:** the `xallace-ui.css`, Libre Caslon and GFS Didot notes.
-- **Unchanged:** all other v1.0 checks.
+- **Unchanged:** all other v2.0 checks.
 
 A new Precision Lab app must pass with **0 errors and 0 warnings**, like any new app.
 

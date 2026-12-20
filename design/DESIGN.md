@@ -3,7 +3,7 @@
 **Status:** frozen since 21.11.2026, v2.0 (HIG Liquid Glass) since 15.12.2026 (Walter's OK) · **Owner:** Walter Lehn · **Applies to:** every app and page on
 `xallace.github.io` (the hub repo, its subfolders and the separate app repos served under it).
 
-Read this before building or changing a portfolio app, whether you are Claude, agy or anyone else.
+Read this before building or changing a portfolio app, whether you are agy, OpenCode, Vector or anyone else.
 
 | File | Purpose |
 |---|---|
@@ -12,7 +12,7 @@ Read this before building or changing a portfolio app, whether you are Claude, a
 | [`index.html`](index.html) | Living style guide, served at `https://xallace.github.io/design/` (not linked from the hub). |
 | [`template/`](template/) | Starter app: copy it to start a new app. |
 | [`check.mjs`](check.mjs) | Compliance check. Run it before every push. |
-| [`DEVIATIONS.md`](DEVIATIONS.md) | Where the existing apps differ from v1.0, as of the freeze. |
+| [`DEVIATIONS.md`](DEVIATIONS.md) | Where the existing apps differ from v2.0, as of the freeze. |
 | [`PRECISION-LAB.md`](PRECISION-LAB.md) | Second design language, for apps Walter picks (opt-in per app). Replaces §3–5 for those apps. |
 | `/fonts/xallace-type.css`, `/fonts/xallace-type.js` | Type system (self-hosted fonts, OFL 1.1), part of the freeze. |
 
@@ -26,7 +26,7 @@ Read this before building or changing a portfolio app, whether you are Claude, a
   - **minor** (1.1): a new token or component;
   - **major** (2.0): a change to the existing look.
 - App-specific CSS is allowed for layout and for parts that exist only in that app. It must use the tokens, not new values.
-- Existing apps made before the freeze are *legacy*. Bring one in line with v1.0 only when Walter asks for that app
+- Existing apps made before the freeze are *legacy*. Bring one in line with v2.0 only when Walter asks for that app
   (see `DEVIATIONS.md`).
 - **Two design languages (v1.1):**
   - This file is the default.
@@ -130,7 +130,7 @@ No other colours appear in the UI. `#000`/`#fff` are allowed only for print expo
   - `.preset-btn`, `.slider-item`, `.field`;
   - `.spec-table`, `.chip.ok|fail|warn|info|not-verified`, `.issue-item`;
   - `.plate-heading`, `.plate-prose`, `.plate-list`, `.sources-footer-box`, `.site-footer`.
-- **Guided tour, if any**: a banner below the header (see `iso22081-profile-lab`), with Prev / Next / ✕ as `.pill-btn`.
+- **Guided tour, if any**: a banner below the header (see separate repo `iso22081-profile-lab`), with Prev / Next / ✕ as `.pill-btn`.
 
 ## 6 · Content
 
@@ -139,7 +139,7 @@ No other colours appear in the UI. `#000`/`#fff` are allowed only for print expo
   `<span class="chip not-verified">not verified</span>`. Never write "according to ISO …" from memory.
 - Do not embed protected texts (standards, textbook pages, Bible translations under copyright). Use your own wording and
   give references.
-- Footer: `Model checks: node tests/verify.mjs` and, where a standard is involved, the sentence *"tests the app's own
+- Footer: `Model checks: node <app-folder>/tests/verify.mjs` and, where a standard is involved, the sentence *"tests the app's own
   formulas, not conformity with the standard"*, plus a link to `xallace.github.io`.
 - Never use the old wording "1967 Book Plate" (text, meta, comments).
 
@@ -155,11 +155,11 @@ No other colours appear in the UI. `#000`/`#fff` are allowed only for print expo
 - **Exports** (SVG/DXF/PDF downloads): keep **light print colours**, black lines on white, ISO 128 line types.
   The dark theme is for the screen only.
 - **three.js**:
-  - vendored, e.g. `vendor/three/three.min.js`;
+  - vendored inside the app, e.g. `<app>/vendor/three/three.min.js`;
   - do not set `renderer.outputEncoding = THREE.sRGBEncoding` (it washes the dark scene out);
   - keep the lights dimmed;
   - background `--draw-paper`, edges as `LineSegments` in ink;
-  - reference: `cycloid-simulation/scene3d.js`;
+  - reference: separate repo `cycloid-simulation/scene3d.js`;
   - provide a fallback (still image plus download link) when WebGL is missing or a model fails to load, as `pla-100.html`
     does.
 
@@ -186,7 +186,7 @@ No other colours appear in the UI. `#000`/`#fff` are allowed only for print expo
 
 ```
 node design/check.mjs <app folder> --browser      # run inside the xallace.github.io clone
-node tests/verify.mjs                              # inside the app
+node <app-folder>/tests/verify.mjs                # model checks (or `node tests/verify.mjs` inside the app)
 ```
 
 - `check.mjs` reports three levels:
@@ -208,7 +208,7 @@ node tests/verify.mjs                              # inside the app
   - light background;
   - rendered body and h1 fonts.
 - **Precision Lab apps** (`data-design="precision-lab"` on every page): checked against `PRECISION-LAB.md` §6.
-  - Its sixteen tokens and the Iosevka Charon Mono readouts are checked instead of the v1.0 palette and type.
+  - Its sixteen tokens and the Iosevka Charon Mono readouts are checked instead of the v2.0 palette and type.
   - The `xallace-ui.css`, Libre Caslon and GFS Didot notes are skipped.
 - A new app must pass with **0 errors and 0 warnings**.
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /* ==========================================================================
-   xallace design check · freeze v1.1 (13.12.2026) · rules: design/DESIGN.md
+   xallace design check · freeze v2.0 (15.12.2026) · rules: design/DESIGN.md
    Apps whose pages all carry <html data-design="precision-lab"> are checked
-   against design/PRECISION-LAB.md instead of the v1.0 palette and type.
+   against design/PRECISION-LAB.md instead of the v2.0 palette and type.
    Usage:
      node design/check.mjs <app folder> [--browser] [--depth N] [--json out.json]
                            [--root <xallace.github.io clone>] [--browser-path <exe>]
@@ -54,7 +54,7 @@ const js = files.filter(f => /\.(m?js)$/i.test(f) && !/\.min\.js$/i.test(f) && p
 const read = f => readFileSync(f, 'utf8');
 const stripComments = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '');
 
-/* ---------- design language: v1.0 freeze or Precision Lab (PRECISION-LAB.md) ---------- */
+/* ---------- design language: v2.0 freeze or Precision Lab (PRECISION-LAB.md) ---------- */
 const PL_TOKENS = {
   '--bg-app': '#090d16', '--bg-panel': '#101927', '--bg-card': '#111d2b', '--bg-alt': '#0e1722',
   '--border': '#2b394a', '--border-subtle': '#223043', '--ink': '#edf4ff', '--text': '#e7eef9',
@@ -64,9 +64,9 @@ const PL_TOKENS = {
 const realPages = html.filter(f => { const t = read(f); return /<head[\s>]/i.test(t) && !/<meta[^>]+http-equiv=["']refresh/i.test(stripComments(t)); });
 const isPL = f => /<html[^>]*\bdata-design=["']precision-lab["']/i.test(read(f));
 const precision = realPages.length > 0 && realPages.every(isPL);
-if (!precision && realPages.some(isPL)) add('warn', 'design', null, 'only some pages carry data-design="precision-lab"; checked against v1.0');
+if (!precision && realPages.some(isPL)) add('warn', 'design', null, 'only some pages carry data-design="precision-lab"; checked against v2.0');
 
-/* ---------- palette from xallace-ui.css (v1.0) or the 16 Precision Lab colours ---------- */
+/* ---------- palette from xallace-ui.css (v2.0) or the 16 Precision Lab colours ---------- */
 const uiCss = path.join(root, 'design', 'xallace-ui.css');
 const palette = new Set();
 const tripletOf = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(',');
@@ -286,8 +286,8 @@ if (flag('--browser')) await browserChecks();
 const order = { error: 0, warn: 1, note: 2 };
 findings.sort((a, b) => order[a.level] - order[b.level] || a.file.localeCompare(b.file));
 const count = l => findings.filter(x => x.level === l).length;
-console.log(`xallace design check v1.1 · ${path.basename(appDir)} · ${html.length} page(s)${precision ? ' · precision-lab' : ''}${flag('--browser') ? ' · browser' : ''}`);
+console.log(`xallace design check v2.0 · ${path.basename(appDir)} · ${html.length} page(s)${precision ? ' · precision-lab' : ''}${flag('--browser') ? ' · browser' : ''}`);
 for (const x of findings) console.log(`  ${x.level.toUpperCase().padEnd(5)} [${x.rule}] ${x.file}: ${x.msg}`);
 console.log(`  → ${count('error')} error(s), ${count('warn')} warning(s), ${count('note')} note(s)`);
-if (opt('--json')) writeFileSync(opt('--json'), JSON.stringify({ app: path.basename(appDir), design: precision ? 'precision-lab' : 'v1.0', findings }, null, 1));
+if (opt('--json')) writeFileSync(opt('--json'), JSON.stringify({ app: path.basename(appDir), design: precision ? 'precision-lab' : 'v2.0', findings }, null, 1));
 process.exit(count('error') ? 1 : 0);

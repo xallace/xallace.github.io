@@ -1,7 +1,7 @@
-# Deviations from design freeze v1.0
+# Deviations from design freeze v2.0
 
-As of 21.11.2026, measured with `node design/check.mjs <app> --browser` (390 and 1440 px, headless Edge).
-These apps were built before the freeze. They are legacy and are brought in line **app by app, only when Walter asks**.
+As of 21.11.2026 (updated 20.12.2026 for v2.0 HIG Liquid Glass), measured with `node design/check.mjs <app> --browser` (390 and 1440 px, headless Edge; newer Hub apps verified with `design/check.mjs` v2.0).
+These legacy apps were built before the freeze and are brought in line **app by app, only when Walter asks**.
 Re-run the check after a fix and update this list in the same commit.
 Apps on the second design language (`data-design="precision-lab"`, since v1.1) are measured against `PRECISION-LAB.md` instead.
 
@@ -9,23 +9,32 @@ Levels: **error** = breaks a hard rule, **warn** = should be fixed, **note** = i
 
 | App | Errors | Warnings | Notes | Rules hit (errors + warnings) |
 |---|---:|---:|---:|---|
+| cad-slide-gehaeuse | 3 | 3 | 1 | fonts×2, dark-only×2, tests, lang *(standalone zero-dependency 16:9 CAD slide)* |
 | engineering-graphics | 0 | 9 | 14 | palette×8, tests |
 | cycloid-simulation | 0 | 6 | 5 | wording×4, back-link, palette |
 | iso1101-straightness | 0 | 5 | 4 | wording×3, back-link, palette |
 | beam-calculator | 0 | 4 | 3 | wording×3, palette |
 | dostojewski-presentation | 0 | 4 | 2 | dark-only, tests, lang, back-link |
-| gps-grundlagen | 0 | 0 | 2 | none (Precision Lab app since 13.12.2026, checked against `PRECISION-LAB.md`) |
 | web-cad-studio | 0 | 4 | 4 | dark-only, tests, back-link, palette |
-| city-qr | 0 | 0 | 1 | none (Precision Lab app since 15.12.2026, checked against `PRECISION-LAB.md`) |
 | gravrallye | 0 | 3 | 2 | tests, lang, back-link |
 | iso14405-banana-shaft | 0 | 3 | 2 | wording×2, palette |
 | iso22081-profile-lab | 0 | 3 | 1 | wording×2, palette |
 | iso2692-mmr-lab | 0 | 3 | 2 | wording×2, palette |
 | iso5459-datum-lab | 0 | 3 | 2 | wording×2, palette |
-| solar-utc-clock | 0 | 0 | 0 | none (Precision Lab app since 13.12.2026) |
 | hub | 0 | 2 | 9 | dark-only, palette |
 | kfz-dynamik | 0 | 2 | 9 | dark-only, palette |
 | sol-system-orrery | 0 | 2 | 3 | back-link, palette |
+| vehicle-dynamics-labs | 0 | 0 | 3 | none (v2.0 compliant, 7 pages; 3 canvas/3D palette notes) |
+| gps-grundlagen | 0 | 0 | 2 | none (Precision Lab app since 13.12.2026, checked against `PRECISION-LAB.md`) |
+| city-qr | 0 | 0 | 1 | none (Precision Lab app since 15.12.2026, checked against `PRECISION-LAB.md`) |
+| drone-works | 0 | 0 | 1 | none (v2.0 compliant; 3D scene palette note) |
+| gear-room | 0 | 0 | 1 | none (v2.0 compliant; 3D scene palette note) |
+| cv | 0 | 0 | 0 | none (v2.0 compliant) |
+| fpv-jm35 | 0 | 0 | 0 | none (v2.0 compliant) |
+| mechanism-labs | 0 | 0 | 0 | none (v2.0 compliant, 4 pages) |
+| pc506-explorer | 0 | 0 | 0 | none (v2.0 compliant) |
+| solar-utc-clock | 0 | 0 | 0 | none (Precision Lab app since 13.12.2026) |
+| suspension-kinematics-lab | 0 | 0 | 0 | none (v2.0 compliant) |
 
 ## Retired
 
@@ -41,6 +50,13 @@ Levels: **error** = breaks a hard rule, **warn** = should be fixed, **note** = i
 - **note** `palette` app.js: 1 hard-coded colour(s) outside the palette (prefer tokens): #fbd×1
 - **note** `palette` diagram-renderer.js: 2 hard-coded colour(s) outside the palette (prefer tokens): #0e141e×1, #151b25×1
 - **note** `ui-css` index.html: not on /design/xallace-ui.css yet (legacy styles, own copy of the tokens)
+
+### xallace.github.io/cad-slide-gehaeuse/
+Standalone zero-dependency 16:9 WebGL CAD presentation slide (self-contained single-file demo with Light/Dark Blueprint toggle; intentionally outside the app shell).
+- **error** `fonts` index.html: does not link `/fonts/xallace-type.css` or `/fonts/xallace-type.js`
+- **error** `dark-only` index.html: light mode / theme toggle code (`data-theme="light"`)
+- **warn** `dark-only`, `tests`, `lang`: standalone slide without `color-scheme: dark`, `tests/`, or `<html lang="en">`
+- **note** `ui-css` index.html: not on `/design/xallace-ui.css`
 
 ### xallace.github.io/city-qr/
 Precision Lab app since 15.12.2026 (`data-design="precision-lab"`), checked against `PRECISION-LAB.md`: 0 errors, 0 warnings, 1 note. `13` model checks pass (`node city-qr/tests/verify.mjs`).
@@ -178,6 +194,13 @@ Precision Lab app since 13.12.2026 (`data-design="precision-lab"`), checked agai
 
 ### solar-utc-clock
 Precision Lab app since 13.12.2026 (redesign 9d40719, `data-design="precision-lab"`): 0 errors, 0 warnings, 0 notes. `13` model checks pass (`node tests/verify.mjs`).
+
+### Newer v2.0-compliant hub apps (0 errors, 0 warnings)
+Checked with `node design/check.mjs <app>` on 20.12.2026:
+- **cv** (`0/0/0`), **fpv-jm35** (`0/0/0`), **mechanism-labs** (`0/0/0`, 4 pages), **pc506-explorer** (`0/0/0`), **suspension-kinematics-lab** (`0/0/0`).
+- **drone-works** (`0/0/1`): `note [palette]` in `app.js` (3D factory scene colours).
+- **gear-room** (`0/0/1`): `note [palette]` in `engine.js` (3D scene colours).
+- **vehicle-dynamics-labs** (`0/0/3`, 7 pages): `note [palette]` in `workbench\js\ui\{chart,controls,reifen3d}.js`.
 
 ### web-cad-studio
 - **warn** `back-link` index.html: no link back to the portfolio
