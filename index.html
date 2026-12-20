@@ -1574,12 +1574,11 @@ html:not(.js) .stage-actions button,html:not(.js) .gesture { display:none; }
         g.panel.hidden=false;
         g.folder.open=true;
         summaryH.push(Math.ceil(g.folder.firstElementChild.getBoundingClientRect().height));
-        if(i===0){
-          for(const e of g.entries)e.button.hidden=false;
-          g.rail.style.alignSelf='start';
-          refDeck=Math.ceil(g.rail.getBoundingClientRect().height);
-          g.rail.style.alignSelf='';
-        }
+        for(const e of g.entries)e.button.hidden=false;
+        g.rail.style.alignSelf='start';
+        const rh=Math.ceil(g.rail.getBoundingClientRect().height);
+        g.rail.style.alignSelf='';
+        if(rh>refDeck)refDeck=rh;
       }
       const maxSummary=Math.max(0,...summaryH);
       lockedPanelHeight=refDeck+maxSummary+2;
