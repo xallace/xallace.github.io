@@ -700,6 +700,50 @@ window.XALLACE_CARDS = /* XALLACE_CARDS_JSON_START */ {
       }
     },
     {
+      "id": "sim-07",
+      "category": "simulations",
+      "featured": false,
+      "serial": "SIM-07 · RUST · WASM · 11 MODULES",
+      "badge": "New · 258 KB WASM · Live",
+      "tabTitle": "Strength of materials",
+      "title": "Strength of Materials Lab · Rust/WASM",
+      "description": "Compute stress states, notch concentration, plasticity and fatigue limits in real time with a zero-import WebAssembly core.",
+      "kicker": "11 Solid Mechanics & Fatigue Modules · 13-Op Rust/WASM · ISO 128 SVG",
+      "notes": "Clean-room solid mechanics and high-cycle fatigue workbench powered by a 258 KB zero-import Rust/WebAssembly engine (<code>fest_wasm.wasm</code>, 13 operations, 19 Rust tests + 22 JS checks): <b>Strain rosettes</b> (45°/60°), <b>Mohr’s circle</b> with rotated element, <b>Hooke’s law</b>, combined <b>shaft loads</b>, <b>Ramberg–Osgood & Ludwik</b> flow curves, <b>Rankine / Tresca / von Mises</b> yield loci, analytical <b>Neuber</b> hyperbolic <code>K_t(r/t)</code> notch curves, <b>Neuber & Dixon–Strannigan</b> plasticity, configurable <b>static proof</b>, <b>Basquin S–N</b> curves, and <b>Haigh</b> mean-stress envelopes (Piecewise, Goodman, Gerber, Soderberg) with 10 nominal alloys, custom-material mode, and B&W ISO 128 SVG export.",
+      "tags": [
+        "Rust / WebAssembly",
+        "Mohr & Yield Loci",
+        "Neuber Kt & Plasticity",
+        "S–N & Haigh Fatigue"
+      ],
+      "metrics": [
+        "11 MODULES",
+        "258 KB WASM",
+        "41 TESTS"
+      ],
+      "links": [
+        {
+          "label": "Open Lab",
+          "href": "https://xallace.github.io/fest-wasm/",
+          "primary": true,
+          "external": true,
+          "icon": "external"
+        },
+        {
+          "label": "Source Code",
+          "href": "https://github.com/xallace/fest-wasm",
+          "primary": false,
+          "external": true,
+          "icon": "none"
+        }
+      ],
+      "media": {
+        "src": "assets/cards/sim-07.webp",
+        "alt": "Strength of Materials Lab · Rust/WASM preview",
+        "fit": "contain"
+      }
+    },
+    {
       "id": "cad-02",
       "category": "simulations",
       "featured": false,
