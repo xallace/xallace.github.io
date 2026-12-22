@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" role="img" aria-labelledby="xc35_title xc35_desc" class="xc35_frame" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<title id="xc35_title">Hash-Gebirge · Interactive SHA-256 Mountain Explorer</title>
+<desc id="xc35_desc">Layered procedural 3D alpine massif generated from 64 SHA-256 hexadecimal summit heights with sunlit amber peaks, shaded ice-blue ridges, glowing coral avalanche marker, 8-register compression grid, and the exact 64-digit skyline waveform of Hallo Welt.</desc>
+<defs>
+<style>@keyframes xc35_pulse{0%,100%{opacity:.52}50%{opacity:1}}
+.xc35_pulse{animation:xc35_pulse 4.4s ease-in-out infinite;}
+@keyframes xc35_sweep{0%{transform:translateX(-280px) skewX(-21deg);opacity:0}12%{opacity:.08}34%{transform:translateX(1220px) skewX(-21deg);opacity:0}100%{transform:translateX(1220px) skewX(-21deg);opacity:0}}
+.xc35_sweep{animation:xc35_sweep 12s ease-in-out infinite;}
+@media (prefers-reduced-motion: reduce){.xc35_frame *{animation:none!important}}</style>
+<clipPath id="xc35_frameClip"><rect width="800" height="800" rx="32"/></clipPath>
+<radialGradient id="xc35_night" cx=".5" cy=".36" r=".78"><stop offset="0" stop-color="#1A3256"/><stop offset="0.34" stop-color="#101E35"/><stop offset="0.68" stop-color="#080F1E"/><stop offset="1" stop-color="#050912"/></radialGradient>
+<radialGradient id="xc35_dusk" cx=".66" cy=".32" r=".52"><stop offset="0" stop-color="#F4AC63" stop-opacity="0.24"/><stop offset="0.45" stop-color="#FF846A" stop-opacity="0.09"/><stop offset="1" stop-color="#0183FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="xc35_pool" cx=".38" cy=".42" r=".56"><stop offset="0" stop-color="#25B2FF" stop-opacity="0.18"/><stop offset="0.54" stop-color="#0D74C1" stop-opacity="0.05"/><stop offset="1" stop-color="#0183FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="xc35_coralGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FF846A" stop-opacity="0.78"/><stop offset="0.45" stop-color="#FF846A" stop-opacity="0.22"/><stop offset="1" stop-color="#FF846A" stop-opacity="0"/></radialGradient>
+<radialGradient id="xc35_sunGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F4AC63" stop-opacity="0.82"/><stop offset="0.42" stop-color="#F4AC63" stop-opacity="0.20"/><stop offset="1" stop-color="#F4AC63" stop-opacity="0"/></radialGradient>
+<linearGradient id="xc35_backRidge" x1="0.5" y1="0" x2="0.5" y2="1"><stop offset="0" stop-color="#355884"/><stop offset="0.48" stop-color="#192D4A"/><stop offset="1" stop-color="#0A1424"/></linearGradient>
+<linearGradient id="xc35_midSun" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E7EEF9"/><stop offset="0.24" stop-color="#A6C8EB"/><stop offset="0.62" stop-color="#3B628D"/><stop offset="1" stop-color="#14253E"/></linearGradient>
+<linearGradient id="xc35_midShade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4B729E"/><stop offset="0.45" stop-color="#1D3352"/><stop offset="1" stop-color="#0A1426"/></linearGradient>
+<linearGradient id="xc35_frontSun" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#FFE0B5"/><stop offset="0.18" stop-color="#C8DCF4"/><stop offset="0.52" stop-color="#4A739E"/><stop offset="1" stop-color="#122138"/></linearGradient>
+<linearGradient id="xc35_frontShade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3D5E87"/><stop offset="0.48" stop-color="#162943"/><stop offset="1" stop-color="#081120"/></linearGradient>
+<linearGradient id="xc35_valley" x1="0.5" y1="0" x2="0.5" y2="1"><stop offset="0" stop-color="#0E1B30" stop-opacity="0.92"/><stop offset="1" stop-color="#050912"/></linearGradient>
+<linearGradient id="xc35_waveFill" x1="0.5" y1="0" x2="0.5" y2="1"><stop offset="0" stop-color="#61C5FF" stop-opacity="0.34"/><stop offset="1" stop-color="#61C5FF" stop-opacity="0.03"/></linearGradient>
+<linearGradient id="xc35_rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3FFFF" stop-opacity="0.55"/><stop offset="0.33" stop-color="#78D7FF" stop-opacity="0.23"/><stop offset="0.67" stop-color="#98BBE6" stop-opacity="0.18"/><stop offset="1" stop-color="#C4F6FF" stop-opacity="0.43"/></linearGradient>
+<linearGradient id="xc35_satin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.42"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+</defs>
+<g clip-path="url(#xc35_frameClip)">
+<rect x="0" y="0" width="800" height="800" rx="32" fill="url(#xc35_night)"/>
+<rect x="0" y="0" width="800" height="800" rx="32" fill="url(#xc35_pool)"/>
+<rect x="0" y="0" width="800" height="800" rx="32" fill="url(#xc35_dusk)"/>
+<rect x="16" y="16" width="768" height="768" rx="17" fill="#DEECFF" stroke="#B9E3FF" stroke-width="1.35" fill-opacity=".046" stroke-opacity=".19"/>
+<rect x="19" y="19" width="762" height="762" rx="14" stroke="#030B18" stroke-width="1" opacity="0.54"/>
+<path d="M0 -404.8 800 20.8M0 -344.8 800 80.8M0 -284.8 800 140.8M0 -224.8 800 200.8M0 -164.8 800 260.8M0 -104.8 800 320.8M0 -44.8 800 380.8M0 15.2 800 440.8M0 75.2 800 500.8M0 135.2 800 560.8M0 195.2 800 620.8M0 255.2 800 680.8M0 315.2 800 740.8M0 375.2 800 800.8M0 435.2 800 860.8M0 495.2 800 920.8M0 555.2 800 980.8M0 615.2 800 1040.8M0 675.2 800 1100.8M0 735.2 800 1160.8M0 795.2 800 1220.8M0 20.8 800 -404.8M0 80.8 800 -344.8M0 140.8 800 -284.8M0 200.8 800 -224.8M0 260.8 800 -164.8M0 320.8 800 -104.8M0 380.8 800 -44.8M0 440.8 800 15.2M0 500.8 800 75.2M0 560.8 800 135.2M0 620.8 800 195.2M0 680.8 800 255.2M0 740.8 800 315.2M0 800.8 800 375.2M0 860.8 800 435.2M0 920.8 800 495.2M0 980.8 800 555.2M0 1040.8 800 615.2M0 1100.8 800 675.2M0 1160.8 800 735.2M0 1220.8 800 795.2" stroke="#48C8FF" stroke-width="1" opacity="0.045"/>
+
+<!-- Alpine sky starfield -->
+<g fill="#EDF4FF">
+  <circle cx="96" cy="94" r="1.4" opacity="0.65"/><circle cx="174" cy="76" r="1.1" opacity="0.45"/>
+  <circle cx="268" cy="118" r="1.4" opacity="0.55"/><circle cx="384" cy="82" r="1.2" opacity="0.5"/>
+  <circle cx="524" cy="96" r="1.5" opacity="0.65"/><circle cx="678" cy="108" r="1.3" opacity="0.55"/>
+  <circle cx="718" cy="186" r="1.2" opacity="0.4"/><circle cx="118" cy="182" r="1.1" opacity="0.45"/>
+</g>
+
+<!-- Upper-left 8-register / 64-bit compression matrix schematic -->
+<g transform="translate(64 78)" opacity="0.86">
+  <rect x="0" y="0" width="184" height="68" rx="10" fill="#090D16" fill-opacity="0.72" stroke="#2B394A" stroke-width="1.2"/>
+  <path d="M23 12v44M46 12v44M69 12v44M92 12v44M115 12v44M138 12v44M161 12v44" stroke="#2B394A" stroke-width="1" opacity="0.7"/>
+  <!-- Unflipped bits (ice blue) & avalanche diffs (coral) -->
+  <g fill="#61C5FF" opacity="0.78">
+    <rect x="8" y="15" width="9" height="4" rx="1"/><rect x="31" y="15" width="9" height="4" rx="1"/><rect x="77" y="15" width="9" height="4" rx="1"/><rect x="123" y="15" width="9" height="4" rx="1"/><rect x="167" y="15" width="9" height="4" rx="1"/>
+    <rect x="8" y="25" width="9" height="4" rx="1"/><rect x="54" y="25" width="9" height="4" rx="1"/><rect x="100" y="25" width="9" height="4" rx="1"/><rect x="146" y="25" width="9" height="4" rx="1"/>
+    <rect x="31" y="35" width="9" height="4" rx="1"/><rect x="77" y="35" width="9" height="4" rx="1"/><rect x="123" y="35" width="9" height="4" rx="1"/>
+    <rect x="8" y="45" width="9" height="4" rx="1"/><rect x="54" y="45" width="9" height="4" rx="1"/><rect x="146" y="45" width="9" height="4" rx="1"/><rect x="167" y="45" width="9" height="4" rx="1"/>
+  </g>
+  <g fill="#FF846A">
+    <rect x="54" y="15" width="9" height="4" rx="1"/><rect x="146" y="15" width="9" height="4" rx="1"/>
+    <rect x="31" y="25" width="9" height="4" rx="1"/><rect x="77" y="25" width="9" height="4" rx="1"/><rect x="123" y="25" width="9" height="4" rx="1"/><rect x="167" y="25" width="9" height="4" rx="1"/>
+    <rect x="8" y="35" width="9" height="4" rx="1"/><rect x="54" y="35" width="9" height="4" rx="1"/><rect x="100" y="35" width="9" height="4" rx="1"/><rect x="146" y="35" width="9" height="4" rx="1"/><rect x="167" y="35" width="9" height="4" rx="1"/>
+    <rect x="31" y="45" width="9" height="4" rx="1"/><rect x="77" y="45" width="9" height="4" rx="1"/><rect x="100" y="45" width="9" height="4" rx="1"/><rect x="123" y="45" width="9" height="4" rx="1"/>
+  </g>
+</g>
+
+<!-- Low alpine sun beacon (upper right) -->
+<g class="xc35_pulse">
+  <circle cx="622" cy="176" r="56" fill="url(#xc35_sunGlow)"/>
+</g>
+<circle cx="622" cy="176" r="34" stroke="#F4AC63" stroke-width="1.1" stroke-dasharray="4 5" opacity="0.45"/>
+<circle cx="622" cy="176" r="9" fill="#FFE0B5"/>
+
+<!-- Elevation datum arcs & horizontal reference lines -->
+<path d="M56 266 L744 266" stroke="#61C5FF" stroke-width="1" stroke-dasharray="4 7" opacity="0.22"/>
+<path d="M56 368 L744 368" stroke="#61C5FF" stroke-width="1" stroke-dasharray="3 8" opacity="0.18"/>
+<path d="M56 470 L744 470" stroke="#61C5FF" stroke-width="1" stroke-dasharray="3 8" opacity="0.15"/>
+
+<!-- Distant mountain range (Row 0 / back peaks) -->
+<path d="M22 572 L96 422 L152 464 L228 314 L298 408 L368 272 L446 376 L526 244 L612 362 L688 302 L778 446 L778 656 L22 656 Z" fill="url(#xc35_backRidge)" stroke="#4A739E" stroke-width="1.2" opacity="0.88"/>
+
+<!-- Midground sunlit / shaded faceted peaks -->
+<g>
+  <!-- Left secondary summit (hex 0xD) -->
+  <polygon points="74,598 202,298 264,598" fill="url(#xc35_midShade)"/>
+  <polygon points="202,298 332,598 264,598" fill="url(#xc35_midSun)"/>
+  <path d="M74 598 L202 298 L332 598" stroke="#84B4E0" stroke-width="1.4" opacity="0.72"/>
+  <path d="M202 298 L264 598" stroke="#E7EEF9" stroke-width="1.3" opacity="0.55"/>
+
+  <!-- Right high summit (hex 0xF) -->
+  <polygon points="444,612 586,232 632,612" fill="url(#xc35_midShade)"/>
+  <polygon points="586,232 748,612 632,612" fill="url(#xc35_frontSun)"/>
+  <path d="M444 612 L586 232 L748 612" stroke="#FFE0B5" stroke-width="1.6" opacity="0.82"/>
+  <path d="M586 232 L632 612" stroke="#EDF4FF" stroke-width="1.4" opacity="0.62"/>
+  <!-- Snow facet ridge lines -->
+  <path d="M586 232 L548 346 L598 398 L586 232" fill="#E7EEF9" fill-opacity="0.16"/>
+</g>
+
+<!-- Central Hero Massif (hex 0xF peak + avalanche flank) -->
+<g>
+  <!-- Shaded west face -->
+  <polygon points="154,638 392,192 418,638" fill="url(#xc35_frontShade)"/>
+  <!-- Sunlit east face -->
+  <polygon points="392,192 612,638 418,638" fill="url(#xc35_frontSun)"/>
+  <!-- Secondary foreground buttress (left) -->
+  <polygon points="62,642 184,418 292,642" fill="url(#xc35_frontShade)" stroke="#61C5FF" stroke-width="1.1" stroke-opacity="0.45"/>
+  <polygon points="184,418 292,642 222,642" fill="url(#xc35_midSun)" opacity="0.85"/>
+  <!-- Secondary foreground buttress (right) -->
+  <polygon points="544,642 666,404 772,642" fill="url(#xc35_frontShade)" stroke="#61C5FF" stroke-width="1.1" stroke-opacity="0.45"/>
+  <polygon points="666,404 772,642 698,642" fill="url(#xc35_midSun)" opacity="0.85"/>
+
+  <!-- Hero summit ridge & structural contour lines -->
+  <path d="M154 638 L392 192 L612 638" stroke="#EDF4FF" stroke-width="2" opacity="0.88"/>
+  <path d="M392 192 L418 638" stroke="#FFE0B5" stroke-width="1.7" opacity="0.72"/>
+  <path d="M326 316 L402 350 L476 362" stroke="#61C5FF" stroke-width="1.2" stroke-dasharray="5 5" opacity="0.58"/>
+  <path d="M268 424 L409 468 L534 480" stroke="#61C5FF" stroke-width="1.1" stroke-dasharray="4 6" opacity="0.46"/>
+  <path d="M214 526 L414 568 L576 566" stroke="#61C5FF" stroke-width="1" stroke-dasharray="4 6" opacity="0.36"/>
+</g>
+
+<!-- Mist / Valley base behind telemetry strip -->
+<rect x="20" y="592" width="760" height="188" fill="url(#xc35_valley)"/>
+
+<!-- Hero peak datum marker (Summit 0xF) -->
+<g>
+  <line x1="392" y1="192" x2="392" y2="122" stroke="#F4AC63" stroke-width="1.8"/>
+  <circle cx="392" cy="192" r="5" fill="#F4AC63"/>
+  <rect x="392" y="106" width="76" height="28" rx="7" fill="#090D16" fill-opacity="0.88" stroke="#F4AC63" stroke-width="1.5"/>
+  <!-- Crisp geometric 0 x F -->
+  <rect x="406" y="114" width="9" height="12" rx="3.5" stroke="#F4AC63" stroke-width="1.8"/>
+  <path d="M424 117 L432 125 M432 117 L424 125" stroke="#F4AC63" stroke-width="1.8"/>
+  <path d="M442 126 L442 114 L453 114 M442 120 L450 120" stroke="#F4AC63" stroke-width="1.8"/>
+</g>
+
+<!-- Coral 1-bit avalanche highlight node on hero flank -->
+<g class="xc35_pulse">
+  <circle cx="486" cy="390" r="34" fill="url(#xc35_coralGlow)"/>
+</g>
+<circle cx="486" cy="390" r="6" fill="#FF846A"/>
+<path d="M486 390 L534 342 L574 342" stroke="#FF846A" stroke-width="1.8"/>
+<circle cx="574" cy="342" r="3.2" fill="#FF846A"/>
+<!-- Avalanche debris cascade dots -->
+<g fill="#FF846A" opacity="0.72">
+  <circle cx="502" cy="416" r="2.2"/><circle cx="516" cy="438" r="2.5"/><circle cx="526" cy="456" r="1.9"/>
+  <circle cx="496" cy="442" r="1.8"/><circle cx="536" cy="476" r="2.2"/><circle cx="512" cy="472" r="1.6"/>
+</g>
+
+<!-- Bottom precision strip: exact 64-digit SHA-256 skyline profile of "Hallo Welt" -->
+<g transform="translate(0 648)">
+  <rect x="44" y="0" width="712" height="100" rx="14" fill="#090D16" fill-opacity="0.90" stroke="#2B394A" stroke-width="1.4"/>
+  <!-- Subtle horizontal grid -->
+  <path d="M64 26 L736 26 M64 52 L736 52 M64 78 L736 78" stroke="#2B394A" stroke-width="1" opacity="0.5"/>
+  <!-- Real SHA-256("Hallo Welt") = 2d2da19605a34e037dbe82173f98a992a530a5fdd53dad882f570d4ba204ef30 -->
+  <path d="M68 78 L68 70.5 L78.5 29.5 L89 70.5 L99.5 29.5 L110 40.7 L120.5 74.3 L131 44.4 L141.5 55.6 L152 78 L162.5 59.3 L173 40.7 L183.5 66.8 L194 63.1 L204.5 25.7 L215 78 L225.5 66.8 L236 51.9 L246.5 29.5 L257 36.9 L267.5 25.7 L278 48.1 L288.5 70.5 L299 74.3 L309.5 51.9 L320 66.8 L330.5 22 L341 44.4 L351.5 48.1 L362 40.7 L372.5 44.4 L383 44.4 L393.5 70.5 L404 40.7 L414.5 59.3 L425 66.8 L435.5 78 L446 40.7 L456.5 59.3 L467 22 L477.5 29.5 L488 29.5 L498.5 59.3 L509 66.8 L519.5 29.5 L530 40.7 L540.5 29.5 L551 48.1 L561.5 48.1 L572 70.5 L582.5 22 L593 59.3 L603.5 51.9 L614 78 L624.5 29.5 L635 63.1 L645.5 36.9 L656 40.7 L666.5 70.5 L677 78 L687.5 63.1 L698 25.7 L708.5 22 L719 66.8 L729.5 78 Z" fill="url(#xc35_waveFill)"/>
+  <path d="M68 70.5 L78.5 29.5 L89 70.5 L99.5 29.5 L110 40.7 L120.5 74.3 L131 44.4 L141.5 55.6 L152 78 L162.5 59.3 L173 40.7 L183.5 66.8 L194 63.1 L204.5 25.7 L215 78 L225.5 66.8 L236 51.9 L246.5 29.5 L257 36.9 L267.5 25.7 L278 48.1 L288.5 70.5 L299 74.3 L309.5 51.9 L320 66.8 L330.5 22 L341 44.4 L351.5 48.1 L362 40.7 L372.5 44.4 L383 44.4 L393.5 70.5 L404 40.7 L414.5 59.3 L425 66.8 L435.5 78 L446 40.7 L456.5 59.3 L467 22 L477.5 29.5 L488 29.5 L498.5 59.3 L509 66.8 L519.5 29.5 L530 40.7 L540.5 29.5 L551 48.1 L561.5 48.1 L572 70.5 L582.5 22 L593 59.3 L603.5 51.9 L614 78 L624.5 29.5 L635 63.1 L645.5 36.9 L656 40.7 L666.5 70.5 L677 78 L687.5 63.1 L698 25.7 L708.5 22 L719 66.8 L729.5 78" stroke="#E7EEF9" stroke-width="2"/>
+  <!-- 0xF peak highlights (amber) -->
+  <g fill="#F4AC63">
+    <circle cx="330.5" cy="22" r="3.6"/>
+    <circle cx="467" cy="22" r="3.6"/>
+    <circle cx="582.5" cy="22" r="3.6"/>
+    <circle cx="708.5" cy="22" r="3.6"/>
+  </g>
+  <!-- Bottom hex-digit indicator bar -->
+  <g transform="translate(68 85)">
+    <rect x="0" y="0" width="84" height="5" rx="2.5" fill="#61C5FF" opacity="0.65"/>
+    <rect x="92" y="0" width="128" height="5" rx="2.5" fill="#FF846A" opacity="0.85"/>
+    <rect x="228" y="0" width="144" height="5" rx="2.5" fill="#F4AC63" opacity="0.82"/>
+    <rect x="380" y="0" width="110" height="5" rx="2.5" fill="#61C5FF" opacity="0.65"/>
+    <rect x="498" y="0" width="76" height="5" rx="2.5" fill="#7FE7B6" opacity="0.8"/>
+    <rect x="582" y="0" width="80" height="5" rx="2.5" fill="#FF846A" opacity="0.78"/>
+  </g>
+</g>
+
+<rect x="0" y="-40" width="190" height="880" fill="url(#xc35_satin)" opacity="0" class="xc35_sweep"/>
+<rect x="0.85" y="0.85" width="798.3" height="798.3" rx="31.15" stroke="url(#xc35_rim)" stroke-width="1.7"/>
+</g>
+</svg>

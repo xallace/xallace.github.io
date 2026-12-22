@@ -1094,6 +1094,50 @@ window.XALLACE_CARDS = /* XALLACE_CARDS_JSON_START */ {
         "alt": "Fremdkörper · Five-Room WebGL Scale & Reverse-Engineering Suite preview",
         "fit": "contain"
       }
+    },
+    {
+      "id": "app-07",
+      "category": "more-projects",
+      "featured": false,
+      "serial": "APP-07 · WEBGL 2 · SHA-256",
+      "badge": "New · 6 Chapters · Live",
+      "tabTitle": "Hash-Gebirge",
+      "title": "Hash-Gebirge · Interactive SHA-256 Mountain Explorer",
+      "description": "Watch any message turn into a 64-peak WebGL mountain range and explore SHA-256 avalanches, rounds, mining, collisions and integrity (German).",
+      "kicker": "64-Peak Procedural WebGL 2 Terrain · 6 Interactive Chapters · Pure JS SHA-256 · Guided Film",
+      "notes": "Interactive German explainer (<i>Wie Hashes funktionieren</i>) mapping each of the 64 hexadecimal digits of a live SHA-256 digest onto a 3D WebGL 2 mountain summit with snow/rock shading, raymarched shadows, atmospheric haze, avalanche particles, and procedural wind audio. Includes six hands-on chapters—<b>Fingerabdruck</b> (presets up to 1 million <code>a</code>), <b>Lawine</b> (single-bit flip &amp; 1,000-trial histogram), <b>Mahlwerk</b> (64-byte padding &amp; 64 compression rounds across registers <code>a–h</code>), <b>Einbahnstraße</b> (in-browser leading-zeros proof-of-work miner &amp; log timescale), <b>Kollision</b> (birthday-attack collision finder vs. MD5/SHA-1/SHA-256), and <b>Einsatz</b> (local streaming file verifier, salted passwords &amp; 4-block tamper-evident hash chain)—plus a 16-beat auto-playing cinema mode.",
+      "tags": [
+        "WebGL 2 Shaders",
+        "Pure SHA-256",
+        "Avalanche & Mining",
+        "German Explainer"
+      ],
+      "metrics": [
+        "6 CHAPTERS",
+        "64 ROUNDS",
+        "LIVE WEBGL 2"
+      ],
+      "links": [
+        {
+          "label": "Open Explorer",
+          "href": "hash-gebirge/",
+          "primary": true,
+          "external": false,
+          "icon": "external"
+        },
+        {
+          "label": "Source Code",
+          "href": "https://github.com/xallace/xallace.github.io/tree/main/hash-gebirge",
+          "primary": false,
+          "external": true,
+          "icon": "none"
+        }
+      ],
+      "media": {
+        "src": "assets/cards/app-07.svg",
+        "alt": "Hash-Gebirge · Interactive SHA-256 Mountain Explorer preview",
+        "fit": "contain"
+      }
     }
   ]
 } /* XALLACE_CARDS_JSON_END */;

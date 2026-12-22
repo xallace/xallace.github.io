@@ -1,0 +1,2694 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="ochre">
+<head>
+  <meta charset="UTF-8" />
+  <script>
+    if (new URLSearchParams(location.search).get('embed') === '1') {
+      document.documentElement.classList.add('is-embed');
+    }
+  </script>
+  <link rel="stylesheet" href="/fonts/xallace-type.css" />
+  <link rel="stylesheet" href="/design/xallace-ui.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060911" />
+  <title>Hash-Gebirge · Wie Hashes funktionieren (SHA-256)</title>
+  <meta name="description" content="Interactive 3D WebGL 2 SHA-256 mountain explorer (German explainer): 64-peak fingerprint terrain, 1-bit avalanche, 64 compression rounds, proof-of-work mining, birthday collisions, and file/password/chain integrity." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23060911'/><path d='M3 24 L11 11 L16 17 L21 8 L29 24 Z' fill='%23141c2e' stroke='%2338bdf8' stroke-width='1.8' stroke-linejoin='round'/><circle cx='21' cy='8' r='2.3' fill='%23fbbf24'/></svg>" />
+  <style>
+    :root {
+      --hg-pad: clamp(0.85rem, 2.4vw, 2.2rem);
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      font-size: 1rem;
+      line-height: 1.5;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      height: 100dvh;
+      font-variant-numeric: tabular-nums;
+    }
+
+    button, input {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    sup {
+      font-size: 0.68em;
+      line-height: 0;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* 3D WebGL stage & atmospheric readability scrim */
+    #welt {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+    }
+
+    #schleier {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background:
+        linear-gradient(to top, rgba(6, 9, 17, 0.90) 0, rgba(6, 9, 17, 0.68) 10rem, transparent 21rem),
+        linear-gradient(to bottom, rgba(6, 9, 17, 0.60), transparent 9rem),
+        linear-gradient(to right, rgba(6, 9, 17, 0.56), transparent 60%);
+    }
+
+    #schwarz {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-app);
+      pointer-events: none;
+      z-index: 60;
+      animation: hg-auf 2.2s 0.15s ease-out forwards;
+    }
+
+    @keyframes hg-auf {
+      to { opacity: 0; visibility: hidden; }
+    }
+
+    /* Floating HIG Liquid Glass header */
+    header.app-header {
+      position: relative;
+      top: auto;
+      z-index: 10;
+      width: calc(100% - 24px);
+      max-width: var(--content-max);
+      margin: 10px auto 4px;
+      padding: 8px 14px;
+      gap: 10px;
+      flex-wrap: nowrap;
+    }
+
+    html.is-embed header.app-header {
+      margin-top: 6px;
+    }
+
+    .hg-tabs {
+      flex: 1 1 auto;
+      min-width: 0;
+      justify-content: center;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-wrap: nowrap;
+    }
+
+    .hg-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .hg-tabs .tab-btn {
+      font-size: 0.76rem;
+      padding: 6px 12px;
+      min-height: 34px;
+    }
+
+    .hg-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn.hg-ghost {
+      background: rgba(16, 24, 42, 0.55);
+      border-color: var(--border);
+      color: var(--text-muted);
+    }
+
+    .pill-btn.hg-ghost:hover,
+    .pill-btn.hg-ghost[aria-pressed="true"] {
+      color: var(--text-main);
+      border-color: var(--accent-line);
+      background: var(--accent-soft);
+    }
+
+    .pill-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+      transform: none;
+    }
+
+    /* Main interactive chapter stage */
+    main {
+      position: relative;
+      z-index: 2;
+      overflow-y: auto;
+      overflow-x: hidden;
+      width: 100%;
+      max-width: var(--content-max);
+      margin: 0 auto;
+      padding: 0 var(--hg-pad);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .szene {
+      display: none;
+      padding: clamp(0.6rem, 2vh, 1.5rem) 0 1rem;
+      min-width: 0;
+    }
+
+    .szene.an {
+      display: grid;
+    }
+
+    #s0 {
+      align-content: start;
+      gap: 1.15rem;
+      padding-top: clamp(0.9rem, 4.5vh, 3rem);
+      pointer-events: none;
+    }
+
+    #s0 > * {
+      pointer-events: auto;
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.35rem, min(5.4vw, 9.6vh), 5.1rem);
+      font-weight: 400;
+      line-height: 1.02;
+      letter-spacing: -0.015em;
+      max-width: 12.5em;
+      text-wrap: balance;
+      color: var(--text-main);
+      text-shadow: 0 3px 34px rgba(6, 9, 17, 0.72);
+    }
+
+    h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.65rem, 2.5vw, 2.45rem);
+      font-weight: 400;
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+      text-wrap: balance;
+      color: var(--text-main);
+    }
+
+    h3 {
+      font-family: var(--font-sub);
+      font-size: 0.94rem;
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: 0.01em;
+      color: var(--text-main);
+    }
+
+    .text {
+      max-width: 37rem;
+      font-family: var(--font-ui);
+      font-size: 1.04rem;
+      line-height: 1.56;
+      color: var(--text-main);
+      text-shadow: 0 1px 16px rgba(6, 9, 17, 0.85);
+    }
+
+    .reihe {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    .zwei {
+      grid-template-columns: minmax(16rem, 23rem) minmax(0, 1fr);
+      gap: clamp(1.2rem, 3vw, 2.8rem);
+      align-items: start;
+      align-content: center;
+    }
+
+    .prosa {
+      display: grid;
+      gap: 0.9rem;
+      text-shadow: 0 1px 14px rgba(6, 9, 17, 0.85);
+    }
+
+    .prosa p {
+      color: var(--text-main);
+      font-size: 0.96rem;
+      line-height: 1.56;
+    }
+
+    .prosa label {
+      font-family: var(--font-sub);
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .prosa output {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    /* Solid opaque HIG content plate (zero glass blur in content layer) */
+    .platte {
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border-soft);
+      border-radius: 22px;
+      padding: clamp(0.95rem, 1.7vw, 1.45rem);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+      display: grid;
+      gap: 1rem;
+      min-width: 0;
+    }
+
+    .gross {
+      font-family: var(--font-mono);
+      font-size: clamp(2rem, 3.6vw, 3.3rem);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .klein {
+      font-family: var(--font-sub);
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+
+    .glut {
+      color: var(--st-fail);
+    }
+
+    .sonne {
+      color: var(--accent);
+    }
+
+    .ok-txt {
+      color: var(--st-ok);
+    }
+
+    canvas.feld {
+      width: 100%;
+      display: block;
+      background: var(--draw-paper);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+    }
+
+    /* Tactile HIG range slider */
+    .hg-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-soft);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .hg-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: var(--text-main);
+      border: 2px solid var(--accent);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+      cursor: pointer;
+    }
+
+    .hg-range::-moz-range-thumb {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: var(--text-main);
+      border: 2px solid var(--accent);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+      cursor: pointer;
+    }
+
+    /* Hash rows: 64 monospace hex cells */
+    .hz {
+      display: grid;
+      grid-template-columns: repeat(64, minmax(0, 1fr));
+      text-align: center;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: clamp(0.6rem, 0.96vw, 0.9rem);
+      line-height: 1.55;
+      overflow: hidden;
+      border-radius: 6px;
+    }
+
+    .hz i {
+      font-style: normal;
+      border-radius: 3px;
+    }
+
+    .hz i.x {
+      background: var(--st-fail);
+      color: var(--on-accent);
+    }
+
+    .hz i.g {
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+
+    /* Chapter 2: Lawine */
+    #bits {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem 0.75rem;
+    }
+
+    .byte {
+      display: grid;
+      gap: 0.25rem;
+    }
+
+    .byte b {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+      line-height: 1.2;
+      min-height: 1.25rem;
+      color: var(--text-main);
+    }
+
+    .byte b.glut {
+      color: var(--st-fail);
+    }
+
+    .byte div {
+      display: flex;
+      gap: 2px;
+    }
+
+    .byte button {
+      width: 1.12rem;
+      height: 1.55rem;
+      border: 1px solid var(--border-soft);
+      border-radius: 4px;
+      background: var(--bg-panel);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+
+    .byte button:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text-main);
+    }
+
+    .byte button.x {
+      background: var(--st-fail);
+      border-color: var(--st-fail);
+      color: var(--on-accent);
+    }
+
+    #matrix {
+      display: grid;
+      grid-template-columns: repeat(64, minmax(0, 1fr));
+      gap: 2px;
+    }
+
+    #matrix i {
+      aspect-ratio: 1 / 1.22;
+      border-radius: 2px;
+      background: var(--bg-panel);
+      transition: background-color 0.35s;
+    }
+
+    #matrix i.e {
+      background: var(--st-info);
+    }
+
+    #matrix.d i {
+      background: var(--bg-panel);
+    }
+
+    #matrix.d i.x {
+      background: var(--st-fail);
+    }
+
+    /* Chapter 3: Mahlwerk */
+    #block {
+      display: grid;
+      grid-template-columns: repeat(32, minmax(0, 1fr));
+      gap: 2px;
+    }
+
+    #block i {
+      height: 0.85rem;
+      border-radius: 2px;
+      background: var(--bg-panel);
+    }
+
+    #block i.m { background: var(--st-info); }
+    #block i.s { background: var(--st-fail); }
+    #block i.l { background: var(--accent); }
+
+    .legende {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem 1.1rem;
+      font-family: var(--font-sub);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .legende span::before {
+      content: "";
+      display: inline-block;
+      width: 0.72rem;
+      height: 0.72rem;
+      border-radius: 2px;
+      margin-right: 0.42rem;
+      vertical-align: -0.08rem;
+      background: var(--c);
+    }
+
+    #reg {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 0.25rem;
+      font-family: var(--font-mono);
+      font-size: clamp(0.66rem, 0.92vw, 0.84rem);
+      line-height: 1.35;
+    }
+
+    #reg div {
+      border-left: 2px solid var(--border);
+      padding-left: 0.42rem;
+      overflow: hidden;
+    }
+
+    #reg b {
+      display: block;
+      font-family: var(--font-sub);
+      font-size: 0.86rem;
+      color: var(--accent);
+    }
+
+    #reg span {
+      color: var(--text-main);
+    }
+
+    /* Chapter 4: Einbahnstraße */
+    .werte {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem 2.2rem;
+    }
+
+    .werte div {
+      display: grid;
+      gap: 0.1rem;
+    }
+
+    .werte strong {
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--text-main);
+    }
+
+    #dauer {
+      display: grid;
+      gap: 0.42rem;
+    }
+
+    #dauer > div {
+      display: grid;
+      grid-template-columns: 6.2rem minmax(0, 1fr) 9.4rem;
+      gap: 0.75rem;
+      align-items: center;
+      font-family: var(--font-sub);
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    #dauer .b {
+      height: 0.72rem;
+      border-radius: 4px;
+      background: var(--bg-panel);
+      position: relative;
+    }
+
+    #dauer .b i {
+      position: absolute;
+      inset: 0 auto 0 0;
+      border-radius: 4px;
+      background: var(--st-info);
+    }
+
+    #dauer .an {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    #dauer .an .b i {
+      background: var(--accent);
+    }
+
+    #dauer .b u {
+      position: absolute;
+      top: -0.2rem;
+      bottom: -0.2rem;
+      width: 2px;
+      background: var(--st-fail);
+    }
+
+    /* Chapter 6: Einsatz */
+    #s5 {
+      gap: 1rem;
+      align-content: center;
+    }
+
+    .kopfzeile {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 2.4rem;
+      align-items: end;
+    }
+
+    .kopfzeile p {
+      max-width: 38rem;
+      color: var(--text-main);
+      text-shadow: 0 1px 14px rgba(6, 9, 17, 0.85);
+    }
+
+    .paar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.4rem 2.4rem;
+    }
+
+    .paar > div {
+      display: grid;
+      gap: 0.65rem;
+      align-content: start;
+    }
+
+    .feldtext {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 0.7rem;
+      width: 100%;
+      min-width: 0;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--text-main);
+    }
+
+    .feldtext:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .feldtext::placeholder,
+    #nachricht::placeholder {
+      color: var(--text-dim);
+      opacity: 1;
+    }
+
+    .konto {
+      display: grid;
+      grid-template-columns: 3rem 1fr;
+      gap: 0.6rem;
+      align-items: baseline;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+
+    .konto b {
+      font-family: var(--font-sub);
+      color: var(--text-main);
+    }
+
+    .brich {
+      overflow-wrap: anywhere;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.4;
+      color: var(--text-muted);
+    }
+
+    #kette {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.8rem;
+      margin-top: 0.2rem;
+    }
+
+    .glied {
+      position: relative;
+      display: grid;
+      gap: 0.45rem;
+      border-top: 3px solid var(--st-info);
+      padding-top: 0.6rem;
+    }
+
+    .glied dl {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.1rem 0.65rem;
+      font-size: 0.82rem;
+    }
+
+    .glied dt {
+      font-family: var(--font-sub);
+      color: var(--text-dim);
+    }
+
+    .glied dd {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .glied.bruch {
+      border-color: var(--st-fail);
+    }
+
+    .glied.bruch .vor {
+      color: var(--st-fail);
+    }
+
+    .glied:not(:first-child)::before {
+      content: "";
+      position: absolute;
+      right: 100%;
+      top: -3px;
+      width: 1.8rem;
+      height: 3px;
+      background: var(--st-info);
+    }
+
+    .glied.bruch::before {
+      background: repeating-linear-gradient(90deg, var(--st-fail) 0 5px, transparent 5px 11px);
+    }
+
+    /* Floating HIG Liquid Glass bottom live dock */
+    #dock {
+      position: relative;
+      z-index: 10;
+      width: calc(100% - 24px);
+      max-width: var(--content-max);
+      margin: 4px auto 10px;
+      padding: 10px 16px 8px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-glass);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-highlight), var(--glass-shadow);
+      display: grid;
+      gap: 0.32rem;
+    }
+
+    #dock .oben {
+      display: flex;
+      gap: 0.7rem 1.2rem;
+      align-items: end;
+      flex-wrap: wrap;
+    }
+
+    #dock label {
+      display: grid;
+      flex: 1 1 16rem;
+      font-family: var(--font-sub);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      gap: 2px;
+    }
+
+    #nachricht {
+      background: none;
+      border: 0;
+      border-bottom: 1.5px solid var(--border);
+      font-family: var(--font-sub);
+      font-size: clamp(1.05rem, 1.65vw, 1.48rem);
+      font-weight: 600;
+      padding: 0.08rem 0 0.22rem;
+      width: 100%;
+      color: var(--text-main);
+      border-radius: 0;
+    }
+
+    #nachricht:focus {
+      outline: 0;
+      border-color: var(--accent);
+    }
+
+    #profil {
+      display: block;
+      width: 100%;
+      height: clamp(1.35rem, 4.4vh, 2.75rem);
+      overflow: hidden;
+    }
+
+    #ziffern {
+      font-size: clamp(0.66rem, 1.15vw, 1.12rem);
+      font-weight: 600;
+      line-height: 1.38;
+    }
+
+    #ziffern i {
+      transition: background-color 0.9s, color 0.9s;
+      cursor: default;
+    }
+
+    #ziffern i.neu {
+      background: var(--st-fail);
+      color: var(--on-accent);
+      transition: none;
+    }
+
+    #ziffern i:hover,
+    #ziffern i.zeig {
+      background: var(--text-main);
+      color: var(--on-accent);
+    }
+
+    .dock-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px 14px;
+      padding-top: 4px;
+      border-top: 1px solid var(--border-soft);
+      font-family: var(--font-sub);
+      font-size: 0.7rem;
+      color: var(--text-dim);
+    }
+
+    .dock-meta code {
+      font-size: 0.95em;
+      color: var(--text-muted);
+    }
+
+    .dock-meta a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .dock-meta a:hover {
+      text-decoration: underline;
+    }
+
+    /* Projected 3D peak flag */
+    #fahne {
+      position: fixed;
+      z-index: 12;
+      pointer-events: none;
+      left: 0;
+      top: 0;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    #fahne.an {
+      opacity: 1;
+    }
+
+    #fahne span {
+      position: absolute;
+      bottom: 3.8rem;
+      left: 0;
+      transform: translateX(-1px);
+      background: var(--bg-card-solid);
+      color: var(--text-main);
+      border: 1px solid var(--accent-line);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 0.8rem;
+      padding: 0.26rem 0.62rem;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    #fahne::before {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: -1px;
+      width: 2px;
+      height: 3.8rem;
+      background: var(--accent);
+    }
+
+    /* Cinema / Film mode */
+    .balken {
+      display: none;
+      position: relative;
+      z-index: 15;
+      background: var(--bg-app);
+    }
+
+    body.film header.app-header,
+    body.film #dock,
+    body.film .prosa,
+    body.film #s0 > *,
+    body.film .kopfzeile,
+    body.film .nurui {
+      display: none !important;
+    }
+
+    body.film .balken {
+      display: grid;
+    }
+
+    body.film {
+      grid-template-rows: 8vh minmax(0, 1fr) auto;
+    }
+
+    #unten {
+      min-height: 18vh;
+      padding: 1.1rem var(--hg-pad);
+      justify-items: center;
+      align-content: center;
+      gap: 0.7rem;
+      text-align: center;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    #titel {
+      font-family: var(--font-display);
+      font-size: clamp(1.2rem, 2.3vw, 2rem);
+      font-weight: 400;
+      line-height: 1.28;
+      max-width: 46rem;
+      text-wrap: balance;
+      min-height: 2.5em;
+      display: grid;
+      align-items: center;
+      color: var(--text-main);
+    }
+
+    #lauf {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 2px;
+      background: var(--accent);
+      width: 0;
+    }
+
+    body.film .zwei {
+      grid-template-columns: minmax(0, 58rem);
+      justify-content: center;
+    }
+
+    body.film .szene {
+      align-content: center;
+    }
+
+    body.film #schleier {
+      background: none;
+    }
+
+    /* Responsive breakpoints */
+    @media (max-width: 1060px) {
+      header.app-header {
+        flex-wrap: wrap;
+      }
+
+      .hg-tabs {
+        order: 3;
+        flex-basis: 100%;
+        justify-content: flex-start;
+      }
+
+      .zwei,
+      .paar {
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+      }
+
+      #s5,
+      .zwei {
+        align-content: start;
+      }
+
+      #kette {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.3rem 1.8rem;
+      }
+
+      .glied:nth-child(3)::before {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      header.app-header {
+        width: calc(100% - 16px);
+        margin: 8px auto 3px;
+        padding: 8px 10px;
+        gap: 6px 8px;
+      }
+
+      .brand-badge {
+        display: none;
+      }
+
+      .pill-btn {
+        min-height: 32px;
+        padding: 4px 10px;
+        font-size: 0.74rem;
+      }
+
+      .hg-tabs {
+        width: 100%;
+        padding: 3px;
+      }
+
+      .hg-tabs .tab-btn {
+        flex: 0 0 auto;
+        min-height: 30px;
+        padding: 4px 10px;
+        font-size: 0.73rem;
+      }
+
+      .hz {
+        grid-template-columns: repeat(32, minmax(0, 1fr));
+        font-size: 0.68rem;
+      }
+
+      #ziffern {
+        font-size: 0.68rem;
+      }
+
+      #matrix {
+        grid-template-columns: repeat(32, minmax(0, 1fr));
+      }
+
+      #reg {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.45rem 0.35rem;
+        font-size: 0.72rem;
+      }
+
+      #block {
+        grid-template-columns: repeat(16, minmax(0, 1fr));
+      }
+
+      #dauer > div {
+        grid-template-columns: 4.5rem minmax(0, 1fr) 7rem;
+        gap: 0.45rem;
+        font-size: 0.78rem;
+      }
+
+      #dock {
+        width: calc(100% - 16px);
+        margin: 3px auto 8px;
+        padding: 8px 11px 7px;
+      }
+
+      #dock label {
+        flex-basis: 100%;
+      }
+
+      #bilanz {
+        flex: 1 1 0;
+      }
+
+      .dock-meta {
+        font-size: 0.64rem;
+      }
+
+      .szene.zwei .prosa {
+        background: var(--bg-card-solid);
+        border: 1px solid var(--border-soft);
+        border-radius: 18px;
+        padding: 0.9rem 1rem;
+        text-shadow: none;
+      }
+
+      .text {
+        font-size: 0.96rem;
+      }
+
+      #kette {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+      }
+
+      .glied::before {
+        display: none;
+      }
+    }
+
+    @media (max-height: 760px) {
+      .platte { gap: 0.75rem; }
+      .prosa { gap: 0.65rem; }
+      #block i { height: 0.62rem; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="welt" aria-hidden="true"></canvas>
+  <div id="schleier" aria-hidden="true"></div>
+  <div id="schwarz" aria-hidden="true"></div>
+  <div id="fahne" aria-hidden="true"><span></span></div>
+
+  <header class="app-header">
+    <div class="header-left">
+      <a class="pill-btn back-chip" href="../#more-projects" lang="en" title="Back to Portfolio Hub">← Portfolio</a>
+      <div class="brand-badge" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 19 8.5 8l4 5.5L16.5 6 22 19Z" />
+          <path d="M6.5 14.5h11" opacity="0.55" />
+        </svg>
+      </div>
+    </div>
+    <nav class="main-tabs hg-tabs" role="tablist" aria-label="Kapitel" lang="de"></nav>
+    <div class="hg-head-actions" lang="de">
+      <button type="button" class="pill-btn hg-ghost" id="ton" aria-pressed="false">Ton ein</button>
+      <button type="button" class="pill-btn solid" id="film">Film abspielen</button>
+    </div>
+  </header>
+
+  <div class="balken" id="obenbar" aria-hidden="true"></div>
+
+  <main lang="de">
+    <section class="szene" id="s0" role="tabpanel" data-nav="Fingerabdruck">
+      <h1>Jede Nachricht wird ein Gebirge</h1>
+      <p class="text">Eine Hashfunktion macht aus beliebigen Daten einen kurzen Fingerabdruck. SHA-256 liefert immer 64 Ziffern von 0 bis f. Hier hebt jede Ziffer einen Gipfel: 0 bleibt im Tal, f ragt am höchsten auf. Gleiche Nachricht, gleiches Gebirge, auf jedem Rechner der Welt.</p>
+      <div class="reihe" id="beispiele">
+        <button type="button" class="pill-btn" data-m="Hallo Welt">Hallo Welt</button>
+        <button type="button" class="pill-btn" data-m="hallo Welt">hallo Welt</button>
+        <button type="button" class="pill-btn" data-m="">Leere Nachricht</button>
+        <button type="button" class="pill-btn" data-mio>Eine Million a</button>
+      </div>
+    </section>
+
+    <section class="szene zwei" id="s1" role="tabpanel" data-nav="Lawine">
+      <div class="prosa">
+        <h2>Ein Bit kippt, der ganze Hang geht ab</h2>
+        <p>Computer speichern deine Nachricht als Nullen und Einsen. Kippe ein einziges Bit und beobachte, was mit dem Hash passiert.</p>
+        <p>Im Schnitt ändert sich jedes zweite Bit, also rund 128 von 256. Am neuen Hash ist nicht zu erkennen, dass die beiden Nachrichten fast gleich waren. Das heißt Lawineneffekt.</p>
+        <div class="reihe"><button type="button" class="pill-btn solid" id="kipp">Ein Bit kippen</button></div>
+      </div>
+      <div class="platte">
+        <div class="nurui" style="display:grid;gap:0.5rem">
+          <h3 id="bitkopf">Bits deiner Nachricht, zum Anklicken</h3>
+          <div id="bits"></div>
+        </div>
+        <div style="display:grid;gap:0.5rem">
+          <div class="reihe" style="align-items:baseline;gap:0.3rem 1rem">
+            <span class="gross" id="lzahl">0</span>
+            <span id="ltext" class="klein"></span>
+          </div>
+          <div id="matrix" role="img" aria-label="256 Bits des Hashwerts"></div>
+          <div class="hz" id="ha"></div>
+          <div class="hz" id="hb"></div>
+        </div>
+        <div style="display:grid;gap:0.4rem">
+          <h3>1000 Versuche mit je einem gekippten Bit</h3>
+          <canvas class="feld" id="histo" style="height:clamp(5.4rem,15vh,9rem)"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="szene zwei" id="s2" role="tabpanel" data-nav="Mahlwerk">
+      <div class="prosa">
+        <h2>64 Runden im Mahlwerk</h2>
+        <p>SHA-256 zerlegt die Nachricht in Blöcke zu 64 Byte und füllt den letzten auf. Dann wird jeder Block <span style="white-space:nowrap">64-mal</span> in acht Register eingerührt.</p>
+        <p>In jeder Runde rutschen die Register eins weiter. Nur a und e entstehen neu, aus verdrehten Bits, einem Stück Nachricht und einer festen Konstante.</p>
+        <p id="rundentext" aria-live="off"></p>
+        <div class="reihe">
+          <button type="button" class="pill-btn solid" id="mahl">Runden abspielen</button>
+          <button type="button" class="pill-btn" id="modus" aria-pressed="true">Zustand der Bits zeigen</button>
+        </div>
+      </div>
+      <div class="platte">
+        <div style="display:grid;gap:0.5rem">
+          <h3 id="blockkopf">Der aufgefüllte Block, 64 Byte</h3>
+          <div id="block" aria-hidden="true"></div>
+          <div class="legende">
+            <span style="--c:var(--st-info)">Nachricht</span>
+            <span style="--c:var(--st-fail)">Endmarke</span>
+            <span style="--c:var(--bg-panel)">Nullen</span>
+            <span style="--c:var(--accent)">Länge</span>
+          </div>
+        </div>
+        <div style="display:grid;gap:0.45rem">
+          <h3 id="mahlkopf">Die acht Register nach Runde 64</h3>
+          <div id="reg"></div>
+          <canvas class="feld" id="schicht" style="height:clamp(9.5rem,31vh,21rem)"></canvas>
+          <div class="reihe nurui" style="flex-wrap:nowrap">
+            <label for="runde" style="white-space:nowrap;font-family:var(--font-sub);font-size:0.84rem;color:var(--text-muted)">Runde <output id="rz" style="font-family:var(--font-mono);color:var(--accent);font-weight:700">64</output></label>
+            <input type="range" class="hg-range" id="runde" min="0" max="64" value="64" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="szene zwei" id="s3" role="tabpanel" data-nav="Einbahnstraße">
+      <div class="prosa">
+        <h2>Vorwärts ein Schritt, zurück kein Weg</h2>
+        <p>Einen Hash zu berechnen dauert Mikrosekunden. Umkehren lässt er sich nicht: Es bleibt nur, Nachrichten durchzuprobieren, bis eine passt.</p>
+        <p>Probier es im Kleinen. Dein Rechner hängt Zahlen an die Nachricht, bis der Hash mit genug Nullen beginnt. Jede weitere Null kostet 16-mal so viele Versuche. Nach demselben Prinzip arbeitet das Bitcoin-Mining.</p>
+        <label for="nullen">Gesuchte Nullen am Anfang: <output id="nz">4</output></label>
+        <input type="range" class="hg-range" id="nullen" min="1" max="6" value="4" />
+        <div class="reihe"><button type="button" class="pill-btn solid" id="suche">Suche starten</button></div>
+      </div>
+      <div class="platte">
+        <div class="werte">
+          <div><strong id="mv">0</strong><span class="klein">Versuche</span></div>
+          <div><strong id="me">0</strong><span class="klein">im Schnitt nötig</span></div>
+          <div><strong id="mr">0</strong><span class="klein">Hashes pro Sekunde</span></div>
+        </div>
+        <div style="display:grid;gap:0.3rem">
+          <h3 id="mkopf">Noch nichts gesucht</h3>
+          <div class="hz" id="mh"></div>
+        </div>
+        <div style="display:grid;gap:0.55rem">
+          <h3>So lange bräuchte dein Rechner im Schnitt</h3>
+          <div id="dauer"></div>
+          <p class="klein">Logarithmische Skala. Die rote Marke ist das Alter des Universums, 13,8 Milliarden Jahre.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="szene zwei" id="s4" role="tabpanel" data-nav="Kollision">
+      <div class="prosa">
+        <h2>Zwei Nachrichten, ein Gebirge</h2>
+        <p>Es gibt unendlich viele Nachrichten, aber nur 2<sup>256</sup> Hashes. Doppelgänger muss es also geben. Sicher ist ein Hash, solange niemand einen findet.</p>
+        <p>Bei kurzen Hashes geht das schnell: Schon nach etwa 2<sup>n/2</sup> Versuchen stoßen zwei zusammen, so wie in einer Klasse überraschend oft zwei am selben Tag Geburtstag haben.</p>
+        <label for="kbits">Nur die ersten <output id="kz">24</output> Bit vergleichen</label>
+        <input type="range" class="hg-range" id="kbits" min="8" max="40" step="4" value="24" />
+        <div class="reihe"><button type="button" class="pill-btn solid" id="ksuche">Doppelgänger suchen</button></div>
+      </div>
+      <div class="platte">
+        <div style="display:grid;gap:0.5rem">
+          <h3 id="kkopf">Noch kein Doppelgänger gesucht</h3>
+          <div><span id="k1t" class="klein"></span><div class="hz" id="k1"></div></div>
+          <div><span id="k2t" class="klein"></span><div class="hz" id="k2"></div></div>
+        </div>
+        <div style="display:grid;gap:0.4rem">
+          <h3>Versuche bis zum ersten Doppelgänger</h3>
+          <canvas class="feld" id="kurve" style="height:clamp(10.5rem,32vh,20rem)"></canvas>
+        </div>
+        <p class="klein">Für MD5 und SHA-1 sind echte Kollisionen bekannt, seit 2004 und 2017. Beide taugen nicht mehr als Sicherheitsnachweis. Für SHA-256 kennt niemand eine.</p>
+      </div>
+    </section>
+
+    <section class="szene" id="s5" role="tabpanel" data-nav="Einsatz">
+      <div class="kopfzeile">
+        <h2>Wo Hashes Wache halten</h2>
+        <p>Drei Aufgaben, ein Prinzip: Wer die Daten ändert, ändert den Hash, und das fällt auf.</p>
+      </div>
+      <div class="platte">
+        <div class="paar nurui">
+          <div>
+            <h3>Datei prüfen</h3>
+            <p class="klein">Vergleiche einen Download mit dem Hash des Herstellers. Die Datei bleibt auf deinem Gerät.</p>
+            <div class="reihe">
+              <button type="button" class="pill-btn" id="dateiknopf">Datei auswählen</button>
+              <input type="file" id="datei" hidden />
+              <span id="dname" class="klein"></span>
+            </div>
+            <div id="dhash" class="brich"></div>
+            <input class="feldtext" id="soll" aria-label="Erwarteter Hash" placeholder="Erwarteten Hash einfügen" spellcheck="false" autocomplete="off" />
+            <div id="durteil" role="status" class="klein"></div>
+          </div>
+          <div>
+            <h3>Passwörter speichern</h3>
+            <p class="klein">Mia und Ben haben dasselbe Passwort. Ein Salt, also ein Zufallswert pro Konto, verbirgt das.</p>
+            <div class="reihe">
+              <input class="feldtext" id="pw" style="flex:1 1 9rem;width:auto" value="sommer2026" aria-label="Beispielpasswort" autocomplete="off" spellcheck="false" />
+              <label class="inline-check"><input type="checkbox" id="salz" />Salt verwenden</label>
+            </div>
+            <div id="konten" style="display:grid;gap:0.32rem"></div>
+            <p class="klein">Für echte Passwörter nimmt man absichtlich langsame Verfahren wie Argon2id oder bcrypt.</p>
+          </div>
+        </div>
+        <div style="display:grid;gap:0.75rem">
+          <div class="reihe" style="justify-content:space-between">
+            <div>
+              <h3>Blöcke verketten</h3>
+              <p class="klein" id="kettentext"></p>
+            </div>
+            <button type="button" class="pill-btn nurui" id="neu">Kette neu berechnen</button>
+          </div>
+          <div id="kette"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="dock" lang="de">
+    <div class="oben">
+      <label>Deine Nachricht<input id="nachricht" autocomplete="off" spellcheck="false" placeholder="Tippe etwas ein" /></label>
+      <span id="bilanz" class="klein" style="padding:0.4rem 0"></span>
+      <button type="button" class="pill-btn" id="kopie">Hash kopieren</button>
+    </div>
+    <svg id="profil" viewBox="0 0 64 15" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="var(--info-bg)" />
+      <path fill="none" stroke="var(--text-main)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+    </svg>
+    <div class="hz" id="ziffern"></div>
+    <div class="dock-meta" lang="en">
+      <span>SHA-256 (FIPS 180-4) · Model checks: <code>node hash-gebirge/tests/verify.mjs</code> — tests the app's own formulas, not conformity with the standard.</span>
+      <a href="https://xallace.github.io/">xallace.github.io</a>
+    </div>
+  </footer>
+
+  <div class="balken" id="unten" lang="de">
+    <i id="lauf"></i>
+    <div id="titel" aria-live="polite"></div>
+    <button type="button" class="pill-btn" id="stopp">Film beenden</button>
+  </div>
+
+  <script id="model">
+    (function () {
+      "use strict";
+
+      /* Pure SHA-256 (FIPS 180-4), job steppers & procedural mountain heightfield.
+         Zero DOM access so Node tests (hash-gebirge/tests/verify.mjs) can load this block directly. */
+      function makeSha() {
+        const K = new Uint32Array(64), H0 = new Uint32Array(8);
+        const root = (n, k) => {
+          let N = BigInt(n) << BigInt(32 * k), lo = 0n, hi = 1n << 40n;
+          while (lo < hi) {
+            const m = (lo + hi + 1n) >> 1n;
+            let p = m;
+            for (let i = 1; i < k; i++) p *= m;
+            if (p <= N) lo = m; else hi = m - 1n;
+          }
+          return Number(lo & 0xffffffffn);
+        };
+        let c = 0;
+        for (let n = 2; c < 64; n++) {
+          let p = true;
+          for (let d = 2; d * d <= n; d++) if (n % d === 0) { p = false; break; }
+          if (p) {
+            K[c] = root(n, 3);
+            if (c < 8) H0[c] = root(n, 2);
+            c++;
+          }
+        }
+        const W = new Uint32Array(64);
+        function comp(H, B, o, rec) {
+          for (let i = 0; i < 16; i++, o += 4) W[i] = B[o] << 24 | B[o + 1] << 16 | B[o + 2] << 8 | B[o + 3];
+          for (let i = 16; i < 64; i++) {
+            const x = W[i - 15], y = W[i - 2];
+            W[i] = (((y >>> 17 | y << 15) ^ (y >>> 19 | y << 13) ^ (y >>> 10)) + W[i - 7] + ((x >>> 7 | x << 25) ^ (x >>> 18 | x << 14) ^ (x >>> 3)) + W[i - 16]) | 0;
+          }
+          let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+          if (rec) rec.push(Uint32Array.of(a, b, c, d, e, f, g, h));
+          for (let i = 0; i < 64; i++) {
+            const t1 = (h + ((e >>> 6 | e << 26) ^ (e >>> 11 | e << 21) ^ (e >>> 25 | e << 7)) + ((e & f) ^ (~e & g)) + K[i] + W[i]) | 0;
+            const t2 = (((a >>> 2 | a << 30) ^ (a >>> 13 | a << 19) ^ (a >>> 22 | a << 10)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+            h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+            if (rec) rec.push(Uint32Array.of(a, b, c, d, e, f, g, h));
+          }
+          H[0] += a; H[1] += b; H[2] += c; H[3] += d; H[4] += e; H[5] += f; H[6] += g; H[7] += h;
+        }
+        function pad(tail, total) {
+          const n = tail.length < 56 ? 64 : 128, p = new Uint8Array(n);
+          p.set(tail);
+          p[tail.length] = 128;
+          const v = new DataView(p.buffer);
+          v.setUint32(n - 8, Math.floor(total / 536870912));
+          v.setUint32(n - 4, (total * 8) >>> 0);
+          return p;
+        }
+        function hash(b) {
+          const H = H0.slice();
+          let i = 0;
+          for (; i + 64 <= b.length; i += 64) comp(H, b, i);
+          const p = pad(b.subarray(i), b.length);
+          for (let j = 0; j < p.length; j += 64) comp(H, p, j);
+          return H;
+        }
+        function stream() {
+          const H = H0.slice();
+          let rest = new Uint8Array(0), len = 0;
+          return {
+            add(b) {
+              len += b.length;
+              if (rest.length) {
+                const n = new Uint8Array(rest.length + b.length);
+                n.set(rest);
+                n.set(b, rest.length);
+                b = n;
+              }
+              let i = 0;
+              for (; i + 64 <= b.length; i += 64) comp(H, b, i);
+              rest = b.slice(i);
+            },
+            end() {
+              const p = pad(rest, len);
+              for (let j = 0; j < p.length; j += 64) comp(H, p, j);
+              return H;
+            }
+          };
+        }
+        function trace(b) {
+          const H = H0.slice(), rec = [];
+          const full = b.length >= 64 ? b.subarray(0, 64) : pad(b, b.length).subarray(0, 64);
+          comp(H, full, 0, rec);
+          return { block: full, rec, out: H };
+        }
+        return { hash, stream, trace, K, H0 };
+      }
+
+      function makeJobs(S) {
+        const enc = new TextEncoder();
+        function counter(prefix) {
+          const p = enc.encode(prefix), buf = new Uint8Array(p.length + 16);
+          buf.set(p);
+          return n => {
+            const s = String(n), L = p.length;
+            for (let i = 0; i < s.length; i++) buf[L + i] = s.charCodeAt(i);
+            return S.hash(buf.subarray(0, L + s.length));
+          };
+        }
+        return {
+          mine({ prefix, zeros }) {
+            const f = counter(prefix);
+            let n = 0;
+            const shift = 32 - 4 * zeros;
+            return ms => {
+              const t = performance.now();
+              let h;
+              do {
+                for (let i = 0; i < 200; i++) {
+                  h = f(++n);
+                  if ((h[0] >>> shift) === 0) return { done: true, n, h: Array.from(h), text: prefix + n };
+                }
+              } while (performance.now() - t < ms);
+              return { n, h: Array.from(h), text: prefix + n };
+            };
+          },
+          collide({ prefix, bits }) {
+            const f = counter(prefix), m = new Map();
+            let n = 0;
+            return ms => {
+              const t = performance.now();
+              let h;
+              do {
+                for (let i = 0; i < 200; i++) {
+                  h = f(++n);
+                  const k = bits <= 32 ? (h[0] >>> (32 - bits)) : h[0] * 2 ** (bits - 32) + (h[1] >>> (64 - bits));
+                  const o = m.get(k);
+                  if (o !== undefined) return { done: true, n, h: Array.from(h), h2: Array.from(f(o)), text: prefix + n, text2: prefix + o };
+                  m.set(k, n);
+                }
+              } while (performance.now() - t < ms);
+              return { n, h: Array.from(h) };
+            };
+          }
+        };
+      }
+
+      const S = makeSha();
+      const enc = new TextEncoder();
+      const de = n => Math.round(n).toLocaleString('de-DE');
+      const hex = h => Array.from(h, x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+      const digits = h => Array.from(hex(h), c => parseInt(c, 16));
+      const sha = s => S.hash(typeof s === 'string' ? enc.encode(s) : s);
+      const pop = x => {
+        x -= (x >>> 1) & 0x55555555;
+        x = (x & 0x33333333) + ((x >>> 2) & 0x33333333);
+        return (((x + (x >>> 4)) & 0x0f0f0f0f) * 0x01010101) >>> 24;
+      };
+      const diffBits = (a, b) => {
+        let n = 0;
+        for (let i = 0; i < 8; i++) n += pop(a[i] ^ b[i]);
+        return n;
+      };
+
+      const NX = 384, NZ = 192, WX = 34, WZ = 17, NN = NX * NZ;
+      const peakPos = i => {
+        const c = i % 16, r = i >> 4;
+        return [(c - 7.5) * 1.42 + (r % 2 ? 0.36 : -0.36), (1.5 - r) * 2.35];
+      };
+      const peakH = v => (v === 0 ? 0.12 : 0.45 + (v / 15) * 3.15);
+      const LICHT = (() => {
+        const v = [0.86, 0.40, 0.16], l = Math.hypot(...v);
+        return v.map(x => x / l);
+      })();
+      const DEL = new Float32Array(NN);
+      for (let j = 0; j < NZ; j++) {
+        for (let i = 0; i < NX; i++) {
+          const u = i / (NX - 1), v = j / (NZ - 1);
+          DEL[j * NX + i] = Math.min(1, Math.max(0, v * 0.5 + Math.abs(u - 0.5) * 0.5 + 0.12 * Math.sin(u * 37 + v * 11) * Math.sin(v * 23 - u * 9) + 0.1));
+        }
+      }
+
+      function terrain(h) {
+        const dg = digits(h), out = new Float32Array(NN * 4), P = new Uint8Array(512);
+        let s = h[0] ^ h[5];
+        const rnd = () => {
+          s = (Math.imul(s ^ (s >>> 15), 0x2c1b3c6d) + 0x9e3779b9) | 0;
+          return ((s ^ (s >>> 13)) >>> 0) / 4294967296;
+        };
+        const V = new Float32Array(256);
+        for (let i = 0; i < 256; i++) { P[i] = i; V[i] = rnd(); }
+        for (let i = 255; i > 0; i--) { const j = (rnd() * (i + 1)) | 0, t = P[i]; P[i] = P[j]; P[j] = t; }
+        for (let i = 0; i < 256; i++) P[i + 256] = P[i];
+        let nx = 0, nz = 0;
+        const noise = (x, z) => {
+          const X = Math.floor(x), Z = Math.floor(z), f = x - X, g = z - Z;
+          const u = f * f * f * (f * (f * 6 - 15) + 10), w = g * g * g * (g * (g * 6 - 15) + 10);
+          const du = 30 * f * f * (f * (f - 2) + 1), dw = 30 * g * g * (g * (g - 2) + 1);
+          const a = V[P[(X & 255) + P[Z & 255]]], b = V[P[((X + 1) & 255) + P[Z & 255]]];
+          const c = V[P[(X & 255) + P[(Z + 1) & 255]]], d = V[P[((X + 1) & 255) + P[(Z + 1) & 255]]];
+          const k = a - b - c + d;
+          nx = du * (b - a + k * w);
+          nz = dw * (c - a + k * u);
+          return a + (b - a) * u + (c - a) * w + k * u * w;
+        };
+        const fbm = (x, z) => {
+          let a = 0, b = 1, dx = 0, dz = 0;
+          for (let o = 0; o < 7; o++) {
+            const n = noise(x, z);
+            dx += nx; dz += nz;
+            a += b * n / (1 + dx * dx + dz * dz);
+            b *= 0.5;
+            const t = 1.6 * x - 1.2 * z;
+            z = 1.2 * x + 1.6 * z;
+            x = t;
+          }
+          return a;
+        };
+        const grat = (x, z) => {
+          let a = 0, b = 0.5, w = 1;
+          for (let o = 0; o < 4; o++) {
+            let n = 1 - Math.abs(noise(x, z) * 2 - 1);
+            n *= n * w;
+            w = Math.min(1, n * 1.6);
+            a += b * n;
+            b *= 0.5;
+            const t = 1.7 * x - 1.1 * z;
+            z = 1.1 * x + 1.7 * z;
+            x = t;
+          }
+          return a;
+        };
+        const wx = (x, z) => (noise(x * 1.1 + 7, z * 1.1) - 0.5) * 1.15 + (noise(x * 3 + 3, z * 3) - 0.5) * 0.42;
+        const wz = (x, z) => (noise(x * 1.1, z * 1.1 + 31) - 0.5) * 1.15 + (noise(x * 3, z * 3 + 17) - 0.5) * 0.42;
+        const pk = dg.map((v, i) => {
+          const [x, z] = peakPos(i);
+          return [x + wx(x, z), z + wz(x, z), peakH(v)];
+        });
+        const hh = new Float32Array(NN);
+        for (let j = 0; j < NZ; j++) {
+          for (let i = 0; i < NX; i++) {
+            const x = (i / (NX - 1) - 0.5) * WX, z = (j / (NZ - 1) - 0.5) * WZ;
+            const qx = x + wx(x, z), qz = z + wz(x, z);
+            let c = 0;
+            const c0 = Math.round(x / 1.42 + 7.5);
+            for (let r = 0; r < 4; r++) {
+              for (let k = c0 - 2; k <= c0 + 2; k++) {
+                if (k < 0 || k > 15) continue;
+                const p = pk[r * 16 + k];
+                if (!p) continue;
+                const dx = qx - p[0], dz = (qz - p[1]) * 0.88, d = Math.sqrt(dx * dx + dz * dz);
+                const v = p[2] - 1.62 * d + 0.13 * d * d;
+                if (d < 4.4) {
+                  const m = Math.max(0, 0.22 - Math.abs(c - v)) / 0.22;
+                  c = Math.max(c, v) + m * m * 0.055;
+                }
+              }
+            }
+            const r = fbm(x * 0.72 + 5, z * 0.72 + 9);
+            const e = Math.min(1, Math.min((WX / 2 - Math.abs(x)) / 3.2, (WZ / 2 - Math.abs(z)) / 2.6));
+            hh[j * NX + i] = (c + (r - 0.62) * 0.95 * Math.min(1, 0.25 + c * 0.55) + (grat(x * 1.05 + 3, z * 1.05) - 0.36) * 0.85 * Math.min(1, 0.15 + c * 0.5)) * (e * e * (3 - 2 * e)) - 0.45 * (1 - e);
+          }
+        }
+        const cx = (NX - 1) / WX;
+        const lhz = Math.hypot(LICHT[0], LICHT[2]);
+        const sx = LICHT[0] / lhz, sz = LICHT[2] / lhz, tan = LICHT[1] / lhz;
+        const sh = new Float32Array(NN), bl = new Float32Array(NN), tm = new Float32Array(NN);
+        for (let j = 0; j < NZ; j++) {
+          for (let i = 0; i < NX; i++) {
+            const h0 = hh[j * NX + i];
+            let occ = -1;
+            for (let k = 2; k < 62; k += 1.5) {
+              const a = i + sx * k, b = j + sz * k;
+              if (a >= NX - 1 || b < 0 || b >= NZ - 1) break;
+              const A = a | 0, B = b | 0, f = a - A, g = b - B, o = B * NX + A;
+              const v = (hh[o] * (1 - f) + hh[o + 1] * f) * (1 - g) + (hh[o + NX] * (1 - f) + hh[o + NX + 1] * f) * g;
+              const q = (v - h0 - tan * k / cx) / (0.05 + k * 0.004);
+              if (q > occ) { occ = q; if (q > 1) break; }
+            }
+            sh[j * NX + i] = Math.min(1, Math.max(0, 0.5 - occ * 0.5));
+          }
+        }
+        const R = 9;
+        for (let j = 0; j < NZ; j++) {
+          let a = 0;
+          for (let i = -R; i <= R; i++) a += hh[j * NX + Math.min(NX - 1, Math.max(0, i))];
+          for (let i = 0; i < NX; i++) {
+            tm[j * NX + i] = a / (2 * R + 1);
+            a += hh[j * NX + Math.min(NX - 1, i + R + 1)] - hh[j * NX + Math.max(0, i - R)];
+          }
+        }
+        for (let i = 0; i < NX; i++) {
+          let a = 0;
+          for (let j = -R; j <= R; j++) a += tm[Math.min(NZ - 1, Math.max(0, j)) * NX + i];
+          for (let j = 0; j < NZ; j++) {
+            bl[j * NX + i] = a / (2 * R + 1);
+            a += tm[Math.min(NZ - 1, j + R + 1) * NX + i] - tm[Math.max(0, j - R) * NX + i];
+          }
+        }
+        for (let n = 0; n < NN; n++) {
+          out[n * 4] = hh[n];
+          out[n * 4 + 1] = sh[n];
+          out[n * 4 + 2] = DEL[n];
+          out[n * 4 + 3] = Math.min(1, Math.max(0, 0.55 + (hh[n] - bl[n]) * 0.75));
+        }
+        return out;
+      }
+
+      const flat = () => {
+        const o = new Float32Array(NN * 4);
+        for (let n = 0; n < NN; n++) {
+          o[n * 4] = -0.3; o[n * 4 + 1] = 1; o[n * 4 + 2] = DEL[n]; o[n * 4 + 3] = 0.5;
+        }
+        return o;
+      };
+
+      const weight = (p, d) => {
+        const t = Math.min(1, Math.max(0, p * 2 - d));
+        return t * t * (3 - 2 * t);
+      };
+
+      const lin = c => [1, 3, 5].map(i => Math.pow(parseInt(c.substr(i, 2), 16) / 255, 2.2));
+
+      function dauerText(l) {
+        const s = 10 ** l;
+        if (l < -3) return 'unter 1 ms';
+        if (s < 1) return de(s * 1000) + ' ms';
+        if (s < 100) return de(s) + ' s';
+        if (s < 6000) return de(s / 60) + ' Minuten';
+        if (s < 172800) return de(s / 3600) + ' Stunden';
+        if (s < 3.15e7 * 2) return de(s / 86400) + ' Tage';
+        const j = l - Math.log10(31557600);
+        if (j < 6) return de(+(10 ** j).toPrecision(2)) + ' Jahre';
+        if (j < 9) return de(+(10 ** (j - 6)).toPrecision(2)) + ' Mio. Jahre';
+        return `10<sup>${Math.round(j)}</sup> Jahre`;
+      }
+
+      const api = {
+        makeSha, makeJobs, S, enc, de, hex, digits, sha, pop, diffBits,
+        NX, NZ, WX, WZ, NN, peakPos, peakH, LICHT, DEL, terrain, flat, weight, lin, dauerText
+      };
+      if (typeof module !== 'undefined') module.exports = api;
+      else window.HG = api;
+    })();
+  </script>
+
+  <script>
+    "use strict";
+    const {
+      makeSha, makeJobs, S, enc, de, hex, digits, sha, diffBits,
+      NX, NZ, WX, WZ, NN, peakPos, peakH, LICHT, DEL, terrain, flat, weight, lin, dauerText
+    } = window.HG;
+
+    const $ = s => document.querySelector(s);
+    const RUHIG = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const tok = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+    function run(kind, args, cb) {
+      let stop = false, w, u;
+      const clean = () => { if (w) { w.terminate(); w = null; } if (u) { URL.revokeObjectURL(u); u = null; } };
+      const local = () => {
+        const step = makeJobs(S)[kind](args);
+        (function go() {
+          if (stop) return;
+          const r = step(9);
+          cb(r);
+          if (!r.done) setTimeout(go, 0);
+        })();
+      };
+      try {
+        const src = `const S=(${makeSha})(),J=(${makeJobs})(S);onmessage=e=>{const step=J[e.data.kind](e.data.args);(function go(){const r=step(60);postMessage(r);if(!r.done)setTimeout(go,0)})()}`;
+        u = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+        w = new Worker(u);
+        w.onmessage = e => {
+          if (!stop) {
+            cb(e.data);
+            if (e.data.done) clean();
+          }
+        };
+        w.onerror = () => { clean(); if (!stop) local(); };
+        w.postMessage({ kind, args });
+      } catch (_) {
+        clean();
+        local();
+      }
+      return () => { stop = true; clean(); };
+    }
+
+    /* ---------- 3D WebGL 2 alpine mountain world ---------- */
+    const SZ = [
+      { z: '#1d3c78', h: '#f0a08e', s: '#ffb184', k: 4.6, a: '#4a68b0', st: 0.12, p: [-3.2, 3.5, 13.6], t: [-0.6, 3.0, 0], f: 37 },
+      { z: '#2c4a80', h: '#aebfe0', s: '#ffe6cf', k: 3.9, a: '#6f8cc4', st: 0,    p: [-9, 4.4, 11.4],   t: [-1.2, 1.2, 0], f: 38 },
+      { z: '#0c1c42', h: '#46639c', s: '#a9c4ff', k: 2.1, a: '#2f4a86', st: 0.8,  p: [7.5, 2.7, 10.8],  t: [0, 1.7, -1],   f: 40 },
+      { z: '#071230', h: '#2c4a86', s: '#9fbcff', k: 1.7, a: '#263f78', st: 1,    p: [-8.5, 5.2, 13],   t: [-5.6, 1.2, 0], f: 38 },
+      { z: '#1c2a62', h: '#c98aa6', s: '#ffa7a0', k: 3.2, a: '#4a5ba6', st: 0.4,  p: [-11, 3, 8.8],     t: [0, 1.5, -0.8], f: 38 },
+      { z: '#2c5a9e', h: '#ffd09a', s: '#ffcf8f', k: 4.9, a: '#5f80c0', st: 0,    p: [2.5, 5.4, 14.6],  t: [0, 1.5, 0],    f: 36 }
+    ];
+    const cam = { p: [-6, 1.4, 17], t: [0, 1.2, 0], f: 44, z: lin('#0a1838'), h: lin('#3a4f88'), s: [0.3, 0.2, 0.2], a: lin('#22386c'), st: 0.6 };
+    const FK = { weit: { p: [-4, 3.6, 13], t: [-0.4, 1.9, 0], f: 37 }, tal: { p: [-9.4, 5.4, 12], t: [-7.6, 0.7, 1.5], f: 40 } };
+    let kam = null, szene = 0, filmT = null, prog = 1, progDur = 3.2, A = flat(), B = null, cur = null, marke = -1, mx = 0, my = 0;
+
+    const Welt = (() => {
+      const cv = $('#welt'), gl = cv.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
+      if (!gl) return null;
+      cv.addEventListener('webglcontextlost', e => e.preventDefault());
+      gl.clearColor(0.024, 0.035, 0.067, 1);
+
+      const COM = `#version 300 es
+precision highp float;precision highp sampler2D;
+uniform sampler2D uA,uB;uniform float uP,uT,uSt;uniform vec3 uZ,uH,uS,uAm,uE,uL;
+const vec2 W=vec2(${WX}.,${WZ}.);
+float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){float a=0.,b=.5;for(int i=0;i<5;i++){a+=b*ns(p);p=mat2(1.6,1.2,-1.2,1.6)*p;b*=.5;}return a;}
+vec4 hs(vec2 u){vec4 a=textureLod(uA,u,0.),b=textureLod(uB,u,0.);float w=smoothstep(0.,1.,clamp(uP*2.-a.z,0.,1.));vec4 m=mix(a,b,w);float q=4.*w*(1.-w);m.x*=1.-.3*q;m.z=w;return m;}
+vec3 meer(vec2 x){float n=fb(x*.34+vec2(uT*.018,uT*.006)),m=fb(x*.34+uL.xz*.45+vec2(uT*.018,uT*.006));float l=clamp(.5+(n-m)*2.6,0.,1.);
+ return mix(uAm*.55+uH*.22,uH*.72+uS*.13,l*.75+n*.25);}
+vec3 dunst(vec3 d){float s=max(dot(d,normalize(vec3(uL.x,.12,uL.z))),0.);return uH*(.8+.35*s)+uS*(.05*pow(s,4.)+.10*pow(s,24.));}
+vec3 ton(vec3 c,vec2 f){c=1.-exp(-c*1.12);c=pow(c,vec3(1./2.2));return c+(h1(f+fract(uT)*91.)-.5)*.022;}
+`;
+      const sh = (t, s) => {
+        const o = gl.createShader(t);
+        gl.shaderSource(o, COM + s);
+        gl.compileShader(o);
+        if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o));
+        return o;
+      };
+      const pr = (v, f) => {
+        const p = gl.createProgram();
+        gl.attachShader(p, sh(gl.VERTEX_SHADER, v));
+        gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f));
+        gl.bindAttribLocation(p, 0, 'q');
+        gl.linkProgram(p);
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+        const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+        for (let i = 0; i < n; i++) {
+          const a = gl.getActiveUniform(p, i).name;
+          u[a] = gl.getUniformLocation(p, a);
+        }
+        return { p, u };
+      };
+
+      const himmel = pr(
+        `uniform vec3 uR,uU,uF;uniform vec2 uX;out vec3 d;void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);d=uF+uR*p.x*uX.x+uU*p.y*uX.y;gl_Position=vec4(p,.99999,1.);}`,
+        `in vec3 d;out vec4 o;void main(){vec3 r=normalize(d);vec3 du=dunst(r),c;
+   if(r.y<0.){float t=(uE.y-.3)/max(-r.y,1e-3);vec2 x=uE.xz+r.xz*t;c=mix(du,meer(x),exp(-t*.028));}
+   else{c=mix(du,uZ,1.-exp(-r.y*4.6));vec2 q=r.xz/(r.y+.16);float w=fb(vec2(q.x*.7,q.y*2.1)+vec2(uT*.008,0.));w=smoothstep(.52,.9,w)*smoothstep(.02,.22,r.y);
+    float s=max(dot(r,uL),0.);c=mix(c,uH*.75+uS*(.07+.16*pow(s,5.)),w*.42);
+    vec2 g=vec2(atan(r.x,-r.z)*150.,r.y*170.),i=floor(g);float e=h1(i);vec2 k=fract(g)-.5-(vec2(h1(i+7.),h1(i+13.))-.5)*.6;
+    c+=uSt*step(.955,e)*smoothstep(.16,.0,length(k))*(e-.95)*20.*vec3(.8,.9,1.)*smoothstep(.04,.3,r.y)*(.7+.3*sin(uT*2.+e*900.))*(1.-w);}
+   o=vec4(ton(c,gl_FragCoord.xy),1.);}`
+      );
+      const berg = pr(
+        `in vec2 q;uniform mat4 uM;out vec3 w;out vec2 v;void main(){v=q;float h=hs(q).x;w=vec3((q.x-.5)*W.x,h,(q.y-.5)*W.y);gl_Position=uM*vec4(w,1.);}`,
+        `in vec3 w;in vec2 v;out vec4 o;void main(){vec4 m=hs(v);vec2 e=1./vec2(${NX}.,${NZ}.),c=W*e;
+   vec3 n=vec3(hs(v-vec2(e.x,0)).x-hs(v+vec2(e.x,0)).x,0.,hs(v-vec2(0,e.y)).x-hs(v+vec2(0,e.y)).x);n=vec3(n.x/(2.*c.x),1.,n.z/(2.*c.y));
+   float st=length(n.xz);float wd=smoothstep(.7,1.7,st);vec2 p=w.xz*5.5,pw=vec2(dot(w.xz,vec2(.8,.6)*(n.x*n.z>0.?vec2(1,-1):vec2(1,1))),w.y*.8)*5.5;
+   #define D(a) mix(fb(p+(a)),fb(pw+(a)),wd)
+   float d0=D(vec2(0)),dx=D(vec2(.14,0)),dz=D(vec2(0,.14));vec2 fg=vec2(d0-dx,d0-dz)*(1.6+min(st,1.6)*3.);
+   vec3 N=normalize(n+vec3(fg.x,0.,fg.y));float rq=fb(w.xz*2.2+4.);
+   float sn=smoothstep(1.78,1.42,st+(rq-.5)*1.1-w.y*.17+(d0-.5)*1.7);sn=max(sn,m.z*(1.-m.z)*4.*.8);
+   float band=ns(vec2(w.y*9.+rq*3.,w.x*.4));vec3 rock=mix(vec3(.055,.06,.085),vec3(.15,.135,.15),band*.7+d0*.4);vec3 al=mix(rock,vec3(.86,.90,.97),sn);
+   float lt=max(dot(N,uL),0.)*m.y;float so=clamp(N.y*.5+.5,0.,1.)*(.35+.9*m.w);
+   vec3 V=normalize(uE-w);vec3 col=al*(uS*lt*.95+uAm*so*1.25+uH*.10*max(-N.x*.5+.5,0.)*m.w);
+   col+=sn*uS*.10*pow(max(dot(reflect(-uL,N),V),0.),18.)*m.y;
+   float gl=step(.9965,h1(floor(w.xz*120.)))*sn*m.y*pow(max(dot(N,normalize(uL+V)),0.),30.);col+=gl*uS*.5;
+   float dist=length(uE-w);vec3 du=dunst(-V);col=mix(col,du,1.-exp(-pow(dist*.030,2.2)));
+   float f=fb(w.xz*.55+vec2(uT*.035,uT*.012));float nb=smoothstep(1.3,.2,w.y+(f-.5)*1.9);
+   col=mix(col,mix(du,meer(w.xz),exp(-dist*.028)),nb);o=vec4(ton(col,gl_FragCoord.xy),1.);}`
+      );
+      const staub = pr(
+        `in vec4 q;uniform mat4 uM;uniform float uPx,uMode;out float al;out float sh;
+   void main(){vec3 w;float s;if(uMode<.5){vec2 u=vec2(.12+q.x*.76,.12+q.y*.76);vec4 m=hs(u);float a=textureLod(uA,u,0.).z;float k=clamp((uP*2.-a)*(.62+.3*q.w),0.,1.);
+     vec2 e=vec2(2./${NX}.,2./${NZ}.);vec2 g=vec2(hs(u-vec2(e.x,0)).x-hs(u+vec2(e.x,0)).x,(hs(u-vec2(0,e.y)).x-hs(u+vec2(0,e.y)).x));
+     vec2 x=(u-.5)*W+g*k*k*(1.6+2.4*q.z)+(vec2(q.w,q.z)-.5)*k*1.4;vec4 b=hs(x/W+.5);w=vec3(x.x,max(b.x,.1)+.04+k*(.12+.55*q.z*q.z),x.y);
+     al=pow(4.*k*(1.-k),1.4)*smoothstep(.15,.7,m.x+.3)*(.10+.24*q.w);s=.22+k*(.55+.9*q.z);sh=b.y;if(uP>=1.)al=0.;}
+    else{vec3 b=vec3(15.,7.,13.);w=q.xyz*b+vec3(-uT*(.35+.3*q.w),-uT*(.22+.2*q.w),sin(uT*.4+q.w*40.)*.3);w=uE+mod(w-uE+b*.5,b)-b*.5;float d=length(w-uE);al=.5*smoothstep(1.2,3.,d)*smoothstep(7.,4.,d);s=.012+.014*q.w;sh=1.;}
+    gl_Position=uM*vec4(w,1.);gl_PointSize=clamp(s*uPx/max(gl_Position.w,.1),1.,uPx*.25);}`,
+        `in float al;in float sh;out vec4 o;void main(){vec2 p=gl_PointCoord*2.-1.;float r=dot(p,p);if(r>1.)discard;float a=al*(1.-r)*(1.-r);vec3 c=uAm*.8+uS*.30*(.35+.65*sh)*(.8-.3*p.y+.3*p.x)+uH*.2;o=vec4(ton(c,gl_FragCoord.xy)*a,a);}`
+      );
+
+      const vb = new Float32Array(NN * 2), ix = new Uint32Array((NX - 1) * (NZ - 1) * 6);
+      let k = 0;
+      for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { vb[(j * NX + i) * 2] = (i + 0.5) / NX; vb[(j * NX + i) * 2 + 1] = (j + 0.5) / NZ; }
+      for (let j = 0; j < NZ - 1; j++) for (let i = 0; i < NX - 1; i++) { const a = j * NX + i; ix[k++] = a; ix[k++] = a + NX; ix[k++] = a + 1; ix[k++] = a + 1; ix[k++] = a + NX; ix[k++] = a + NX + 1; }
+      const vao = (data, n) => {
+        const v = gl.createVertexArray();
+        gl.bindVertexArray(v);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(0);
+        gl.vertexAttribPointer(0, n, gl.FLOAT, false, 0, 0);
+        return v;
+      };
+      const vB = vao(vb, 2);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW);
+      const NP = 9000, ps = new Float32Array(NP * 4).map(() => Math.random()), vP = vao(ps, 4);
+      const v0 = gl.createVertexArray();
+      [0, 1].forEach(i => {
+        const t = gl.createTexture();
+        gl.activeTexture(gl.TEXTURE0 + i);
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.LINEAR);
+        for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE);
+      });
+      const up = (i, d) => {
+        gl.activeTexture(gl.TEXTURE0 + i);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, NX, NZ, 0, gl.RGBA, gl.FLOAT, d);
+      };
+      up(0, A); up(1, A);
+
+      let scale = 1, M = null, avg = 16, frames = 0;
+      const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+      const nrm = a => { const l = Math.hypot(...a); return a.map(x => x / l); };
+      const crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+      function draw(t, dt) {
+        avg += (Math.min(dt * 1000, 200) - avg) * 0.05;
+        if (++frames > 50 && avg > 26 && scale > 0.5) { scale = Math.max(0.5, scale * 0.82); frames = 0; }
+        const dpr = Math.min(devicePixelRatio || 1, 1.6) * scale;
+        const w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
+        if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+        const asp = w / h, zu = Math.max(1, Math.min(1.75, 1.45 / asp)), dr = RUHIG ? 0 : 1;
+        let e = cam.p.map((x, i) => cam.t[i] + (x - cam.t[i]) * (i === 1 ? 1 + (zu - 1) * 0.6 : zu));
+        const sw = Math.sin(t * 0.07) * 0.09 * dr + mx * 0.05, cs = Math.cos(sw), sn = Math.sin(sw);
+        const rx = e[0] - cam.t[0], rz = e[2] - cam.t[2];
+        e = [cam.t[0] + rx * cs - rz * sn, e[1] + Math.sin(t * 0.11) * 0.12 * dr - my * 0.25, cam.t[2] + rx * sn + rz * cs];
+        const beben = dr * 4 * prog * (1 - prog) * 0.018 * (cur ? 1 : 0);
+        e[0] += Math.sin(t * 41) * beben;
+        e[1] += Math.sin(t * 53) * beben;
+        const F = nrm(sub(cam.t, e)), Rr = nrm(crs(F, [0, 1, 0])), U = crs(Rr, F);
+        const ty = Math.tan(cam.f * Math.PI / 360), tx = ty * asp, n = 0.3, f = 80;
+        M = new Float32Array([
+          Rr[0] / tx, U[0] / ty, -F[0] * -(f + n) / (f - n), F[0],
+          Rr[1] / tx, U[1] / ty, -F[1] * -(f + n) / (f - n), F[1],
+          Rr[2] / tx, U[2] / ty, -F[2] * -(f + n) / (f - n), F[2],
+          -dot(Rr, e) / tx, -dot(U, e) / ty, -(dot(F, e) * (f + n) / (f - n)) - 2 * f * n / (f - n), -dot(F, e)
+        ]);
+        gl.viewport(0, 0, w, h);
+        gl.clear(gl.DEPTH_BUFFER_BIT);
+        const use = P => {
+          gl.useProgram(P.p);
+          const u = P.u;
+          gl.uniform1i(u.uA, 0); gl.uniform1i(u.uB, 1);
+          gl.uniform1f(u.uP, prog); gl.uniform1f(u.uT, t % 4000); gl.uniform1f(u.uSt, cam.st);
+          gl.uniform3fv(u.uZ, cam.z); gl.uniform3fv(u.uH, cam.h); gl.uniform3fv(u.uS, cam.s);
+          gl.uniform3fv(u.uAm, cam.a); gl.uniform3fv(u.uE, e); gl.uniform3fv(u.uL, LICHT);
+          if (u.uM) gl.uniformMatrix4fv(u.uM, false, M);
+          return u;
+        };
+        gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND); gl.depthMask(true);
+        use(berg); gl.bindVertexArray(vB); gl.drawElements(gl.TRIANGLES, ix.length, gl.UNSIGNED_INT, 0);
+        let u = use(himmel);
+        gl.uniform3fv(u.uR, Rr); gl.uniform3fv(u.uU, U); gl.uniform3fv(u.uF, F); gl.uniform2f(u.uX, tx, ty);
+        gl.bindVertexArray(v0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+        if (!RUHIG) {
+          gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+          u = use(staub); gl.uniform1f(u.uPx, h / ty); gl.bindVertexArray(vP);
+          if (prog < 1) { gl.uniform1f(u.uMode, 0); gl.drawArrays(gl.POINTS, 0, NP); }
+          gl.uniform1f(u.uMode, 1); gl.drawArrays(gl.POINTS, 0, 1400);
+          gl.depthMask(true);
+        }
+      }
+
+      function project(x, y, z) {
+        if (!M) return null;
+        const w = M[3] * x + M[7] * y + M[11] * z + M[15];
+        if (w <= 0) return null;
+        return [
+          ((M[0] * x + M[4] * y + M[8] * z + M[12]) / w * 0.5 + 0.5) * innerWidth,
+          (0.5 - (M[1] * x + M[5] * y + M[9] * z + M[13]) / w * 0.5) * innerHeight
+        ];
+      }
+
+      return { draw, up, project, err: () => gl.getError(), lost: () => gl.isContextLost() };
+    })();
+
+    function ziel(h, dur) {
+      if (B) {
+        if (prog >= 1) A = B;
+        else {
+          const n = new Float32Array(NN * 4);
+          for (let i = 0; i < NN; i++) {
+            const w = weight(prog, DEL[i]), o = i * 4, q = 1 - 1.2 * w * (1 - w);
+            n[o] = (A[o] + (B[o] - A[o]) * w) * q;
+            n[o + 1] = A[o + 1] + (B[o + 1] - A[o + 1]) * w;
+            n[o + 2] = DEL[i];
+            n[o + 3] = A[o + 3] + (B[o + 3] - A[o + 3]) * w;
+          }
+          A = n;
+        }
+      }
+      B = terrain(h); cur = h; prog = 0; progDur = RUHIG ? 0.4 : dur || 2.6;
+      if (Welt) { Welt.up(0, A); Welt.up(1, B); }
+      Klang.grollen(progDur);
+    }
+
+    /* ---------- Procedural alpine wind & avalanche audio ---------- */
+    const Klang = (() => {
+      let ac, wind, groll, an = false;
+      function start() {
+        ac = new AudioContext();
+        const n = ac.sampleRate * 4, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+        let l = 0;
+        for (let i = 0; i < n; i++) { l = l * 0.97 + (Math.random() * 2 - 1) * 0.03; d[i] = l * 6; }
+        for (let i = 0; i < 4000; i++) { const f = i / 4000; d[i] = d[i] * f + d[n - 4000 + i] * (1 - f); }
+        const mk = (freq, q) => {
+          const s = ac.createBufferSource();
+          s.buffer = b; s.loop = true; s.loopEnd = (n - 4000) / ac.sampleRate;
+          const f = ac.createBiquadFilter();
+          f.type = q ? 'bandpass' : 'lowpass'; f.frequency.value = freq; f.Q.value = q || 0.5;
+          const g = ac.createGain();
+          g.gain.value = 0;
+          s.connect(f).connect(g).connect(ac.destination);
+          s.start(0, Math.random() * 2);
+          return { f, g };
+        };
+        wind = mk(520, 1.1);
+        groll = mk(110, 0);
+        const o = ac.createOscillator(), og = ac.createGain();
+        o.frequency.value = 0.09; og.gain.value = 230;
+        o.connect(og).connect(wind.f.frequency);
+        o.start();
+      }
+      return {
+        schalten() {
+          if (!ac) start();
+          an = !an;
+          ac.resume();
+          wind.g.gain.setTargetAtTime(an ? 0.5 : 0, ac.currentTime, 0.5);
+          if (!an) groll.g.gain.setTargetAtTime(0, ac.currentTime, 0.2);
+          return an;
+        },
+        grollen(d) {
+          if (!an) return;
+          const t = ac.currentTime, g = groll.g.gain;
+          g.cancelScheduledValues(t);
+          g.setTargetAtTime(1.5, t, 0.18);
+          g.setTargetAtTime(0, t + d * 0.5, d * 0.28);
+        }
+      };
+    })();
+
+    /* ---------- Shared live message & hash state ---------- */
+    let msg = '', mio = false, orig = new Uint8Array(0), flip = null, bytes = orig, hash = sha(orig), h0 = hash;
+    const zellen = (el, h, mark) => {
+      const s = hex(h);
+      el.replaceChildren(...Array.from(s, (c, i) => {
+        const e = document.createElement('i');
+        e.textContent = c;
+        const k = mark && mark(i);
+        if (k) e.className = k;
+        return e;
+      }));
+      el.setAttribute('aria-label', s);
+      el.setAttribute('role', 'img');
+    };
+    const zif = $('#ziffern');
+    zellen(zif, hash);
+    let pvon = Array(64).fill(0), pzu = pvon.slice(), pt = 1;
+
+    function profil() {
+      const s = pt * pt * (3 - 2 * pt);
+      const y = pzu.map((v, i) => 14.6 - (pvon[i] + (v - pvon[i]) * s) * 0.92);
+      const L = 'M0 ' + y[0] + y.map((v, i) => `L${i + 0.5} ${v}`).join('') + 'L64 ' + y[63];
+      const p = $('#profil').children;
+      p[0].setAttribute('d', L + 'V15H0Z');
+      p[1].setAttribute('d', L);
+    }
+
+    function anwenden(dur) {
+      bytes = orig;
+      if (flip !== null && flip < orig.length * 8) {
+        bytes = orig.slice();
+        bytes[flip >> 3] ^= 128 >> (flip & 7);
+      } else flip = null;
+      h0 = sha(orig);
+      const alt = hash;
+      hash = flip === null ? h0 : sha(bytes);
+      const a = digits(alt), b = digits(hash);
+      b.forEach((v, i) => {
+        const e = zif.children[i];
+        if (v !== a[i] || !cur) {
+          e.textContent = v.toString(16);
+          e.classList.add('neu');
+          requestAnimationFrame(() => requestAnimationFrame(() => e.classList.remove('neu')));
+        }
+      });
+      zif.setAttribute('aria-label', hex(hash));
+      pvon = pvon.map((v, i) => v + (pzu[i] - v) * pt);
+      pzu = b;
+      pt = 0;
+      $('#bilanz').textContent = `${de(bytes.length)} Byte rein, 32 Byte raus` + (flip !== null ? ', ein Bit gekippt' : '');
+      if (!cur || diffBits(alt, hash)) ziel(hash, dur);
+      aktual();
+    }
+
+    let tippT;
+    function setMsg(s, o = {}) {
+      msg = s; mio = !!o.mio; flip = o.flip ?? null;
+      orig = mio ? new Uint8Array(1e6).fill(97) : enc.encode(s);
+      if (!o.eingabe) $('#nachricht').value = mio ? 'a, eine Million Mal' : s;
+      anwenden(o.dur);
+    }
+
+    $('#nachricht').addEventListener('input', e => {
+      clearTimeout(tippT);
+      tippT = setTimeout(() => setMsg(e.target.value, { eingabe: true, dur: 1.7 }), 70);
+    });
+    $('#beispiele').addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (b) b.hasAttribute('data-mio') ? setMsg('', { mio: true }) : setMsg(b.dataset.m);
+    });
+    $('#kopie').onclick = async e => {
+      const b = e.target, s = hex(hash);
+      try {
+        await navigator.clipboard.writeText(s);
+      } catch (_) {
+        const t = document.createElement('textarea');
+        t.value = s; document.body.append(t); t.select(); document.execCommand('copy'); t.remove();
+      }
+      b.textContent = 'Hash kopiert';
+      setTimeout(() => (b.textContent = 'Hash kopieren'), 1600);
+    };
+
+    function zeig(i) {
+      if (marke >= 0) zif.children[marke].classList.remove('zeig');
+      marke = i;
+      $('#fahne').classList.toggle('an', i >= 0);
+      if (i >= 0) {
+        const v = parseInt(zif.children[i].textContent, 16);
+        zif.children[i].classList.add('zeig');
+        $('#fahne span').textContent = `Ziffer ${i + 1} ist ${v.toString(16)}, Höhe ${v} von 15`;
+      }
+    }
+    zif.addEventListener('pointerover', e => { const i = [...zif.children].indexOf(e.target); if (i >= 0) zeig(i); });
+    zif.addEventListener('pointerleave', () => zeig(-1));
+    addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; });
+
+    /* ---------- 2D Canvas helpers (token colors + Iosevka Charon Mono) ---------- */
+    function feld(id) {
+      const c = $(id), r = c.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+      const w = r.width, h = r.height;
+      if (!w) return null;
+      if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) {
+        c.width = Math.round(w * d);
+        c.height = Math.round(h * d);
+      }
+      const g = c.getContext('2d');
+      g.setTransform(d, 0, 0, d, 0, 0);
+      g.clearRect(0, 0, w, h);
+      g.font = '500 13px "Iosevka Charon Mono", monospace';
+      return { g, w, h };
+    }
+
+    const hoch = (g, a, b, x, y) => {
+      g.fillText(a, x, y);
+      const w = g.measureText(a).width, f = g.font;
+      g.font = '500 9.5px "Iosevka Charon Mono", monospace';
+      g.fillText(b, x + w + 1, y - 5);
+      const t = g.measureText(b).width;
+      g.font = f;
+      return w + t + 1;
+    };
+
+    /* ---------- Chapter 2: Lawine ---------- */
+    const matrix = $('#matrix');
+    for (let i = 0; i < 256; i++) {
+      const e = document.createElement('i');
+      e.style.transitionDelay = (i % 64) * 7 + (i >> 6) * 40 + 'ms';
+      matrix.append(e);
+    }
+    let hist = null, histKey = '';
+
+    function lawine() {
+      const box = $('#bits'), n = Math.min(orig.length, 12);
+      box.replaceChildren(...Array.from({ length: n }, (_, i) => {
+        const d = document.createElement('div');
+        d.className = 'byte';
+        const b = document.createElement('b');
+        const v = bytes[i];
+        b.textContent = v === 32 ? '␣' : v > 32 && v < 127 ? String.fromCharCode(v) : 'Byte ' + v;
+        if (v !== orig[i]) b.className = 'glut';
+        const r = document.createElement('div');
+        for (let k = 0; k < 8; k++) {
+          const t = document.createElement('button');
+          t.type = 'button';
+          const on = (v >> (7 - k)) & 1;
+          t.textContent = on;
+          t.dataset.i = i * 8 + k;
+          t.setAttribute('aria-label', `Bit ${i * 8 + k + 1}, Wert ${on}, kippen`);
+          if (flip === i * 8 + k) t.className = 'x';
+          r.append(t);
+        }
+        d.append(b, r);
+        return d;
+      }));
+      $('#bitkopf').textContent = !orig.length
+        ? 'Die leere Nachricht hat kein Bit zum Kippen. Tippe unten ein Zeichen ein.'
+        : orig.length > n
+          ? `Die ersten ${n} von ${de(orig.length)} Byte, zum Anklicken`
+          : 'Bits deiner Nachricht, zum Anklicken';
+      const k = $('#kipp');
+      k.disabled = !orig.length;
+      k.textContent = flip === null ? 'Ein Bit kippen' : 'Bit zurückkippen';
+      const z = diffBits(h0, hash);
+      $('#lzahl').textContent = z;
+      $('#lzahl').className = 'gross' + (z ? ' glut' : '');
+      $('#ltext').textContent = z
+        ? `von 256 Bits sind anders, das sind ${Math.round(z / 2.56)} Prozent`
+        : 'Bits geändert. So sieht der Hash im Original aus.';
+      matrix.className = z ? 'd' : '';
+      for (let i = 0; i < 256; i++) {
+        const w = i >> 5, m = 1 << (31 - (i & 31));
+        matrix.children[i].className = z ? (((h0[w] ^ hash[w]) & m) ? 'x' : '') : ((hash[w] & m) ? 'e' : '');
+      }
+      zellen($('#ha'), h0);
+      const a = hex(h0), b = hex(hash);
+      $('#hb').hidden = !z;
+      zellen($('#hb'), hash, i => a[i] !== b[i] && 'x');
+      const key = msg + mio;
+      if (key !== histKey) {
+        histKey = key;
+        hist = new Array(257).fill(0);
+        const p = msg.slice(0, 40);
+        for (let i = 0; i < 1000; i++) {
+          const m = enc.encode(p + i), q = m.slice(), t = (Math.random() * m.length * 8) | 0;
+          q[t >> 3] ^= 128 >> (t & 7);
+          hist[diffBits(S.hash(m), S.hash(q))]++;
+        }
+      }
+      histo(z);
+    }
+
+    function histo(z) {
+      const f = feld('#histo');
+      if (!f) return;
+      const { g, w, h } = f, padX = 10, uw = w - padX * 2;
+      const lo = 92, hi = 164, bw = uw / (hi - lo + 1), mxv = Math.max(...hist), base = h - 22;
+      const cFail = tok('--st-fail'), cInfo = tok('--st-info'), cGrid = tok('--border'), cMuted = tok('--text-muted');
+      for (let i = lo; i <= hi; i++) {
+        const v = hist[i] / mxv * (base - 20);
+        g.fillStyle = i === z ? cFail : cInfo;
+        g.globalAlpha = i === z ? 1 : 0.68;
+        g.fillRect(padX + (i - lo) * bw + 1, base - v, Math.max(1, bw - 2), Math.max(v, i === z ? 3 : 0));
+      }
+      g.globalAlpha = 1;
+      g.fillStyle = cGrid;
+      g.fillRect(padX, base, uw, 1);
+      g.textAlign = 'center';
+      g.fillStyle = cMuted;
+      for (const i of [100, 114, 128, 142, 156]) {
+        g.fillText(i === 128 ? (w < 420 ? '128' : '128 Bits anders') : String(i), padX + (i - lo + 0.5) * bw, h - 5);
+      }
+      if (z >= lo && z <= hi) {
+        g.fillStyle = cFail;
+        const x = padX + (z - lo + 0.5) * bw, nb = Math.ceil(48 / bw);
+        const v = Math.max(...hist.slice(Math.max(0, z - nb), Math.min(257, z + nb + 1))) / mxv * (base - 20);
+        g.font = '700 12.5px "Iosevka Charon", sans-serif';
+        g.textAlign = x < 64 ? 'left' : x > w - 64 ? 'right' : 'center';
+        g.fillText('dein Versuch', x, Math.max(15, base - v - 6));
+      }
+    }
+
+    $('#bits').addEventListener('click', e => {
+      const i = e.target.dataset.i;
+      if (i === undefined) return;
+      flip = flip === +i ? null : +i;
+      anwenden();
+      $('#bits').querySelector(`[data-i="${i}"]`)?.focus();
+    });
+    $('#kipp').onclick = () => { flip = flip === null ? (orig.length ? 7 : null) : null; anwenden(); };
+
+    /* ---------- Chapter 3: Mahlwerk ---------- */
+    let tr = null, tr2 = null, runde = 64, diffMod = true, mahlT = 0;
+    $('#reg').innerHTML = 'abcdefgh'.split('').map(c => `<div><b>${c}</b><span></span></div>`).join('');
+    $('#block').innerHTML = '<i></i>'.repeat(64);
+
+    function mahlNeu() {
+      tr = S.trace(orig);
+      tr2 = null;
+      if (orig.length) {
+        const q = orig.slice(0, Math.min(orig.length, 200));
+        q[0] ^= 1;
+        if (orig.length < 64) tr2 = S.trace(q);
+        else { const f = orig.slice(0, 64); f[0] ^= 1; tr2 = S.trace(f); }
+      }
+      const n = Math.floor((orig.length + 8) / 64) + 1;
+      $('#blockkopf').textContent = n > 1 ? `Block 1 von ${de(n)}, 64 Byte` : 'Der aufgefüllte Block, 64 Byte';
+      const L = orig.length;
+      [...$('#block').children].forEach((e, i) => {
+        e.className = i < L ? 'm' : i === L ? 's' : (n === 1 && i >= 56) ? 'l' : '';
+      });
+      mahl();
+    }
+
+    function mahl() {
+      const d = diffMod && tr2, f = feld('#schicht');
+      $('#modus').textContent = d ? 'Zustand der Bits zeigen' : 'Unterschied zeigen';
+      $('#modus').setAttribute('aria-pressed', String(!!d));
+      $('#modus').disabled = !tr2;
+      $('#rz').textContent = runde;
+      $('#runde').value = runde;
+      const r = tr.rec[runde];
+      $('#reg').querySelectorAll('span').forEach((e, i) => { e.textContent = (r[i] >>> 0).toString(16).padStart(8, '0'); });
+      const z = tr2 ? diffBits(r, tr2.rec[runde]) : 0;
+      $('#mahlkopf').textContent = d
+        ? `Nach Runde ${runde}: ${z} von 256 Bits anders als bei einem gekippten Bit`
+        : `Die acht Register nach Runde ${runde}`;
+      $('#rundentext').textContent = runde === 0
+        ? 'Am Anfang stehen acht feste Startwerte. Sie sind für jede Nachricht gleich.'
+        : runde < 64
+          ? `Runde ${runde}: Register e war eben noch d und bekam Neues dazugemischt, b war eben noch a.`
+          : orig.length > 55
+            ? 'Nach Runde 64 werden die Startwerte addiert. Das Ergebnis geht in den nächsten Block ein.'
+            : 'Nach Runde 64 werden die Startwerte addiert. Fertig ist der Hash unten.';
+      if (!f) return;
+      const { g, w, h } = f, cw = w / 256, ch = h / 65;
+      const cFail = tok('--st-fail'), cInfo = tok('--st-info'), cGrid = tok('--border'), cAcc = tok('--accent');
+      for (let y = 0; y <= runde; y++) {
+        const a = tr.rec[y], b = d && tr2.rec[y];
+        g.fillStyle = d ? cFail : cInfo;
+        for (let k = 0; k < 8; k++) {
+          const v = d ? (a[k] ^ b[k]) : a[k];
+          for (let i = 0; i < 32; i++) {
+            if ((v >>> (31 - i)) & 1) g.fillRect((k * 32 + i) * cw, y * ch, Math.max(cw - 0.4, 0.8), Math.max(ch - 0.6, 1));
+          }
+        }
+      }
+      g.fillStyle = cGrid;
+      for (let k = 1; k < 8; k++) g.fillRect(k * 32 * cw, 0, 1, h);
+      if (runde < 64) {
+        g.fillStyle = cAcc;
+        g.fillRect(0, (runde + 1) * ch, w, 2);
+      }
+    }
+
+    function mahlStart(tempo = 75) {
+      clearInterval(mahlT);
+      runde = 0;
+      mahl();
+      $('#mahl').textContent = 'Anhalten';
+      mahlT = setInterval(() => {
+        if (++runde >= 64) { runde = 64; mahlHalt(); }
+        mahl();
+      }, tempo);
+    }
+
+    function mahlHalt() {
+      clearInterval(mahlT);
+      mahlT = 0;
+      $('#mahl').textContent = 'Runden abspielen';
+    }
+
+    $('#mahl').onclick = () => (mahlT ? mahlHalt() : mahlStart());
+    $('#runde').oninput = e => { mahlHalt(); runde = +e.target.value; mahl(); };
+    $('#modus').onclick = () => { diffMod = !diffMod; mahl(); };
+
+    /* ---------- Chapter 4: Einbahnstraße ---------- */
+    let rate = 0, halt = null;
+    const hashV = () => `${(msg || '').replace(/ #\d+$/, '').slice(0, 40)} #`;
+
+    function dauer() {
+      const n = +$('#nullen').value;
+      $('#nz').textContent = n;
+      $('#me').textContent = de(16 ** n);
+      $('#mr').textContent = de(+rate.toPrecision(3));
+      const lo = -5, hi = 80, x = l => Math.max(1, Math.min(100, (l - lo) / (hi - lo) * 100));
+      const U = x(Math.log10(4.35e17));
+      $('#dauer').innerHTML = [...new Set([n, 8, 12, 16, 32, 64])].map(k => {
+        const l = k * Math.log10(16) - Math.log10(rate);
+        return `<div class="${k === n ? 'an' : ''}"><span>${k} ${k === 1 ? 'Null' : 'Nullen'}</span><span class="b"><i style="width:${x(l)}%"></i><u style="left:${U}%"></u></span><span>${dauerText(l)}</span></div>`;
+      }).join('');
+    }
+
+    function einbahn() {
+      if (!rate) {
+        const p = enc.encode('Probelauf 12345'), t = performance.now();
+        let n = 0;
+        while (performance.now() - t < 40) {
+          for (let i = 0; i < 100; i++) { p[14] = i; S.hash(p); }
+          n += 100;
+        }
+        rate = Math.max(1, n / ((performance.now() - t) / 1000));
+      }
+      dauer();
+      if (!$('#mh').children.length) zellen($('#mh'), hash);
+    }
+
+    function sucheHalt() {
+      if (halt) { halt(); halt = null; }
+      $('#suche').textContent = 'Suche starten';
+      $('#ksuche').textContent = 'Doppelgänger suchen';
+    }
+
+    function suche(fertig) {
+      const z = +$('#nullen').value, t = performance.now();
+      sucheHalt();
+      $('#suche').textContent = 'Suche stoppen';
+      halt = run('mine', { prefix: hashV(), zeros: z }, r => {
+        const s = (performance.now() - t) / 1000;
+        $('#mv').textContent = de(r.n);
+        if (s > 0.25) { rate = r.n / s; dauer(); }
+        $('#mkopf').textContent = r.done ? `Gefunden: ${r.text}` : `Prüfe ${r.text}`;
+        zellen($('#mh'), r.h, i => r.done && i < z && 'g');
+        if (r.done) {
+          halt = null;
+          sucheHalt();
+          setMsg(r.text);
+          fertig && fertig(r);
+        }
+      });
+    }
+
+    $('#suche').onclick = () => (halt ? sucheHalt() : suche());
+    $('#nullen').oninput = () => { sucheHalt(); dauer(); };
+
+    /* ---------- Chapter 5: Kollision ---------- */
+    const funde = [];
+
+    function kurve() {
+      const f = feld('#kurve');
+      if (!f) return;
+      const { g, w, h } = f, L = 48, R = 18, T = 16, B0 = 26;
+      const X = b => L + b / 256 * (w - L - R), Y = v => h - B0 - v / 136 * (h - B0 - T);
+      const cGrid = tok('--draw-grid'), cMuted = tok('--text-muted'), cInfo = tok('--st-info');
+      const cAcc = tok('--accent'), cMain = tok('--text-main'), cFail = tok('--st-fail');
+
+      g.textAlign = 'left';
+      for (const v of [0, 32, 64, 96, 128]) {
+        g.fillStyle = cGrid;
+        g.fillRect(L, Y(v), w - L - R, 1);
+        g.fillStyle = cMuted;
+        hoch(g, '2', String(v), 8, Y(v) + 4);
+      }
+      for (const b of [0, 64, 128, 160, 256]) {
+        if (w < 430 && b === 128) continue;
+        g.fillStyle = cMuted;
+        g.textAlign = b === 256 ? 'right' : b === 0 ? 'left' : 'center';
+        g.fillText(b === 256 ? '256 Bit' : String(b), X(b) + (b === 256 ? 6 : 0), h - 6);
+      }
+      g.strokeStyle = cInfo;
+      g.lineWidth = 2.5;
+      g.beginPath();
+      g.moveTo(X(0), Y(0.3));
+      g.lineTo(X(256), Y(128.3));
+      g.stroke();
+
+      g.fillStyle = cAcc;
+      g.fillRect(L, Y(95), w - L - R, 1.5);
+      g.textAlign = 'left';
+      const eng = w < 520, x0 = L + 8, y0 = Y(95) - 7;
+      const x1 = x0 + hoch(g, 'ein Jahr lang 10', '21', x0, y0) + 4;
+      g.fillText(eng ? 'Hashes/s' : 'Hashes pro Sekunde, etwa das ganze Bitcoin-Netz', x1, y0);
+
+      const pt = (b, t, c) => {
+        g.fillStyle = c;
+        g.beginPath(); g.arc(X(b), Y(b / 2 + 0.3), 5.5, 0, Math.PI * 2); g.fill();
+        g.fillStyle = cMain;
+        g.textAlign = 'right';
+        g.fillText(t, X(b) - 10, Y(b / 2) - 9);
+      };
+      if (!eng) {
+        g.textAlign = 'left';
+        for (const [b, t] of [[128, 'MD5, theoretisch'], [160, 'SHA-1, theoretisch']]) {
+          g.beginPath(); g.arc(X(b), Y(b / 2 + 0.3), 4.5, 0, Math.PI * 2);
+          g.fillStyle = cInfo; g.fill();
+          g.fillStyle = cMain; g.fillText(t, X(b) + 10, Y(b / 2) + 15);
+        }
+      }
+      pt(256, 'SHA-256', cMain);
+
+      for (const p of funde) {
+        g.fillStyle = cFail;
+        g.beginPath(); g.arc(X(p.b), Y(Math.log2(Math.max(1, p.n))), 5, 0, Math.PI * 2); g.fill();
+      }
+      if (funde.length) {
+        g.fillStyle = cFail;
+        g.textAlign = 'left';
+        const p = funde[funde.length - 1];
+        g.fillText('deine Funde', X(p.b) + 12, Y(Math.log2(Math.max(1, p.n))) + 15);
+      }
+    }
+
+    function ksuche(fertig) {
+      const b = +$('#kbits').value;
+      sucheHalt();
+      $('#ksuche').textContent = 'Suche stoppen';
+      halt = run('collide', { prefix: hashV(), bits: b }, r => {
+        if (!r.done) {
+          $('#kkopf').textContent = `${de(r.n)} Hashes verglichen`;
+          return;
+        }
+        $('#kkopf').textContent = `Doppelgänger nach ${de(r.n)} Versuchen, erwartet waren rund ${de(1.2533 * 2 ** (b / 2))}`;
+        $('#k1t').textContent = r.text2;
+        $('#k2t').textContent = r.text;
+        const m = i => i < b / 4 && 'g';
+        zellen($('#k1'), r.h2, m);
+        zellen($('#k2'), r.h, m);
+        funde.push({ b, n: r.n });
+        halt = null;
+        sucheHalt();
+        kurve();
+        fertig && fertig(r);
+      });
+    }
+
+    $('#ksuche').onclick = () => (halt ? sucheHalt() : ksuche());
+    $('#kbits').oninput = e => { sucheHalt(); $('#kz').textContent = e.target.value; };
+
+    /* ---------- Chapter 6: Einsatz ---------- */
+    let dh = '';
+    async function datei(f) {
+      if (!f) return;
+      $('#dname').textContent = `${f.name}, ${de(f.size)} Byte`;
+      const st = S.stream();
+      dh = '';
+      for (let o = 0; o < f.size; o += 4194304) {
+        st.add(new Uint8Array(await f.slice(o, o + 4194304).arrayBuffer()));
+        $('#dhash').textContent = `${Math.min(100, Math.round((o + 4194304) / f.size * 100))} Prozent gelesen`;
+        await new Promise(r => setTimeout(r));
+      }
+      dh = hex(st.end());
+      $('#dhash').textContent = dh;
+      urteil();
+    }
+
+    function urteil() {
+      const s = $('#soll').value.trim().toLowerCase(), u = $('#durteil');
+      if (!s) { u.textContent = ''; return; }
+      if (!/^[0-9a-f]{64}$/.test(s)) {
+        u.className = 'klein';
+        u.textContent = 'Ein SHA-256-Hash hat genau 64 Ziffern aus 0 bis 9 und a bis f.';
+        return;
+      }
+      if (!dh) {
+        u.className = 'klein';
+        u.textContent = 'Wähle jetzt die Datei aus, die du prüfen willst.';
+        return;
+      }
+      u.className = s === dh ? 'klein ok-txt' : 'klein glut';
+      u.textContent = s === dh
+        ? 'PASS · Stimmt überein. Die Datei ist unverändert.'
+        : 'FAIL · Stimmt nicht überein. Diese Datei ist nicht das Original.';
+    }
+
+    $('#dateiknopf').onclick = () => $('#datei').click();
+    $('#datei').onchange = e => datei(e.target.files[0]);
+    $('#soll').oninput = urteil;
+    addEventListener('dragover', e => e.preventDefault());
+    addEventListener('drop', e => {
+      e.preventDefault();
+      if (e.dataTransfer.files[0]) { zuSzene(5); datei(e.dataTransfer.files[0]); }
+    });
+
+    function konten() {
+      const p = $('#pw').value, s = $('#salz').checked;
+      const k = [['Mia', '7f3a'], ['Ben', 'c94e']];
+      const hs = k.map(([, z]) => hex(sha((s ? z : '') + p)));
+      $('#konten').replaceChildren(...k.map(([n, z], i) => {
+        const d = document.createElement('div');
+        d.className = 'konto';
+        const b = document.createElement('b');
+        b.textContent = n;
+        const t = document.createElement('span');
+        t.className = 'brich';
+        t.textContent = (s ? `Salt ${z}, Hash ` : 'Hash ') + hs[i].slice(0, 32) + '…';
+        d.append(b, t);
+        return d;
+      }));
+      const u = document.createElement('p');
+      u.className = s ? 'klein ok-txt' : 'klein glut';
+      u.textContent = s
+        ? 'Gleiches Passwort, verschiedene Hashes. Vorbereitete Listen helfen Angreifern nicht mehr.'
+        : 'Gleicher Hash. Wer ein Passwort knackt, hat beide Konten.';
+      $('#konten').append(u);
+    }
+
+    $('#pw').oninput = $('#salz').onchange = konten;
+
+    const kette = ['Mia zahlt Ben 5', 'Ben zahlt Ole 2', 'Ole zahlt Mia 9', 'Mia zahlt Ole 1'].map(t => ({ t, vor: '' }));
+    const NULLH = '0'.repeat(64);
+    const kh = i => hex(sha(kette[i].vor + kette[i].t));
+
+    function ketteNeu() {
+      kette.forEach((k, i) => { k.vor = i ? kh(i - 1) : NULLH; });
+      ketteZeig();
+    }
+
+    $('#kette').innerHTML = kette.map((_, i) =>
+      `<div class="glied"><h3>Block ${i + 1}</h3><input class="feldtext" aria-label="Inhalt von Block ${i + 1}" spellcheck="false" /><dl><dt>Vorgänger</dt><dd class="vor"></dd><dt>Hash</dt><dd class="ei"></dd></dl></div>`
+    ).join('');
+
+    function ketteZeig() {
+      let br = -1;
+      [...$('#kette').children].forEach((e, i) => {
+        const inp = e.querySelector('input');
+        if (inp.value !== kette[i].t) inp.value = kette[i].t;
+        const ok = i === 0 || kh(i - 1) === kette[i].vor;
+        e.classList.toggle('bruch', !ok);
+        if (!ok && br < 0) br = i;
+        e.querySelector('.vor').textContent = kette[i].vor.slice(0, 10);
+        e.querySelector('.ei').textContent = kh(i).slice(0, 10);
+      });
+      $('#kettentext').textContent = br < 0
+        ? 'Jeder Block enthält den Hash seines Vorgängers. Ändere einen Betrag und sieh, wo die Kette reißt.'
+        : `Die Kette ist gerissen: Block ${br + 1} erwartet einen anderen Hash, als Block ${br} jetzt hat.`;
+      $('#kettentext').className = br < 0 ? 'klein' : 'klein glut';
+    }
+
+    $('#kette').addEventListener('input', e => {
+      const g = e.target.closest('.glied');
+      if (!g) return;
+      const i = [...$('#kette').children].indexOf(g);
+      kette[i].t = e.target.value;
+      ketteZeig();
+    });
+    $('#neu').onclick = ketteNeu;
+    ketteNeu();
+    konten();
+
+    /* ---------- Chapter navigation (ARIA tabs + keyboard) ---------- */
+    const secs = [...document.querySelectorAll('.szene')], nav = $('nav');
+    secs.forEach((s, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tab-btn';
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-controls', s.id);
+      b.setAttribute('aria-selected', 'false');
+      b.dataset.scene = String(i);
+      b.textContent = `${i + 1} · ${s.dataset.nav}`;
+      b.onclick = () => zuSzene(i);
+      nav.append(b);
+    });
+
+    function aktual() {
+      [() => {}, lawine, mahlNeu, einbahn, kurve, () => {}][szene]();
+    }
+
+    function zuSzene(i) {
+      if (i < 0 || i > 5) return;
+      mahlHalt();
+      sucheHalt();
+      const alt = szene;
+      szene = i;
+      secs.forEach((s, k) => {
+        s.classList.toggle('an', k === i);
+        s.hidden = k !== i;
+      });
+      [...nav.children].forEach((b, k) => {
+        const active = k === i;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+        b.tabIndex = active ? 0 : -1;
+      });
+      if (!filmT) nav.children[i].scrollIntoView({ block: 'nearest', inline: 'center' });
+      $('main').scrollTop = 0;
+      if (alt === 1 && i !== 1 && flip !== null) { flip = null; anwenden(); } else aktual();
+      if (i === 2 && alt !== 2 && !filmT) { runde = 64; mahl(); }
+    }
+
+    addEventListener('keydown', e => {
+      if (e.key === 'Escape' && filmT) return filmEnde();
+      if (e.target.matches('input, textarea') || e.ctrlKey || e.metaKey || e.altKey || filmT) return;
+      if (e.key === 'ArrowRight') zuSzene(szene + 1);
+      if (e.key === 'ArrowLeft') zuSzene(szene - 1);
+    });
+
+    addEventListener('resize', () => {
+      if (szene === 1) histo(diffBits(h0, hash));
+      if (szene === 2) mahl();
+      if (szene === 4) kurve();
+    });
+
+    $('#ton').onclick = e => {
+      const a = Klang.schalten();
+      e.target.textContent = a ? 'Ton aus' : 'Ton ein';
+      e.target.setAttribute('aria-pressed', String(a));
+    };
+
+    /* ---------- 16-beat cinema mode ---------- */
+    const FILM = [
+      [0, 'Das ist eine Nachricht: Hallo Welt.', 4500, () => setMsg('Hallo Welt', { dur: 3.6 })],
+      [0, 'SHA-256 macht daraus 64 Ziffern. Jede hebt einen Gipfel. Dieses Gebirge gehört nur zu dieser Nachricht.', 6500],
+      [0, 'Eine Million Buchstaben? Wieder genau 64 Gipfel.', 5500, () => setMsg('', { mio: true })],
+      [0, 'Zurück zur ersten Nachricht. Exakt dasselbe Gebirge wie vorhin.', 5000, () => setMsg('Hallo Welt')],
+      [1, 'Jetzt kippen wir ein einziges Bit. Aus dem H wird ein I.', 4200],
+      [1, 'Die Lawine geht ab. Etwa jedes zweite Bit des Hashes ändert sich.', 7000, () => { flip = 7; anwenden(3.4); }],
+      [2, 'Im Inneren laufen 64 Runden. Rot ist alles, was durch das eine Bit anders wurde.', 7500, () => { diffMod = true; mahlStart(95); }],
+      [2, 'Erst ein einzelner Punkt, wenige Runden später ist nichts mehr wie vorher.', 5000],
+      [3, 'Zurück führt kein Weg. Wer einen bestimmten Hash will, muss raten.', 5200, () => { $('#nullen').value = 4; dauer(); }],
+      [3, 'Gesucht: ein Hash, der mit vier Nullen beginnt.', 5500, () => suche()],
+      [0, 'Hier ist er. Die ersten vier Gipfel vorne links fehlen.', 6500, () => { kam = FK.tal; }],
+      [4, 'Doppelgänger gibt es. Bei nur 24 Bit findet sie jeder Rechner sofort.', 6500, () => { $('#kbits').value = 24; $('#kz').textContent = 24; ksuche(); }],
+      [4, 'Bei 256 Bit bräuchte man rund 2 hoch 128 Versuche. Dafür reicht kein Rechner dieser Welt.', 6500],
+      [5, 'Darum bewachen Hashes Dateien, Passwörter und ganze Ketten von Blöcken.', 5200, () => ketteNeu()],
+      [5, 'Ein geänderter Betrag, und die Kette reißt.', 5500, () => { kette[1].t = 'Ben zahlt Ole 2000'; ketteZeig(); }],
+      [0, 'Jetzt du. Welches Gebirge steckt in deinem Namen?', 5000, () => setMsg('Hallo Welt')]
+    ];
+
+    function filmStart() {
+      document.body.classList.add('film');
+      let i = 0;
+      const ges = FILM.reduce((a, f) => a + f[2], 0);
+      let sum = 0;
+      const weiter = () => {
+        if (halt) { filmT = setTimeout(weiter, 300); return; }
+        if (i >= FILM.length) return filmEnde(true);
+        const [s, t, d, f] = FILM[i++];
+        filmT = setTimeout(weiter, d);
+        kam = s === 0 ? FK.weit : null;
+        if (s !== szene || i === 1) zuSzene(s);
+        const e = $('#titel');
+        e.textContent = t;
+        if (!RUHIG && e.animate) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700 });
+        const l = $('#lauf');
+        l.style.transition = 'none';
+        l.style.width = sum / ges * 100 + '%';
+        sum += d;
+        l.offsetWidth;
+        l.style.transition = `width ${d}ms linear`;
+        l.style.width = sum / ges * 100 + '%';
+        if (f) f();
+      };
+      filmT = 1;
+      weiter();
+      $('#stopp').focus({ preventScroll: true });
+    }
+
+    function filmEnde(aus) {
+      clearTimeout(filmT);
+      filmT = null;
+      kam = null;
+      document.body.classList.remove('film');
+      ketteNeu();
+      const s = aus === true ? 0 : szene;
+      zuSzene(s);
+      if (aus === true) $('#nachricht').select();
+      else $('#film').focus();
+    }
+
+    $('#film').onclick = filmStart;
+    $('#stopp').onclick = () => filmEnde();
+
+    /* ---------- Render loop ---------- */
+    let letzte = null, t0 = null;
+    function bild(now) {
+      if (letzte === null) { letzte = now; t0 = now; }
+      const roh = Math.max(0, (now - letzte) / 1000);
+      const dt = Math.min(0.1, roh);
+      letzte = now;
+      const t = Math.max(0, (now - t0) / 1000);
+      if (prog < 1) prog = Math.min(1, prog + dt / progDur);
+      if (pt < 1) { pt = Math.min(1, pt + dt / 0.7); profil(); }
+      const z = SZ[szene], q0 = kam || z;
+      const k = RUHIG ? 1 : 1 - Math.exp(-dt * (t < 5 ? 0.75 : 1.25));
+      const f = (a, b) => a + (b - a) * k;
+      z.L || (z.L = { z: lin(z.z), h: lin(z.h), s: lin(z.s).map(x => x * z.k), a: lin(z.a) });
+      for (let i = 0; i < 3; i++) {
+        cam.p[i] = f(cam.p[i], q0.p[i]);
+        cam.t[i] = f(cam.t[i], q0.t[i]);
+        for (const q of 'zhsa') cam[q][i] = f(cam[q][i], z.L[q][i]);
+      }
+      cam.f = f(cam.f, q0.f);
+      cam.st = f(cam.st, z.st);
+      if (Welt) {
+        Welt.draw(t, roh);
+        if (marke >= 0 && B) {
+          const [x, q] = peakPos(marke);
+          const v = parseInt(zif.children[marke].textContent, 16);
+          const p = Welt.project(x, Math.max(peakH(v) * 0.97, 0.3), q);
+          if (p) $('#fahne').style.transform = `translate(${Math.max(8, Math.min(innerWidth - 230, p[0]))}px,${p[1]}px)`;
+        }
+      }
+      requestAnimationFrame(bild);
+    }
+
+    $('#fahne').hidden = !Welt;
+    zuSzene(0);
+    setMsg('Hallo Welt', { dur: 4.5 });
+    requestAnimationFrame(bild);
+
+    window.__HASH_GEBIRGE__ = {
+      ok: true,
+      hasWebGL: !!Welt,
+      getScene: () => szene,
+      getHash: () => hex(hash),
+      getDiff: () => diffBits(h0, hash),
+      getRound: () => runde,
+      isFilm: () => !!filmT,
+      getFinds: () => funde.length,
+      getGlError: () => (Welt ? Welt.err() : 0),
+      isContextLost: () => (Welt ? Welt.lost() : false)
+    };
+  </script>
+  <script src="/fonts/xallace-type.js" defer></script>
+</body>
+</html>
