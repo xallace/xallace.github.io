@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" role="img" aria-labelledby="xc29_title xc29_desc" class="xc29_frame" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<title id="xc29_title">Fremdkörper · Five-Room WebGL Scale &amp; Reverse-Engineering Suite</title>
+<desc id="xc29_desc">Heptagonal 1,217 km spire over a planetary limb framed by concentric base-7 orbital rings, anodized gear-train wheel, coral human datum, and a logarithmic powers-of-seven scale tape.</desc>
+<defs>
+<style>@keyframes xc29_pulse{0%,100%{opacity:.52}50%{opacity:1}}
+.xc29_pulse{animation:xc29_pulse 4.6s ease-in-out infinite;}
+@keyframes xc29_sweep{0%{transform:translateX(-280px) skewX(-21deg);opacity:0}12%{opacity:.08}34%{transform:translateX(1220px) skewX(-21deg);opacity:0}100%{transform:translateX(1220px) skewX(-21deg);opacity:0}}
+.xc29_sweep{animation:xc29_sweep 12s ease-in-out infinite;}
+@media (prefers-reduced-motion: reduce){.xc29_frame *{animation:none!important}}</style>
+<clipPath id="xc29_frameClip"><rect width="800" height="800" rx="32"/></clipPath>
+<radialGradient id="xc29_night" cx=".5" cy=".42" r=".76"><stop offset="0" stop-color="#172B49"/><stop offset="0.34" stop-color="#101E35"/><stop offset="0.68" stop-color="#080F1E"/><stop offset="1" stop-color="#050912"/></radialGradient>
+<radialGradient id="xc29_pool" cx=".5" cy=".38" r=".58"><stop offset="0" stop-color="#25B2FF" stop-opacity="0.20"/><stop offset="0.52" stop-color="#0D74C1" stop-opacity="0.06"/><stop offset="1" stop-color="#0183FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="xc29_coralGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FF846A" stop-opacity="0.72"/><stop offset="0.45" stop-color="#FF846A" stop-opacity="0.22"/><stop offset="1" stop-color="#FF846A" stop-opacity="0"/></radialGradient>
+<radialGradient id="xc29_starGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FF9A68" stop-opacity="0.75"/><stop offset="0.42" stop-color="#F4AC63" stop-opacity="0.22"/><stop offset="1" stop-color="#F4AC63" stop-opacity="0"/></radialGradient>
+<linearGradient id="xc29_spireCenter" x1="0.5" y1="0" x2="0.5" y2="1"><stop offset="0" stop-color="#D2B59A"/><stop offset="0.22" stop-color="#6B87A8"/><stop offset="0.62" stop-color="#2F4969"/><stop offset="1" stop-color="#14243B"/></linearGradient>
+<linearGradient id="xc29_spireLeft" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8C99A8"/><stop offset="0.35" stop-color="#2B4666"/><stop offset="1" stop-color="#101E33"/></linearGradient>
+<linearGradient id="xc29_spireRight" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A627D"/><stop offset="0.4" stop-color="#1C304B"/><stop offset="1" stop-color="#0A1424"/></linearGradient>
+<linearGradient id="xc29_limb" x1="0.5" y1="0" x2="0.5" y2="1"><stop offset="0" stop-color="#132641"/><stop offset="0.32" stop-color="#0C1728"/><stop offset="1" stop-color="#060B15"/></linearGradient>
+<linearGradient id="xc29_plane" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#61C5FF" stop-opacity="0.26"/><stop offset="1" stop-color="#2477FB" stop-opacity="0.08"/></linearGradient>
+<linearGradient id="xc29_rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3FFFF" stop-opacity="0.55"/><stop offset="0.33" stop-color="#78D7FF" stop-opacity="0.23"/><stop offset="0.67" stop-color="#98BBE6" stop-opacity="0.18"/><stop offset="1" stop-color="#C4F6FF" stop-opacity="0.43"/></linearGradient>
+<linearGradient id="xc29_satin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.42"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+</defs>
+<g clip-path="url(#xc29_frameClip)">
+<rect x="0" y="0" width="800" height="800" rx="32" fill="url(#xc29_night)"/>
+<rect x="0" y="0" width="800" height="800" rx="32" fill="url(#xc29_pool)"/>
+<rect x="16" y="16" width="768" height="768" rx="17" fill="#DEECFF" stroke="#B9E3FF" stroke-width="1.35" fill-opacity=".046" stroke-opacity=".19"/>
+<rect x="19" y="19" width="762" height="762" rx="14" stroke="#030B18" stroke-width="1" opacity="0.54"/>
+<path d="M0 -404.8 800 20.8M0 -344.8 800 80.8M0 -284.8 800 140.8M0 -224.8 800 200.8M0 -164.8 800 260.8M0 -104.8 800 320.8M0 -44.8 800 380.8M0 15.2 800 440.8M0 75.2 800 500.8M0 135.2 800 560.8M0 195.2 800 620.8M0 255.2 800 680.8M0 315.2 800 740.8M0 375.2 800 800.8M0 435.2 800 860.8M0 495.2 800 920.8M0 555.2 800 980.8M0 615.2 800 1040.8M0 675.2 800 1100.8M0 735.2 800 1160.8M0 795.2 800 1220.8M0 20.8 800 -404.8M0 80.8 800 -344.8M0 140.8 800 -284.8M0 200.8 800 -224.8M0 260.8 800 -164.8M0 320.8 800 -104.8M0 380.8 800 -44.8M0 440.8 800 15.2M0 500.8 800 75.2M0 560.8 800 135.2M0 620.8 800 195.2M0 680.8 800 255.2M0 740.8 800 315.2M0 800.8 800 375.2M0 860.8 800 435.2M0 920.8 800 495.2M0 980.8 800 555.2M0 1040.8 800 615.2M0 1100.8 800 675.2M0 1160.8 800 735.2M0 1220.8 800 795.2" stroke="#48C8FF" stroke-width="1" opacity="0.045"/>
+
+<!-- Distant starfield -->
+<g fill="#EDF4FF">
+  <circle cx="104" cy="112" r="1.4" opacity="0.65"/><circle cx="176" cy="86" r="1.1" opacity="0.45"/>
+  <circle cx="268" cy="128" r="1.5" opacity="0.55"/><circle cx="534" cy="96" r="1.3" opacity="0.6"/>
+  <circle cx="662" cy="138" r="1.6" opacity="0.7"/><circle cx="718" cy="212" r="1.2" opacity="0.45"/>
+  <circle cx="120" cy="316" r="1.3" opacity="0.4"/><circle cx="696" cy="364" r="1.4" opacity="0.5"/>
+</g>
+
+<!-- TRAPPIST-1 beacon at upper right -->
+<g class="xc29_pulse">
+  <circle cx="628" cy="176" r="44" fill="url(#xc29_starGlow)"/>
+</g>
+<circle cx="628" cy="176" r="40" stroke="#F4AC63" stroke-width="1.1" stroke-dasharray="4 5" opacity="0.45"/>
+<circle cx="628" cy="176" r="24" stroke="#61C5FF" stroke-width="1" opacity="0.45"/>
+<circle cx="628" cy="176" r="5.5" fill="#FF846A"/>
+<circle cx="652" cy="176" r="2.2" fill="#EDF4FF"/>
+<circle cx="604" cy="158" r="2.2" fill="#61C5FF"/>
+<circle cx="648" cy="210" r="2.5" fill="#7FE7B6"/>
+
+<!-- Planetary limb horizon -->
+<path d="M22 652 Q400 548 778 652 L778 778 L22 778 Z" fill="url(#xc29_limb)"/>
+<path d="M22 652 Q400 548 778 652" stroke="#61C5FF" stroke-width="2" opacity="0.52"/>
+<path d="M22 656 Q400 552 778 656" stroke="#25B2FF" stroke-width="8" opacity="0.08"/>
+
+<!-- Concentric base-7 orbital rings & regular heptagon -->
+<circle cx="400" cy="388" r="264" stroke="#315576" stroke-width="1.2" stroke-dasharray="3 7" opacity="0.55"/>
+<circle cx="400" cy="388" r="192" stroke="#315576" stroke-width="1.3" opacity="0.55"/>
+<circle cx="400" cy="388" r="134" stroke="#48C8FF" stroke-width="1.2" stroke-dasharray="8 6" opacity="0.36"/>
+<polygon points="400,152 584.5,240.9 630.1,440.5 502.4,600.6 297.6,600.6 169.9,440.5 215.5,240.9" stroke="#61C5FF" stroke-width="2.1" opacity="0.72"/>
+<polygon points="400,196 550.1,268.3 587.2,430.7 483.3,561 316.7,561 212.8,430.7 249.9,268.3" stroke="#648EBA" stroke-width="1.3" opacity="0.48"/>
+
+<!-- Seven heptagon vertex nodes (7 planets / 7 wheels) -->
+<g fill="#61C5FF">
+  <circle cx="400" cy="152" r="4.5" fill="#F4AC63"/>
+  <circle cx="584.5" cy="240.9" r="4.2" fill="#7FE7B6"/>
+  <circle cx="630.1" cy="440.5" r="4.5" fill="#61C5FF"/>
+  <circle cx="502.4" cy="600.6" r="4.2" fill="#A4B5CC"/>
+  <circle cx="297.6" cy="600.6" r="4.2" fill="#A4B5CC"/>
+  <circle cx="169.9" cy="440.5" r="4.5" fill="#61C5FF"/>
+  <circle cx="215.5" cy="240.9" r="4.2" fill="#FF846A"/>
+</g>
+
+<!-- 4D Tool slice schematic (upper left inside heptagon) -->
+<g transform="translate(178 214)">
+  <polygon points="-58,12 18,-32 68,2 -8,46" fill="url(#xc29_plane)" stroke="#61C5FF" stroke-width="1.5"/>
+  <ellipse cx="4" cy="7" rx="34" ry="17" transform="rotate(-24 4 7)" stroke="#A4B5CC" stroke-width="1.5" opacity="0.75"/>
+  <ellipse cx="-14" cy="15" rx="10" ry="6" transform="rotate(-24 -14 15)" fill="#FF846A" fill-opacity="0.28" stroke="#FF846A" stroke-width="1.8"/>
+  <ellipse cx="22" cy="-1" rx="10" ry="6" transform="rotate(-24 22 -1)" fill="#FF846A" fill-opacity="0.28" stroke="#FF846A" stroke-width="1.8"/>
+</g>
+
+<!-- Anodized 7-spoke wheel inset (lower right) -->
+<g transform="translate(598 486)">
+  <circle cx="0" cy="0" r="64" fill="#101927" fill-opacity="0.72" stroke="#61C5FF" stroke-width="2" stroke-dasharray="6.5 4.2"/>
+  <circle cx="0" cy="0" r="53" stroke="#648EBA" stroke-width="1.8"/>
+  <circle cx="0" cy="0" r="19" fill="#0E1722" stroke="#F4AC63" stroke-width="1.8"/>
+  <path d="M0,-19 L0,-53 M14.9,-11.8 L41.4,-33 M18.5,4.2 L51.7,11.8 M8.2,17.1 L23,47.8 M-8.2,17.1 L-23,47.8 M-18.5,4.2 L-51.7,11.8 M-14.9,-11.8 L-41.4,-33" stroke="#8DA2BC" stroke-width="2"/>
+  <polygon points="0,-9.5 7.4,-5.9 9.3,2.1 4.1,8.6 -4.1,8.6 -9.3,2.1 -7.4,-5.9" stroke="#61C5FF" stroke-width="1.4"/>
+</g>
+
+<!-- Heptagonal Spire (Craft, 1 217 km) -->
+<g>
+  <path d="M342 612 L362 462 L380 304 L400 124 L392 304 L384 462 L374 612 Z" fill="url(#xc29_spireLeft)" stroke="#84A7CC" stroke-width="1.2" stroke-opacity="0.55"/>
+  <path d="M374 612 L384 462 L392 304 L400 124 L408 304 L416 462 L426 612 Z" fill="url(#xc29_spireCenter)" stroke="#B9E3FF" stroke-width="1.35" stroke-opacity="0.7"/>
+  <path d="M426 612 L416 462 L408 304 L400 124 L420 304 L438 462 L458 612 Z" fill="url(#xc29_spireRight)" stroke="#48688C" stroke-width="1.2" stroke-opacity="0.6"/>
+  <!-- Panel seams along height -->
+  <path d="M388 228 L412 228 M377 328 L423 328 M366 428 L434 428 M354 522 L446 522" stroke="#090D16" stroke-width="1.5" opacity="0.55"/>
+  <!-- Tip sunlight catch -->
+  <circle cx="400" cy="124" r="4" fill="#F4AC63"/>
+  <!-- Recessed wheel ring at lower face -->
+  <circle cx="400" cy="542" r="24" fill="#090D16" fill-opacity="0.78" stroke="#F4AC63" stroke-width="1.6"/>
+  <circle cx="400" cy="542" r="14" stroke="#61C5FF" stroke-width="1.2" stroke-dasharray="3 3"/>
+</g>
+
+<!-- Altitude level marks (right of spire) -->
+<g stroke="#8496B1" stroke-width="1.25" opacity="0.82">
+  <path d="M416 124 L478 124"/>
+  <path d="M426 304 L486 304" stroke-dasharray="4 4"/>
+  <path d="M444 462 L502 462"/>
+</g>
+<g fill="#61C5FF">
+  <circle cx="478" cy="124" r="2.6"/>
+  <circle cx="486" cy="304" r="2.6"/>
+  <circle cx="502" cy="462" r="2.6"/>
+</g>
+
+<!-- Vertical height dimension line (left of spire) -->
+<g stroke="#61C5FF" stroke-width="1.4" opacity="0.85">
+  <path d="M294 124 L388 124" stroke-opacity="0.35"/>
+  <path d="M294 612 L334 612" stroke-opacity="0.35"/>
+  <path d="M304 132 L304 604"/>
+  <path d="M299 138 L304 126 L309 138"/>
+  <path d="M299 598 L304 610 L309 598"/>
+</g>
+
+<!-- Coral human datum at base (1.78 m) -->
+<g class="xc29_pulse">
+  <circle cx="322" cy="612" r="28" fill="url(#xc29_coralGlow)"/>
+</g>
+<circle cx="322" cy="612" r="6" fill="#FF846A"/>
+<path d="M322 612 L256 566 L216 566" stroke="#FF846A" stroke-width="1.8"/>
+<circle cx="216" cy="566" r="3" fill="#FF846A"/>
+
+<!-- Logarithmic powers-of-seven scale tape at bottom -->
+<g transform="translate(0 676)">
+  <rect x="44" y="0" width="712" height="72" rx="12" fill="#090D16" fill-opacity="0.82" stroke="#2B394A" stroke-width="1.4"/>
+  <path d="M72 32 L728 32" stroke="#8496B1" stroke-width="1.2" opacity="0.5"/>
+  <!-- Fine minor ticks -->
+  <path d="M96 32v10M124 32v8M152 32v10M204 32v8M236 32v10M268 32v8M326 32v10M362 32v8M438 32v8M474 32v10M532 32v8M568 32v10M604 32v8M664 32v10M700 32v8" stroke="#8496B1" stroke-width="1.2" opacity="0.55"/>
+  <!-- Major mint hit ticks: Tool (7^0), Machine (7^5), Craft (7^8), Software (7^13) -->
+  <path d="M178 20v32M300 20v32M502 20v32M634 20v32" stroke="#7FE7B6" stroke-width="2.4"/>
+  <circle cx="178" cy="14" r="3.5" fill="#7FE7B6"/>
+  <circle cx="300" cy="14" r="3.5" fill="#7FE7B6"/>
+  <circle cx="502" cy="14" r="3.5" fill="#7FE7B6"/>
+  <circle cx="634" cy="14" r="3.5" fill="#7FE7B6"/>
+  <!-- Center coral hairline cursor -->
+  <path d="M400 2 L400 70" stroke="#FF846A" stroke-width="2"/>
+  <polygon points="392,2 408,2 400,13" fill="#FF846A"/>
+</g>
+
+<rect x="0" y="-40" width="190" height="880" fill="url(#xc29_satin)" opacity="0" class="xc29_sweep"/>
+<rect x="0.85" y="0.85" width="798.3" height="798.3" rx="31.15" stroke="url(#xc29_rim)" stroke-width="1.7"/>
+</g>
+</svg>

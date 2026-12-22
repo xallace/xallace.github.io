@@ -1050,6 +1050,50 @@ window.XALLACE_CARDS = /* XALLACE_CARDS_JSON_START */ {
         "alt": "City QR · Procedural 3D Metropolis & QR Generator preview",
         "fit": "contain"
       }
+    },
+    {
+      "id": "app-06",
+      "category": "more-projects",
+      "featured": false,
+      "serial": "APP-06 · WEBGL 2 · 5 ROOMS",
+      "badge": "New · Precision Lab · Live",
+      "tabTitle": "Fremdkörper",
+      "title": "Fremdkörper · Five-Room WebGL Scale & Reverse-Engineering Suite",
+      "description": "Measure unidentified hardware with human instruments across five rooms—from a 211 mm hand tool to a computing shell 40.7 light-years away.",
+      "kicker": "True-Scale Powers-of-Seven Zoom · 4D Rigid Slicer · TRAPPIST-1 Gear Train · Gyroid Hull · 11M-Bit Stream",
+      "notes": "Full-screen WebGL 2 Precision Lab exhibit built around five interactive measuring rooms: <b>Scale</b> (continuous true-scale zoom from a <code>211 mm</code> hydrogen-line tool to a <code>1,217 km</code> spire, real evening sky ephemeris for 15 cities, 32,086 towns, Voyager 1, and TRAPPIST-1), <b>Tool</b> (rigid 4D solid rotated with <code>det = 1</code> across 7 cross-section finds with watertight binary <code>.stl</code> export), <b>Machine</b> (7 non-axle titanium-oxide gears — <code>28, 45, 75, 113, 171, 229, 348</code> teeth — whose ratios match all 7 TRAPPIST-1 orbital periods within <code>0.2%</code>), <b>Craft</b> (15-level nested gyroid hull section down to <code>5 nm</code> with dual-labyrinth flood test and A4 45°-hatched <code>.svg</code> drawing export), and <b>Software</b> (<code>11,084,509 = 233 × 421 × 113</code> prime-factored bit stream folded via live autocorrelation into a <code>1.78 m</code> scan).",
+      "tags": [
+        "WebGL 2 Shaders",
+        "Precision Lab",
+        "4D STL & A4 SVG",
+        "TRAPPIST-1 & Gyroid"
+      ],
+      "metrics": [
+        "5 ROOMS",
+        "TRUE SCALE",
+        "STL / SVG EXPORT"
+      ],
+      "links": [
+        {
+          "label": "Open Exhibit",
+          "href": "fremdkoerper/",
+          "primary": true,
+          "external": false,
+          "icon": "external"
+        },
+        {
+          "label": "Source Code",
+          "href": "https://github.com/xallace/xallace.github.io/tree/main/fremdkoerper",
+          "primary": false,
+          "external": true,
+          "icon": "none"
+        }
+      ],
+      "media": {
+        "src": "assets/cards/app-06.svg",
+        "alt": "Fremdkörper · Five-Room WebGL Scale & Reverse-Engineering Suite preview",
+        "fit": "contain"
+      }
     }
   ]
 } /* XALLACE_CARDS_JSON_END */;

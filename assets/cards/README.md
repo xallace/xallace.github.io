@@ -1,7 +1,7 @@
 # Portfolio Card Assets (`assets/cards/`)
 
-Alle 23 Projektkarten der Startseite (`index.html`) werden aus `cards-data.js` und den eigenständigen Vorschaudateien in diesem Ordner geladen.
-All 23 landing-page project cards in `index.html` are rendered from `cards-data.js` and the standalone artwork files in this folder.
+Alle 24 Projektkarten der Startseite (`index.html`) werden aus `cards-data.js` und den eigenständigen Vorschaudateien in diesem Ordner geladen.
+All 24 landing-page project cards in `index.html` are rendered from `cards-data.js` and the standalone artwork files in this folder.
 
 ## Grafik schnell tauschen / Swap card artwork
 
@@ -25,8 +25,8 @@ All 23 landing-page project cards in `index.html` are rendered from `cards-data.
    - Starte `G:\My Drive\agy\05_tools\portfolio\studio.cmd` (Drag & Drop für SVG/PNG/WebP/JPG, Text-/Tag-Editor, Live-Vorschau, `check.mjs` und Publish).
    - Oder für reines Live-Preview: `G:\My Drive\agy\05_tools\portfolio\preview.cmd`.
 
-## Karten-IDs / Card IDs (23)
+## Karten-IDs / Card IDs (24)
 
 - **Technical Design (8):** `td-01` .. `td-08`
 - **Simulations (9):** `cad-01`, `sim-01` .. `sim-07`, `cad-02`
-- **More Projects (6):** `app-01`, `app-01b`, `app-02` .. `app-05`
+- **More Projects (7):** `app-01`, `app-01b`, `app-02` .. `app-06`
