@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" role="img" aria-labelledby="xc36_title xc36_desc" class="xc36_frame" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<title id="xc36_title">HIVE/1 · Zero-Server Multi-Agent Pipe Protocol</title>
+<desc id="xc36_desc">Five single-writer agent spools (agy, agm, opc, vec, gem) streaming into a central deterministic SHA-256 prism that emits a compact 250-token state.pipe strip and mirrors live to cloud web AI.</desc>
+<defs>
+<style>@keyframes xc36_pulse{0%,100%{opacity:.5}50%{opacity:1}}
+.xc36_pulse{animation:xc36_pulse 4.2s ease-in-out infinite;}
+@keyframes xc36_flow{0%{stroke-dashoffset:112}100%{stroke-dashoffset:0}}
+.xc36_flow{animation:xc36_flow 5.6s linear infinite;}
+@media (prefers-reduced-motion: reduce){.xc36_frame *{animation:none!important}}</style>
+<clipPath id="xc36_clip"><rect width="800" height="800" rx="32"/></clipPath>
+<radialGradient id="xc36_bg" cx=".5" cy=".38" r=".78"><stop offset="0" stop-color="#172A49"/><stop offset="0.38" stop-color="#0E192D"/><stop offset="0.72" stop-color="#090D16"/><stop offset="1" stop-color="#050810"/></radialGradient>
+<radialGradient id="xc36_iceGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#61C5FF" stop-opacity="0.46"/><stop offset="0.45" stop-color="#61C5FF" stop-opacity="0.14"/><stop offset="1" stop-color="#61C5FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="xc36_coralGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FF846A" stop-opacity="0.42"/><stop offset="0.5" stop-color="#FF846A" stop-opacity="0.12"/><stop offset="1" stop-color="#FF846A" stop-opacity="0"/></radialGradient>
+<linearGradient id="xc36_prism" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#182C47"/><stop offset="0.5" stop-color="#101927"/><stop offset="1" stop-color="#0B1320"/></linearGradient>
+<linearGradient id="xc36_ribbon" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#61C5FF" stop-opacity="0.18"/><stop offset="0.5" stop-color="#61C5FF" stop-opacity="0.06"/><stop offset="1" stop-color="#7FE7B6" stop-opacity="0.16"/></linearGradient>
+</defs>
+<g clip-path="url(#xc36_clip)">
+<rect width="800" height="800" rx="32" fill="url(#xc36_bg)"/>
+<rect x="16" y="16" width="768" height="768" rx="17" fill="#E7EEF9" fill-opacity=".038" stroke="#61C5FF" stroke-opacity=".18" stroke-width="1.3"/>
+<rect x="19" y="19" width="762" height="762" rx="14" stroke="#050810" stroke-width="1" opacity="0.6"/>
+
+<!-- Subtle precision grid -->
+<g stroke="#61C5FF" stroke-opacity="0.06" stroke-width="1">
+  <path d="M80 120H720M80 200H720M80 280H720M80 360H720M80 440H720M80 520H720M80 600H720M80 680H720"/>
+  <path d="M120 80V720M200 80V720M280 80V720M360 80V720M440 80V720M520 80V720M600 80V720M680 80V720"/>
+</g>
+
+<!-- Ambient glows behind prism & cloud node -->
+<circle cx="406" cy="368" r="176" fill="url(#xc36_iceGlow)" class="xc36_pulse"/>
+<circle cx="622" cy="180" r="118" fill="url(#xc36_coralGlow)"/>
+
+<!-- 5 Single-writer conduit paths (left -> central deterministic prism) -->
+<g stroke-width="2.2">
+  <path d="M156 176 C255 176, 275 318, 344 342" stroke="#61C5FF" stroke-opacity="0.55"/>
+  <path d="M156 272 C250 272, 272 340, 344 355" stroke="#61C5FF" stroke-opacity="0.45"/>
+  <path d="M156 368 L344 368" stroke="#7FE7B6" stroke-opacity="0.7"/>
+  <path d="M156 464 C250 464, 272 396, 344 381" stroke="#F4AC63" stroke-opacity="0.72"/>
+  <path d="M156 560 C255 560, 275 418, 344 394" stroke="#FF846A" stroke-opacity="0.68"/>
+</g>
+<!-- Animated signal pulses along conduits -->
+<g stroke-width="2.6" stroke-dasharray="14 98" class="xc36_flow">
+  <path d="M156 176 C255 176, 275 318, 344 342" stroke="#61C5FF"/>
+  <path d="M156 368 L344 368" stroke="#7FE7B6"/>
+  <path d="M156 464 C250 464, 272 396, 344 381" stroke="#F4AC63"/>
+  <path d="M156 560 C255 560, 275 418, 344 394" stroke="#FF846A"/>
+</g>
+
+<!-- 5 Spool Nodes (Left Rail) -->
+<g font-family="ui-monospace, Consolas, monospace" font-size="18" font-weight="600">
+  <g transform="translate(68 152)">
+    <rect width="88" height="48" rx="10" fill="#101927" stroke="#61C5FF" stroke-width="1.4"/>
+    <circle cx="18" cy="24" r="4.5" fill="#61C5FF"/>
+    <text x="32" y="30" fill="#EDF4FF">agy</text>
+  </g>
+  <g transform="translate(68 248)">
+    <rect width="88" height="48" rx="10" fill="#101927" stroke="#2B394A" stroke-width="1.4"/>
+    <circle cx="18" cy="24" r="4.5" fill="#61C5FF" opacity="0.75"/>
+    <text x="32" y="30" fill="#E7EEF9">agm</text>
+  </g>
+  <g transform="translate(68 344)">
+    <rect width="88" height="48" rx="10" fill="#101927" stroke="#7FE7B6" stroke-width="1.4"/>
+    <circle cx="18" cy="24" r="4.5" fill="#7FE7B6"/>
+    <text x="32" y="30" fill="#EDF4FF">opc</text>
+  </g>
+  <g transform="translate(68 440)">
+    <rect width="88" height="48" rx="10" fill="#101927" stroke="#F4AC63" stroke-width="1.4"/>
+    <circle cx="18" cy="24" r="4.5" fill="#F4AC63"/>
+    <text x="32" y="30" fill="#EDF4FF">vec</text>
+  </g>
+  <g transform="translate(68 536)">
+    <rect width="88" height="48" rx="10" fill="#101927" stroke="#FF846A" stroke-width="1.4"/>
+    <circle cx="18" cy="24" r="4.5" fill="#FF846A"/>
+    <text x="32" y="30" fill="#EDF4FF">gem</text>
+  </g>
+</g>
+
+<!-- Central Deterministic SHA-256 Prism -->
+<g transform="translate(406 368)">
+  <polygon points="0,-78 68,-39 68,39 0,78 -68,39 -68,-39" fill="url(#xc36_prism)" stroke="#61C5FF" stroke-width="2"/>
+  <polygon points="0,-54 47,-27 47,27 0,54 -47,27 -47,-27" stroke="#61C5FF" stroke-opacity="0.35" stroke-width="1.2"/>
+  <path d="M0 -78 V-54 M68 -39 L47 -27 M68 39 L47 27 M0 78 V54 M-68 39 L-47 27 M-68 -39 L-47 -27" stroke="#61C5FF" stroke-opacity="0.32" stroke-width="1.2"/>
+  <text x="0" y="-4" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="20" font-weight="700" fill="#EDF4FF">HIVE/1</text>
+  <text x="0" y="19" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="13" fill="#61C5FF">SHA-256</text>
+</g>
+
+<!-- Cloud Bridge Orbital Arc (Prism <-> Living Doc & Tasks) -->
+<path d="M454 314 C504 236, 548 202, 578 190" stroke="#61C5FF" stroke-width="1.8" stroke-dasharray="5 6"/>
+<path d="M466 332 C540 278, 594 246, 616 218" stroke="#FF846A" stroke-width="1.8" stroke-dasharray="5 6"/>
+<g transform="translate(558 134)">
+  <rect width="174" height="84" rx="14" fill="#101927" stroke="#FF846A" stroke-opacity="0.65" stroke-width="1.4"/>
+  <circle cx="24" cy="28" r="5" fill="#FF846A"/>
+  <text x="38" y="33" font-family="ui-monospace, Consolas, monospace" font-size="15" font-weight="600" fill="#EDF4FF">LIVING DOC</text>
+  <text x="20" y="57" font-family="ui-monospace, Consolas, monospace" font-size="12.5" fill="#A4B5CC">2-Way · 0 Server</text>
+  <text x="20" y="73" font-family="ui-monospace, Consolas, monospace" font-size="12" fill="#7FE7B6">@Tasks → gem.pipe</text>
+</g>
+
+<!-- Prism output -> state.pipe live terminal strip (Right) -->
+<path d="M474 368 H522" stroke="#61C5FF" stroke-width="2.4"/>
+<polygon points="522,362 534,368 522,374" fill="#61C5FF"/>
+
+<g transform="translate(534 292)">
+  <rect width="202" height="196" rx="14" fill="#101927" stroke="#2B394A" stroke-width="1.5"/>
+  <rect width="202" height="34" rx="14" fill="url(#xc36_ribbon)"/>
+  <line x1="0" y1="34" x2="202" y2="34" stroke="#223043" stroke-width="1.2"/>
+  <text x="16" y="22" font-family="ui-monospace, Consolas, monospace" font-size="13.5" font-weight="600" fill="#EDF4FF">state.pipe</text>
+  <text x="186" y="22" text-anchor="end" font-family="ui-monospace, Consolas, monospace" font-size="12" fill="#61C5FF">~250 tok</text>
+
+  <g font-family="ui-monospace, Consolas, monospace" font-size="12.5">
+    <text x="16" y="58" fill="#F4AC63">#L</text>
+    <text x="42" y="58" fill="#A4B5CC">CAD|vec|0519</text>
+    <text x="16" y="80" fill="#F4AC63">#L</text>
+    <text x="42" y="80" fill="#A4B5CC">SIM|opc|0516</text>
+
+    <text x="16" y="108" fill="#61C5FF">#P</text>
+    <text x="42" y="108" fill="#E7EEF9">CHASSIS|v44</text>
+    <text x="16" y="130" fill="#61C5FF">#P</text>
+    <text x="42" y="130" fill="#E7EEF9">KINEMAT|0.20</text>
+
+    <text x="16" y="158" fill="#7FE7B6">#M</text>
+    <text x="42" y="158" fill="#E7EEF9">g03|gem&gt;opc</text>
+    <text x="16" y="180" fill="#8DA2BC">#X</text>
+    <text x="42" y="180" fill="#8DA2BC">pruned live</text>
+  </g>
+</g>
+
+<!-- Bottom precision telemetry strip -->
+<g transform="translate(68 646)">
+  <rect width="664" height="86" rx="14" fill="#101927" fill-opacity="0.88" stroke="#2B394A" stroke-width="1.3"/>
+  <line x1="221" y1="16" x2="221" y2="70" stroke="#223043" stroke-width="1.2"/>
+  <line x1="442" y1="16" x2="442" y2="70" stroke="#223043" stroke-width="1.2"/>
+
+  <text x="26" y="38" font-family="ui-monospace, Consolas, monospace" font-size="12" fill="#8DA2BC">CONTEXT BUDGET</text>
+  <text x="26" y="65" font-family="ui-monospace, Consolas, monospace" font-size="22" font-weight="700" fill="#61C5FF">250 tok · 20×</text>
+
+  <text x="247" y="38" font-family="ui-monospace, Consolas, monospace" font-size="12" fill="#8DA2BC">WRITE CONFLICTS</text>
+  <text x="247" y="65" font-family="ui-monospace, Consolas, monospace" font-size="22" font-weight="700" fill="#7FE7B6">0 · 1-WRITER</text>
+
+  <text x="468" y="38" font-family="ui-monospace, Consolas, monospace" font-size="12" fill="#8DA2BC">INFRASTRUCTURE</text>
+  <text x="468" y="65" font-family="ui-monospace, Consolas, monospace" font-size="22" font-weight="700" fill="#FF846A">0 SERVER · 5ms</text>
+</g>
+</g>
+</svg>

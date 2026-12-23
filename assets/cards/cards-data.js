@@ -1138,6 +1138,50 @@ window.XALLACE_CARDS = /* XALLACE_CARDS_JSON_START */ {
         "alt": "Hash-Gebirge · Interactive SHA-256 Mountain Explorer preview",
         "fit": "contain"
       }
+    },
+    {
+      "id": "app-08",
+      "category": "more-projects",
+      "featured": false,
+      "serial": "APP-08 · MULTI-AGENT PROTOCOL",
+      "badge": "New · 9 Scenes · Live",
+      "tabTitle": "HIVE/1",
+      "title": "HIVE/1 · Zero-Server Multi-Agent Nervous System",
+      "description": "Nine-scene interactive cinematic explainer and live protocol sandbox for a 250-token, conflict-free pipe architecture uniting five parallel AI agents.",
+      "kicker": "9 Cinematic Scenes · Single-Writer Spools · Serverless Cloud Bridge · Live Reducer Sandbox",
+      "notes": "Interactive Precision Lab cinematic film and live sandbox explaining how five parallel AI agents (workstation, laptop, solver, CAD, and cloud/mobile web chat) coordinate without a server, database, or copy-paste middleware UI. Features animated optical compression (<code>5,000+</code> prose tokens down to <code>~250</code> pipe tokens), strict 1-writer append-only spools, a 4-opcode wire grammar (<code>L+</code>/<code>L-</code>, <code>P</code>, <code>M</code>, <code>X</code>), serverless Living Doc + strict-filtered Tasks cloud relay, cross-OS lock normalization, secret scrubbing, an overnight 3-lock production timeline, and an interactive Scene 09 sandbox running the exact deterministic SHA-256 reducer live in the browser.",
+      "tags": [
+        "Multi-Agent Systems",
+        "Pipe Protocol",
+        "Interactive Film",
+        "Live Sandbox"
+      ],
+      "metrics": [
+        "9 SCENES",
+        "~250 TOKENS",
+        "0 SERVERS"
+      ],
+      "links": [
+        {
+          "label": "Open Film & Sandbox",
+          "href": "hive1/",
+          "primary": true,
+          "external": false,
+          "icon": "external"
+        },
+        {
+          "label": "Source Code",
+          "href": "https://github.com/xallace/xallace.github.io/tree/main/hive1",
+          "primary": false,
+          "external": true,
+          "icon": "none"
+        }
+      ],
+      "media": {
+        "src": "assets/cards/app-08.svg",
+        "alt": "HIVE/1 · Zero-Server Multi-Agent Nervous System preview",
+        "fit": "contain"
+      }
     }
   ]
 } /* XALLACE_CARDS_JSON_END */;

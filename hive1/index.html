@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="en" data-design="precision-lab">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090D16">
+<meta name="description" content="HIVE/1: a zero-server, 250-token nervous system for five parallel AI agents. An interactive film in nine scenes.">
+<title>HIVE/1 · A Zero-Server Nervous System for Five Parallel AI Agents</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iIzEwMTkyNyIvPjxwYXRoIGQ9Ik03IDEwaDZNNyAxNmgxOE03IDIyaDExIiBzdHJva2U9IiM2MUM1RkYiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSIyMyIgY3k9IjEwIiByPSIyLjUiIGZpbGw9IiNGRjg0NkEiLz48L3N2Zz4=">
+<link rel="stylesheet" href="/fonts/xallace-type.css">
+<style>
+:root {
+  --bg-app: #090D16;
+  --bg-panel: #101927;
+  --bg-card: #111D2B;
+  --bg-alt: #0E1722;
+  --border: #2B394A;
+  --border-subtle: #223043;
+  --ink: #EDF4FF;
+  --text: #E7EEF9;
+  --muted: #A4B5CC;
+  --dim: #8DA2BC;
+  --light: #8496B1;
+  --primary: #61C5FF;
+  --accent: #FF846A;
+  --accent-2: #F4AC63;
+  --ok: #7FE7B6;
+  --bad: #FF7B82;
+  --stage: var(--bg-app);
+  --panel: var(--bg-panel);
+  --line: rgba(231, 238, 249, .12);
+  --line-strong: rgba(231, 238, 249, .26);
+  --ice: var(--primary);
+  --coral: var(--accent);
+  --amber: #FBBF24;
+  --rose: #FB7185;
+  --emerald: #34D399;
+  --slate: #7C8DA6;
+  --font: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --display: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  --sans: var(--font);
+  --mono: var(--xt-mono, 'Iosevka Charon Mono', 'Cascadia Mono', Consolas, monospace);
+  --chrome: 56px;
+  --legend: 40px;
+  --side: clamp(20px, 4.4vw, 88px);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+html { color-scheme: dark; background: var(--stage); }
+body {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--stage);
+  color: var(--text);
+  font: 400 17px/1.5 var(--sans);
+  -webkit-text-size-adjust: 100%;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; border-radius: 6px; }
+ul, ol, dl { list-style: none; padding: 0; }
+code, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* chrome */
+#stage { position: relative; min-height: 0; overflow: hidden; }
+#art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#progress { position: absolute; inset: 0 0 auto; height: 2px; z-index: 5; background: var(--line); }
+#progress i { display: block; height: 100%; background: var(--coral); transform-origin: 0 0; transform: scaleX(0); }
+#chrome {
+  position: absolute; inset: 2px 0 auto; z-index: 4; height: var(--chrome);
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 22px;
+  padding: 0 var(--side);
+}
+h1, h2, h3 { font-family: var(--display); }
+.mark { display: inline-flex; align-items: center; gap: 9px; font: 600 17px/1 var(--mono); color: var(--text); text-decoration: none; }
+.mark:hover { color: var(--ice); }
+.mark .back-ico { font-size: 14px; color: var(--muted); transition: transform .18s var(--ease), color .18s; }
+.mark:hover .back-ico { color: var(--ice); transform: translateX(-2px); }
+.mark b { color: var(--ice); font-weight: 600; }
+#where { font: 400 13px/1.2 var(--mono); font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#where strong { color: var(--text); font-weight: 500; }
+#dots { display: flex; }
+#dots button { width: 24px; height: 32px; display: grid; place-items: center; }
+#dots i { width: 7px; height: 7px; border-radius: 9px; background: var(--dim); transition: width .35s var(--ease), background .35s; }
+#dots button:hover i { background: var(--text); }
+#dots [aria-current] i { width: 20px; background: var(--ice); }
+#play {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-width: 122px; height: 34px; padding: 0 17px;
+  border-radius: 99px; background: var(--coral); color: #1B0D09; font-weight: 600; font-size: 14px; white-space: nowrap;
+}
+#play:hover { background: #FF9A84; }
+#play svg { width: 11px; height: 12px; fill: currentColor; }
+
+/* legend */
+#legend {
+  display: flex; align-items: center; justify-content: center; gap: 6px 26px; min-height: var(--legend);
+  padding: 4px var(--side); border-top: 1px solid var(--line); background: #0B111C; color: var(--muted); font-size: 13px; z-index: 4;
+}
+#legend > * { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; min-height: 28px; padding: 0; }
+#legend button:hover { color: var(--text); }
+#legend button[aria-pressed=true] { color: var(--ice); }
+kbd {
+  font: 500 12px/1 var(--mono); color: var(--text); border: 1px solid var(--line-strong); border-radius: 5px; padding: 4px 7px; background: var(--panel);
+}
+#legend button:hover kbd { border-color: var(--ice); }
+
+/* scenes */
+.scene {
+  position: absolute; inset: 0; z-index: 2; display: grid; gap: 24px;
+  padding: calc(var(--chrome) + 26px) var(--side) 30px;
+  overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
+  opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s .35s;
+}
+.scene.on { opacity: 1; visibility: visible; transition: opacity .3s ease; }
+.viz { min-width: 0; min-height: 0; position: relative; }
+.copy { max-width: 1010px; }
+h2 { font-weight: 600; font-size: clamp(30px, min(4.1vw, 7.4vh), 66px); line-height: 1.08; letter-spacing: -.022em; text-wrap: balance; }
+.sub { margin-top: 14px; max-width: 68ch; color: var(--muted); font-size: clamp(16px, 1.32vw, 20px); text-wrap: pretty; }
+.title { margin-bottom: 14px; color: var(--muted); font-size: clamp(14px, 1.1vw, 17px); }
+.title b { font: 600 1em var(--mono); color: var(--ice); }
+.pill {
+  display: inline-block; justify-self: start; align-self: start; margin-top: 20px; padding: 8px 16px; border: 1px solid var(--line-strong);
+  border-radius: 20px; background: rgba(16, 25, 39, .82); font-size: 14.5px; line-height: 1.45;
+}
+.pill b { font: 600 12.5px var(--mono); color: var(--ice); }
+.w { display: inline-block; opacity: 0; transform: translateY(.42em); }
+.scene.on .w { opacity: 1; transform: none; transition: opacity .7s, transform .9s var(--ease); transition-delay: calc(.35s + var(--i) * 45ms); }
+.sub, .title, .pill, [data-at] { opacity: 0; transform: translateY(10px); }
+.scene.on .title { opacity: 1; transform: none; transition: opacity .7s .3s, transform .8s .3s var(--ease); }
+.scene.on .sub { opacity: 1; transform: none; transition: opacity .8s .8s, transform .9s .8s var(--ease); }
+.scene.on .pill:not([data-at]) { opacity: 1; transform: none; transition: opacity .8s 1.2s, transform .9s 1.2s var(--ease); }
+[data-at].now { opacity: 1; transform: none; transition: opacity .6s, transform .7s var(--ease); }
+
+.bottom { grid-template-rows: minmax(0, 1fr) auto; }
+.top { grid-template-rows: auto minmax(0, 1fr) auto; }
+.top .pill { margin-top: 0; }
+.left, .right { align-items: center; gap: 48px; }
+.left { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.right { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.left .viz, .right .viz { height: 100%; }
+.left h2, .right h2 { font-size: clamp(30px, min(3.4vw, 6.6vh), 56px); }
+.regex { display: block; margin-top: 22px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; color: var(--text); }
+.regex small { display: block; font: 400 13px var(--sans); color: var(--muted); }
+
+/* 04 grammar */
+#s4 { grid-template-rows: auto minmax(0, 1fr) auto; }
+#s4 .viz { display: grid; align-content: center; min-height: 270px; }
+.wire { font-family: var(--mono); font-size: min(1.98vw, 34px); line-height: 1.5; white-space: nowrap; }
+.wire span { padding: 3px 0; border-radius: 4px; transition: color .25s, background .25s; }
+.wire i { font-style: normal; color: var(--ice); }
+.wire .hot { background: rgba(97, 197, 255, .17); color: #fff; }
+.fields li { position: absolute; white-space: nowrap; font-size: 14px; line-height: 1.35; color: var(--muted); }
+.fields b { display: block; color: var(--text); font-weight: 600; font-size: 15px; }
+.ops { border-bottom: 1px solid var(--line); }
+.ops li { display: grid; grid-template-columns: 118px minmax(0, 1fr) auto; gap: 18px; align-items: baseline; padding: 11px 0; border-top: 1px solid var(--line); }
+.ops b { font: 600 21px/1.2 var(--mono); }
+.ops code { font-size: 13px; color: var(--muted); }
+.cL { color: var(--amber); } .cP { color: var(--ice); } .cM { color: var(--emerald); } .cX { color: var(--slate); }
+
+/* 07 overnight */
+.log { margin-top: 26px; }
+.log li { display: grid; grid-template-columns: 60px 1fr; gap: 4px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.42; color: var(--muted); }
+.log time { font: 500 15px/1.42 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
+.log b { font: 600 14px var(--mono); color: var(--text); }
+.log code { font-size: 13px; white-space: nowrap; }
+.readout { margin-top: 4px; padding-top: 14px; border-top: 1px solid var(--line-strong); font: 500 14px/1.6 var(--mono); font-variant-numeric: tabular-nums; }
+.readout span { display: inline-block; }
+.readout em { font-style: normal; color: var(--dim); padding: 0 .3em; }
+.readout b { font-weight: 600; color: var(--ice); }
+
+/* 08 before and after */
+#s8 { grid-template-rows: auto minmax(0, 1fr); }
+.metrics { align-self: center; border-bottom: 1px solid var(--line); }
+.metrics li { display: grid; grid-template-columns: 210px minmax(0, 1fr) minmax(330px, auto); align-items: center; gap: 28px; min-height: min(122px, 14.5vh); border-top: 1px solid var(--line); }
+.metrics h3 { font-size: 16px; font-weight: 500; color: var(--muted); }
+.cuts { display: flex; gap: 8px; }
+.cuts span { position: relative; flex: 1 1 0; max-width: 178px; padding: 10px 13px; border: 1px solid var(--line-strong); border-radius: 7px; background: var(--panel); font: 400 14px/1.3 var(--mono); transition: opacity .8s, transform .9s var(--ease), border-color .5s; }
+.cuts span::after { content: ''; position: absolute; left: 10px; right: 10px; top: 50%; height: 1px; background: var(--rose); transform: scaleX(0); transform-origin: 0 0; transition: transform .5s var(--ease); }
+.cut .cuts span { opacity: .52; border-style: dashed; transition-delay: calc(var(--i) * .14s); }
+.cut .cuts span::after { transform: scaleX(1); transition-delay: calc(var(--i) * .14s); }
+.bars { display: grid; gap: 9px; font: 400 14px/1.3 var(--mono); color: var(--muted); }
+.bars div { display: grid; gap: 5px; }
+.bars i { display: block; height: 9px; border-radius: 2px; background: var(--slate); transform: scaleX(0); transform-origin: 0 0; transition: transform 1.2s var(--ease); }
+.bars .small i { background: var(--ice); width: 5.6%; transition-delay: .5s; }
+.now .bars i { transform: scaleX(1); }
+.after { font: 600 clamp(24px, 2.3vw, 38px)/1.15 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.02em; opacity: 0; transition: opacity .7s .2s; }
+.after small { display: block; margin-top: 3px; font: 400 14.5px var(--sans); letter-spacing: 0; color: var(--muted); }
+.after em { font-style: normal; color: var(--ice); }
+.cut .after { opacity: 1; }
+
+/* 09 sandbox */
+#s9 { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.04fr); gap: 18px 34px; padding-bottom: 22px; }
+#s9 .copy { grid-column: 1 / -1; max-width: none; }
+#s9 h2 { font-size: clamp(25px, min(2.75vw, 5vh), 44px); }
+#s9 .sub { margin-top: 8px; font-size: clamp(15px, 1.15vw, 18px); max-width: none; }
+.bench { display: grid; grid-template-rows: minmax(190px, 1fr) auto auto; gap: 12px; min-height: 0; }
+.acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.acts button { text-align: left; padding: 9px 12px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--panel); font-weight: 600; font-size: 14.5px; line-height: 1.3; transition: border-color .2s, background .2s; }
+.acts button:hover { border-color: var(--ice); background: #16233A; }
+.acts button:active { background: #1C2D49; }
+.acts small { display: block; margin-top: 2px; font: 400 12px/1.4 var(--mono); color: var(--muted); }
+.status { min-height: 80px; padding: 9px 12px; border-left: 2px solid var(--slate); background: rgba(16, 25, 39, .8); font: 400 12.5px/1.6 var(--mono); overflow-wrap: anywhere; color: var(--muted); }
+.status b { color: var(--text); font-weight: 600; }
+.status.e0 { border-color: var(--emerald); } .status.e0 b { color: var(--emerald); }
+.status.e2 { border-color: var(--rose); } .status.e2 b { color: var(--rose); }
+.status.e3 { border-color: var(--rose); } .status.e3 b { color: var(--rose); }
+.term { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden; }
+.term header, .term footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 20px; padding: 10px 16px; font: 500 13px/1.5 var(--mono); font-variant-numeric: tabular-nums; }
+.term header { border-bottom: 1px solid var(--line); }
+.term footer { border-top: 1px solid var(--line); color: var(--muted); font-weight: 400; }
+.term footer b { color: var(--text); font-weight: 600; }
+.term header span { color: var(--muted); font-weight: 400; }
+#pipe { overflow: hidden auto; padding: 12px 16px; font: 400 clamp(12.5px, .94vw, 15px)/1.62 var(--mono); font-variant-numeric: tabular-nums; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+#pipe div { padding: 0 6px 0 calc(6px + 2ch); text-indent: -2ch; border-radius: 4px; overflow-wrap: anywhere; }
+#pipe i { font-style: normal; opacity: .55; }
+#pipe .h { color: var(--text); margin-bottom: 6px; }
+#pipe .h b { color: var(--ice); font-weight: 600; }
+#pipe .sec { margin-top: 7px; font-weight: 600; }
+#pipe .sec::after { content: attr(data-label); margin-left: 1.4ch; font: 400 12.5px var(--sans); color: var(--muted); }
+#pipe .L { color: var(--amber); } #pipe .P { color: var(--ice); } #pipe .M { color: var(--emerald); }
+#pipe .fresh { animation: fresh 1.8s ease-out; }
+#pipe .gone { color: var(--slate); text-decoration: line-through; opacity: .5; transition: opacity .35s; }
+@keyframes fresh { from { background: rgba(231, 238, 249, .24); } to { background: transparent; } }
+
+/* calm motion: crisp fades only */
+.calm .w, .calm .sub, .calm .title, .calm .pill, .calm [data-at] { transform: none !important; transition: none !important; opacity: 1; }
+.calm .scene, .calm .scene.on { transition: opacity .22s linear, visibility 0s; }
+.calm * { animation: none !important; }
+.calm .bars i, .calm .cuts span, .calm .cuts span::after, .calm .after, .calm #dots i { transition: none !important; }
+
+/* short desktop windows */
+@media (max-height: 760px) and (min-width: 861px) {
+  :root { --chrome: 48px; }
+  .scene { padding-top: calc(var(--chrome) + 14px); padding-bottom: 18px; gap: 14px; }
+  .ops li { padding: 6px 0; }
+  .ops b { font-size: 18px; }
+  .log { margin-top: 14px; }
+  .log li { padding: 6px 0; font-size: 14px; }
+  #s4 .viz { min-height: 210px; }
+  #s9 { gap: 10px 26px; padding-bottom: 14px; }
+  .bench { grid-template-rows: minmax(150px, 1fr) auto auto; gap: 8px; }
+  .acts button { padding: 6px 10px; }
+  #pipe { line-height: 1.45; padding: 8px 14px; }
+}
+
+/* stacked layout for phones and narrow windows */
+@media (max-width: 860px) {
+  :root { --chrome: 84px; --side: 18px; }
+  #chrome { grid-template: 46px 34px / auto minmax(0, 1fr) auto; gap: 0 14px; background: var(--stage); }
+  #where span { display: none; }
+  #dots { grid-column: 1 / -1; justify-content: space-between; order: 4; }
+  #dots button { width: 34px; height: 34px; }
+  #where { text-align: right; }
+  #play { height: 36px; min-width: 112px; padding: 0 14px; }
+  #legend { justify-content: space-between; gap: 0 6px; font-size: 12px; padding: 5px 12px; }
+  #legend > * { flex-direction: column; justify-content: center; gap: 3px; min-height: 44px; min-width: 44px; }
+  #legend .long { display: none; }
+  .scene, .scene.left, .scene.right { display: flex; flex-direction: column; align-items: stretch; gap: 14px; padding: calc(var(--chrome) + 8px) var(--side) 18px; }
+  h2, .left h2, .right h2, #s9 h2 { font-size: clamp(26px, 7.5vw, 40px); }
+  #s9 h2 { font-size: clamp(23px, 6.3vw, 34px); }
+  .sub { margin-top: 9px; font-size: 15.5px; line-height: 1.45; }
+  .title { font-size: 13.5px; margin-bottom: 10px; }
+  .pill { margin-top: 12px; border-radius: 13px; font-size: 13.5px; padding: 8px 13px; }
+  .top .pill { margin-top: 0; }
+  .viz, .left .viz, .right .viz { flex: 1 0 330px; height: auto; }
+  .bottom .copy { order: 0; }
+  #s2 .viz { flex-basis: 430px; }
+  #s6 .viz { flex-basis: 560px; }
+  .right .viz { order: 2; flex: 0 0 320px; }
+  .right .copy { display: contents; }
+  .right .head { order: 1; }
+  .right .log { order: 3; margin-top: 0; }
+  .right .readout { order: 4; }
+  .regex { margin-top: 12px; font-size: 12px; padding: 9px 12px; }
+  #s4 .viz { flex: 0 0 auto; min-height: 0; gap: 14px; }
+  .wire { font-size: 17px; white-space: normal; overflow-wrap: anywhere; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+  .fields li { position: static !important; white-space: normal; font-size: 13px; opacity: 1; transform: none; }
+  .fields b { font-size: 14px; }
+  .ops li { grid-template-columns: 82px 1fr; gap: 10px; padding: 8px 0; font-size: 15px; line-height: 1.4; }
+  .ops b { font-size: 18px; }
+  .ops code { display: none; }
+  .log li { grid-template-columns: 54px 1fr; font-size: 14.5px; }
+  .readout { font-size: 13px; }
+  .metrics { align-self: stretch; }
+  .metrics li { grid-template-columns: 1fr; gap: 9px; padding: 14px 0; }
+  .metrics h3 { font-size: 14.5px; }
+  .cuts span { padding: 7px 9px; font-size: 12.5px; }
+  .after { font-size: 25px; }
+  .bench { display: contents; }
+  #s9 .viz { flex: 0 0 290px; }
+  .acts { grid-template-columns: 1fr 1fr; flex: none; }
+  .acts button { min-height: 58px; }
+  .status { flex: none; }
+  .term { flex: none; display: block; }
+  #pipe { font-size: 12.5px; padding: 10px 10px; }
+}
+</style>
+</head>
+<body>
+<main id="stage">
+  <canvas id="art" aria-hidden="true"></canvas>
+  <div id="progress" aria-hidden="true"><i></i></div>
+  <header id="chrome">
+    <a class="mark" href="/" title="Back to xallace.github.io portfolio"><span class="back-ico" aria-hidden="true">←</span>HIVE<b>/</b>1</a>
+    <span id="where" aria-live="polite"></span>
+    <nav id="dots" aria-label="Scenes"></nav>
+    <button id="play" type="button"><svg viewBox="0 0 11 12" aria-hidden="true"><path d=""/></svg><span></span></button>
+  </header>
+
+  <section class="scene bottom" id="s1" data-name="The Human Clipboard Courier">
+    <div class="viz" role="img" aria-label="Five isolated agents. One pulse is copied and pasted between them through an overloaded middleware app until the app fractures."></div>
+    <div class="copy">
+      <p class="title"><b>HIVE/1</b> — A Zero-Server, 250-Token Nervous System for Five Parallel AI Agents</p>
+      <h2>Your agents are parallel. Your workflow is serial.</h2>
+      <p class="sub">Five specialized AI agents — bridged by one exhausted human copying and pasting between windows.</p>
+      <p class="pill"><b>PROBLEM</b> · Every intermediate UI makes the human the bottleneck.</p>
+    </div>
+  </section>
+
+  <section class="scene top" id="s2" data-name="Machines Don't Need Prose">
+    <div class="copy">
+      <h2>Compress the board by 20×.</h2>
+      <p class="sub">Binary formats break web LLMs. Prose Markdown burns context. Compact pipe-delimited text is native to both.</p>
+    </div>
+    <div class="viz" role="img" aria-label="Optical compression: 5,000+ tokens of prose Markdown, 1,600 tokens of JSONL, about 250 tokens of state.pipe."></div>
+    <p class="pill" data-at="5.2"><b>| = 1 token</b> · lossless across disk, Google Docs, and every LLM.</p>
+  </section>
+
+  <section class="scene left" id="s3" data-name="The Single-Writer Law">
+    <div class="copy">
+      <h2>One file per writer. Mathematically conflict-free.</h2>
+      <p class="sub">Cloud drive sync fails when two agents edit one file. In HIVE/1, no file ever has two writers.</p>
+      <p class="pill"><b>INVARIANT</b> · Strict single-writer ownership eliminates sync conflict copies.</p>
+    </div>
+    <div class="viz" role="img" aria-label="Five append-only spool files stream into hive.py. A SHA-256 gate writes state.pipe only when the hash has changed."></div>
+  </section>
+
+  <section class="scene" id="s4" data-name="The 4-Opcode Grammar">
+    <div class="copy">
+      <h2>Four opcodes. Complete state machine.</h2>
+      <p class="sub">The entire wire specification fits in sixty tokens — zero parser libraries required.</p>
+    </div>
+    <div class="viz">
+      <p class="wire" id="wire"></p>
+      <ol class="fields" id="fields"></ol>
+    </div>
+    <ul class="ops">
+      <li data-at="3.4"><b class="cL">L+ / L-</b><span>Acquire / release cross-OS directory lock</span><code>L+|2612230519|vec|Drive/CAD/ChassisMaster|v44 bracket redesign</code></li>
+      <li data-at="3.8"><b class="cP">P</b><span>Set canonical project head (latest supersedes prior)</span><code>P|2612221040|vec|CHASSIS-CAD|v43|Bracket study done|-</code></li>
+      <li data-at="4.2"><b class="cM">M</b><span>Post open board item (<span class="mono">ASK · DO · FYI · DEC · BLK</span>)</span><code>M|v03|2612230519|vec>agy|FYI|CHASSIS-CAD|v44 started|-</code></li>
+      <li data-at="4.6"><b class="cX">X</b><span>Resolve ID (immediately pruned from live <span class="mono">state.pipe</span>)</span><code>X|2612230520|agm|a01|ok</code></li>
+    </ul>
+  </section>
+
+  <section class="scene left" id="s5" data-name="The Serverless Cloud Bridge">
+    <div class="copy">
+      <h2>Two-way web AI. Zero servers. Zero API billing.</h2>
+      <p class="sub">Static uploads freeze in cloud chat gems. Native Living Docs stay live — and strict-filtered Tasks close the return loop.</p>
+      <code class="regex" data-at="3.2"><small>Only tasks that match this pattern enter the hive</small>^(agy|agm|opc|vec|wl|\*)\|(ASK|DO|FYI|DEC|BLK)\|...</code>
+    </div>
+    <div class="viz" role="img" aria-label="Orbital bridge. Downstream: spools pass a deterministic JS reducer into a Living Google Doc that Gemini Gems read, zero clicks. Upstream: Google Tasks pass a strict regex into spools/gem.pipe and are auto-completed, zero copy-paste. Personal to-dos such as Buy coffee and Tax receipt stay untouched. An Apps Script relay runs once a minute at no cost."></div>
+  </section>
+
+  <section class="scene top" id="s6" data-name="Built-In Guardrails">
+    <div class="copy">
+      <h2>Safety enforced at the wire.</h2>
+      <p class="sub">Two deterministic gates protect shared folders and credentials before a single byte hits cloud storage.</p>
+    </div>
+    <div class="viz" role="img" aria-label="Left: a Windows path and a macOS path normalize to the same key, so the second lock is refused with exit 2. Right: synthetic credentials hit a gate and are blocked with exit 3 while a clean line passes."></div>
+  </section>
+
+  <section class="scene right" id="s7" data-name="The Overnight Proof">
+    <div class="viz" role="img" aria-label="Radar of one night with five beats, three overlapping lock arcs and five agents."></div>
+    <div class="copy">
+      <div class="head">
+        <h2>Not a diagram. Running in production.</h2>
+        <p class="sub">An actual multi-agent overnight cycle compressed into 350 tokens.</p>
+      </div>
+      <ol class="log">
+        <li data-at="1"><time>21:41</time><span><b>gem</b> dispatches <b>g03</b> from mobile via @Google Tasks <code>DO · KINEMATICS-WEB</code></span></li>
+        <li data-at="2.6"><time>21:42</time><span>Apps Script lands <b>g03</b> in <code>gem.pipe</code>; Drive syncs to the workstation</span></li>
+        <li data-at="4.2"><time>22:06</time><span><b>agy</b> locks <code>Drive/ArchivePool</code> for a 680Gi/d cloud transfer</span></li>
+        <li data-at="5.8"><time>05:16</time><span><b>opc</b> locks <code>Drive/Releases/Kinematics-0.20</code> for the Phase 2 freeze</span></li>
+        <li data-at="7.4"><time>05:19</time><span><b>vec</b> locks <code>Drive/CAD/ChassisMaster</code> for <code>v44</code> and posts <b>v03</b> to <b>agy</b></span></li>
+      </ol>
+      <p class="readout"><span id="rd-rev">rev=<b>0</b></span><em>·</em><span id="rd-locks">active_locks=<b>0</b></span><em>·</em><span>collisions=<b>0</b></span><em>·</em><span>live_state=<b>350</b> tokens</span></p>
+    </div>
+  </section>
+
+  <section class="scene" id="s8" data-name="Radical Reduction">
+    <div class="copy">
+      <h2>Speed comes from what you delete.</h2>
+      <p class="sub">Replacing a custom web app, SQLite cache, and prose log with 640 lines of standard-library Python.</p>
+    </div>
+    <ul class="metrics">
+      <li data-at=".8" data-cut="2.0"><h3>State Context Size</h3>
+        <div class="bars"><div>5,000+ tok · Prose MD<i></i></div><div class="small">HIVE/1<i></i></div></div>
+        <div class="after">250–350 tok<small><em>~18× smaller</em></small></div></li>
+      <li data-at="1.8" data-cut="3.4"><h3>Local Read Latency</h3>
+        <div class="cuts"><span>HTTP</span><span>DB</span><span>UI</span></div>
+        <div class="after">~5 ms<small>pure filesystem</small></div></li>
+      <li data-at="2.8" data-cut="4.8"><h3>Running Infrastructure</h3>
+        <div class="cuts"><span>Daemon</span><span>SQLite</span><span>PWA</span></div>
+        <div class="after">0 servers<small>$0 · 0 deps</small></div></li>
+      <li data-at="3.8" data-cut="6.2"><h3>Sync Write Conflicts</h3>
+        <div class="cuts"><span>Conflict copies</span></div>
+        <div class="after">0<small>1-writer spools</small></div></li>
+    </ul>
+  </section>
+
+  <section class="scene" id="s9" data-name="Try the Wire Live">
+    <div class="copy">
+      <h2>The best UI for a hive mind is a crystal-clear protocol.</h2>
+      <p class="sub">Run live HIVE/1 transitions below — the exact deterministic reducer compiles <span class="mono">state.pipe</span> in real time.</p>
+    </div>
+    <div class="bench">
+      <div class="viz" role="img" aria-label="Live network graph of the five agents with their active locks and messages."></div>
+      <div class="acts" id="acts">
+        <button type="button" data-act="dispatch">Dispatch from gem<small>Tasks → gem.pipe</small></button>
+        <button type="button" data-act="lock"><span>Acquire vec Lock</span><small>CHASSIS-CAD</small></button>
+        <button type="button" data-act="conflict">Test Cross-OS Conflict<small>agm on macOS</small></button>
+        <button type="button" data-act="secret">Test Secret Scrubber<small>synthetic API key</small></button>
+        <button type="button" data-act="resolve">Resolve Message (X)<small>prunes top #M item</small></button>
+        <button type="button" data-act="reset">Reset Sandbox<small>back to rev=29</small></button>
+      </div>
+      <p class="status" id="status" role="status"></p>
+    </div>
+    <div class="term">
+      <header>state.pipe<span>compiled by the in-page reducer</span></header>
+      <div id="pipe" tabindex="0" role="log" aria-live="off" aria-label="Compiled state.pipe"></div>
+      <footer><span><b id="n-bytes">0</b> bytes</span><span><b id="n-tokens">0</b> tokens (est.)</span><span><b id="n-writes">0</b> atomic writes</span></footer>
+    </div>
+  </section>
+</main>
+<nav id="legend" aria-label="Keyboard shortcuts">
+  <button type="button" data-key="prev"><kbd>←</kbd><span>Back</span></button>
+  <button type="button" data-key="next"><kbd>→</kbd><span>Step</span></button>
+  <button type="button" data-key="film"><kbd>Space</kbd><span><span class="long">Cinema </span>Auto-Play</span></button>
+  <span><kbd>1–9</kbd><span>Jump</span></span>
+  <button type="button" data-key="replay"><kbd>R</kbd><span>Replay<span class="long"> Scene</span></span></button>
+  <button type="button" data-key="calm" aria-pressed="false"><kbd>M</kbd><span>Calm<span class="long"> Motion</span></span></button>
+</nav>
+<script>
+'use strict';
+/* HIVE/1 reducer: a line-for-line port of the reference command-line tool. No DOM in here. */
+const HIVE = (() => {
+  const PREFIX = { agm: 'm', agy: 'a', gem: 'g', opc: 'o', vec: 'v', wl: 'w' };
+  const TYPES = ['ASK', 'DO', 'FYI', 'DEC', 'BLK'];
+  const SECRETS = [
+    /AIza[0-9A-Za-z_-]{35}/,
+    /\bsk-[A-Za-z0-9_-]{20,}/,
+    /\bgh[pousr]_[A-Za-z0-9]{20,}/,
+    /\bgithub_pat_[A-Za-z0-9_]{20,}/,
+    /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
+    /\bxox[baprs]-[A-Za-z0-9-]{10,}/,
+    /\bBearer\s+[A-Za-z0-9._-]{20,}/i,
+  ];
+
+  /* SHA-256 in plain JS: crypto.subtle is not available on every origin the file can be opened from. */
+  const K = [];
+  const H0 = [];
+  for (let n = 2; K.length < 64; n++) {
+    let prime = true;
+    for (let d = 2; d * d <= n; d++) if (n % d === 0) prime = false;
+    if (!prime) continue;
+    const fraction = v => ((v - Math.floor(v)) * 4294967296) | 0;
+    if (H0.length < 8) H0.push(fraction(Math.sqrt(n)));
+    K.push(fraction(Math.cbrt(n)));
+  }
+  function sha256(text) {
+    const bytes = new TextEncoder().encode(text);
+    const size = ((bytes.length + 8) >> 6) + 1;
+    const words = new Int32Array(size * 16);
+    bytes.forEach((b, i) => { words[i >> 2] |= b << (24 - (i % 4) * 8); });
+    words[bytes.length >> 2] |= 0x80 << (24 - (bytes.length % 4) * 8);
+    words[words.length - 1] = bytes.length * 8;
+    const hash = H0.slice();
+    const w = new Int32Array(64);
+    const rot = (x, n) => (x >>> n) | (x << (32 - n));
+    for (let block = 0; block < words.length; block += 16) {
+      for (let i = 0; i < 64; i++) {
+        if (i < 16) { w[i] = words[block + i]; continue; }
+        const s0 = rot(w[i - 15], 7) ^ rot(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        const s1 = rot(w[i - 2], 17) ^ rot(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+      }
+      let [a, b, c, d, e, f, g, h] = hash;
+      for (let i = 0; i < 64; i++) {
+        const t1 = (h + (rot(e, 6) ^ rot(e, 11) ^ rot(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+        const t2 = ((rot(a, 2) ^ rot(a, 13) ^ rot(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0;
+        d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      [a, b, c, d, e, f, g, h].forEach((v, i) => { hash[i] = (hash[i] + v) | 0; });
+    }
+    return hash.map(v => (v >>> 0).toString(16).padStart(8, '0')).join('');
+  }
+
+  const order = (...pairs) => {
+    for (const [a, b] of pairs) {
+      if (a < b) return -1;
+      if (a > b) return 1;
+    }
+    return 0;
+  };
+  function clean(value) {
+    const s = String(value ?? '').replace(/[\r\n\t]+/g, ' ').replace(/\|/g, '\u00a6').replace(/\s{2,}/g, ' ').trim();
+    return s || '-';
+  }
+  const hasSecret = (...values) => SECRETS.some(re => re.test(values.join(' ')));
+
+  function lockKey(path) {
+    const s = clean(path).replace(/\\/g, '/').replace(/\/+/g, '/').trim().replace(/\/+$/, '').toLowerCase();
+    const at = s.indexOf('my drive/');
+    if (at !== -1) return 'drive:' + s.slice(at + 9).replace(/^\/+/, '');
+    return s.endsWith('my drive') ? 'drive:' : s;
+  }
+  function overlap(p, q) {
+    const a = lockKey(p), b = lockKey(q);
+    if (!a || !b) return false;
+    if (a === b) return true;
+    if (a === 'drive:' || b === 'drive:') return a.startsWith('drive:') && b.startsWith('drive:');
+    return a.startsWith(b + '/') || b.startsWith(a + '/');
+  }
+
+  function loadEvents(spools) {
+    const events = [];
+    const seq = {};
+    for (const actor of Object.keys(spools).sort()) {
+      spools[actor].forEach((line, index) => {
+        const parts = line.trim().split('|');
+        const op = parts[0];
+        if (['L+', 'L-', 'P', 'X'].includes(op) && parts.length >= 4) {
+          events.push({ ts: parts[1], actor, index, parts });
+        } else if (op === 'M' && parts.length >= 7) {
+          const id = /^([amovgw])(\d+)$/.exec(parts[1]);
+          if (id) seq[id[1]] = Math.max(seq[id[1]] || 0, +id[2]);
+          events.push({ ts: parts[2], actor, index, parts });
+        }
+      });
+    }
+    events.sort((a, b) => order([a.ts, b.ts], [a.actor, b.actor], [a.index, b.index]));
+    return { events, seq };
+  }
+
+  function reduce(events) {
+    const locks = new Map(), projs = new Map(), msgs = new Map();
+    for (const { parts } of events) {
+      const op = parts[0];
+      if (op === 'L+') {
+        const [, ts, actor, path, note = '-'] = parts;
+        locks.set(lockKey(path), { path, actor, ts, note });
+      } else if (op === 'L-') {
+        const [, , actor, path, force] = parts;
+        const held = locks.get(lockKey(path));
+        if (held && (held.actor === actor || actor === 'wl' || force === 'FORCE')) locks.delete(lockKey(path));
+      } else if (op === 'P') {
+        if (parts.length < 6) continue;
+        const [, ts, actor, name, ver, head, ref = '-'] = parts;
+        const proj = name.toUpperCase();
+        if (ver === '-' && head.toUpperCase() === 'ARCHIVE') projs.delete(proj);
+        else projs.set(proj, { proj, ver, actor, ts, head, ref });
+      } else if (op === 'M') {
+        const [, id, ts, route, type, proj, text, ref = '-'] = parts;
+        msgs.set(id, { id, ts, route, type, proj: proj.toUpperCase(), text, ref });
+      } else if (op === 'X') {
+        msgs.delete(parts[3]);
+      }
+    }
+    return {
+      rev: events.length,
+      locks: [...locks.values()].sort((a, b) => order([a.ts, b.ts], [a.path, b.path])),
+      projs: [...projs.values()].sort((a, b) => order([a.proj, b.proj])),
+      msgs: [...msgs.values()].sort((a, b) => order([a.ts, b.ts], [a.id, b.id])),
+    };
+  }
+
+  function renderBody(s) {
+    return [
+      '#L', ...s.locks.map(l => [l.path, l.actor, l.ts, l.note].join('|')),
+      '#P', ...s.projs.map(p => [p.proj, p.ver, p.actor, p.ts, p.head, p.ref].join('|')),
+      '#M', ...s.msgs.map(m => [m.id, m.ts, m.route, m.type, m.proj, m.text, m.ref].join('|')),
+    ].join('\n') + '\n';
+  }
+
+  class Board {
+    constructor(spools, clock) {
+      this.spools = JSON.parse(JSON.stringify(spools));
+      this.clock = clock;          /* minutes, so that the same clicks always give the same hash */
+      this.writes = 0;
+      this.text = '';
+      this.compile();
+    }
+    get ts() {
+      const d = new Date(this.clock * 60000);
+      const two = v => String(v).padStart(2, '0');
+      return two(d.getUTCFullYear() % 100) + two(d.getUTCMonth() + 1) + two(d.getUTCDate()) + two(d.getUTCHours()) + two(d.getUTCMinutes());
+    }
+    compile() {
+      const { events, seq } = loadEvents(this.spools);
+      const state = reduce(events);
+      const body = renderBody(state);
+      const sha = sha256(body).slice(0, 8);
+      this.seq = seq;
+      this.state = state;
+      if (sha === this.sha && state.rev === this.rev) return false;
+      this.sha = sha;
+      this.rev = state.rev;
+      this.text = `#HIVE/1|gen=${this.ts}|rev=${state.rev}|sha=${sha}\n${body}`;
+      this.writes++;
+      return true;
+    }
+    append(actor, line) {
+      this.spools[actor].push(line);
+      this.compile();
+      this.clock++;
+      return { exit: 0, line };
+    }
+    conflicts(actor, path) {
+      return this.state.locks.filter(l => l.actor !== actor && overlap(path, l.path));
+    }
+    lock(actor, path, note) {
+      if (hasSecret(path, note)) return { exit: 3 };
+      const foreign = this.conflicts(actor, path);
+      if (foreign.length) return { exit: 2, held: foreign[0] };
+      return this.append(actor, `L+|${this.ts}|${actor}|${clean(path)}|${clean(note)}`);
+    }
+    unlock(actor, path) {
+      const held = this.state.locks.find(l => lockKey(l.path) === lockKey(path));
+      if (!held) return { exit: 0, noop: true };
+      if (held.actor !== actor) return { exit: 2, held };
+      return this.append(actor, `L-|${this.ts}|${actor}|${held.path}`);
+    }
+    proj(actor, name, ver, head, ref) {
+      if (hasSecret(name, ver, head, ref)) return { exit: 3 };
+      return this.append(actor, `P|${this.ts}|${actor}|${clean(name).toUpperCase()}|${clean(ver)}|${clean(head)}|${clean(ref)}`);
+    }
+    msg(actor, to, type, proj, text, ref) {
+      if (!TYPES.includes(type)) return { exit: 2 };
+      if (hasSecret(proj, text, ref)) return { exit: 3 };
+      const id = PREFIX[actor] + String((this.seq[PREFIX[actor]] || 0) + 1).padStart(2, '0');
+      return { id, ...this.append(actor, `M|${id}|${this.ts}|${actor}>${to}|${type}|${clean(proj).toUpperCase()}|${clean(text)}|${clean(ref)}`) };
+    }
+    done(actor, id, outcome) {
+      if (hasSecret(id, outcome)) return { exit: 3 };
+      return this.append(actor, `X|${this.ts}|${actor}|${id}|${clean(outcome)}`);
+    }
+    get bytes() { return new TextEncoder().encode(this.text).length; }
+    /* Pipe text averages about 2.4 bytes per token with the o200k tokenizer. */
+    get tokens() { return Math.round(this.bytes / 2.4); }
+  }
+  return { Board, sha256, lockKey, overlap, hasSecret };
+})();
+
+/* 29 seed events of a sanitized night. Acquiring the vec lock is event 30. */
+const SEED = {
+  agy: [
+    'L+|2612211402|agy|G:/My Drive/CAD/ChassisMaster|v42 import',
+    'P|2612211410|agy|TECH-TREE|v42|80 cards|-',
+    'L-|2612211455|agy|G:/My Drive/CAD/ChassisMaster',
+    'X|2612211620|agy|m01|48 kHz',
+    'M|a01|2612220215|agy>agm|DO|AUDIO-APP|Port player UI to mobile|-',
+    'P|2612220215|agy|AUDIO-APP|v1.1.0|Desktop frozen, mobile port open|-',
+    'P|2612220616|agy|TECH-TREE|v43|90 cards synced, links verified|-',
+    'X|2612222150|agy|v02|ok',
+    'L+|2612222206|agy|G:/My Drive/ArchivePool|680Gi/d transfer',
+    'P|2612222206|agy|ARCHIVE-SYNC|running|680Gi/d to cloud|-',
+  ],
+  agm: [
+    'M|m01|2612211610|agm>agy|ASK|AUDIO-APP|Which sample rate|-',
+    'X|2612220220|agm|g01|ok',
+  ],
+  opc: [
+    'L+|2612211820|opc|G:/My Drive/Releases/Kinematics-0.19|Freeze',
+    'P|2612211822|opc|KINEMATICS-WEB|0.18.0|Baseline|-',
+    'X|2612212000|opc|v01|set 3',
+    'P|2612212133|opc|KINEMATICS-WEB|0.19.0|3/3 gates pass, 0.20.0 in progress|-',
+    'L-|2612212140|opc|G:/My Drive/Releases/Kinematics-0.19',
+    'X|2612212145|opc|g02|ok',
+    'M|o01|2612212150|opc>agy|FYI|KINEMATICS-WEB|0.19.0 frozen|-',
+    'L+|2612230516|opc|G:/My Drive/Releases/Kinematics-0.20|Phase 2 freeze',
+  ],
+  vec: [
+    'L+|2612211930|vec|G:/My Drive/CAD/ChassisMaster|v43 brackets',
+    'M|v01|2612211935|vec>opc|ASK|CHASSIS-CAD|Load case set|-',
+    'P|2612221040|vec|CHASSIS-CAD|v43|Bracket study done|-',
+    'L-|2612221042|vec|G:/My Drive/CAD/ChassisMaster',
+    'M|v02|2612222132|vec>agy|FYI|CHASSIS-CAD|v43 released|-',
+    'M|v03|2612230519|vec>agy|FYI|CHASSIS-CAD|v44 bracket redesign started|-',
+  ],
+  gem: [
+    'M|g01|2612211500|gem>agm|ASK|AUDIO-APP|Port status|-',
+    'M|g02|2612211815|gem>opc|DO|KINEMATICS-WEB|Freeze 0.19.0|-',
+    'M|g03|2612222141|gem>opc|DO|KINEMATICS-WEB|Build 5-link suspension Phase 1|-',
+  ],
+};
+const SEED_CLOCK = Date.UTC(2026, 11, 23, 5, 19) / 60000;
+const CHASSIS = 'G:/My Drive/CAD/ChassisMaster';
+const CHASSIS_MAC = '~/CloudStorage/.../My Drive/CAD/ChassisMaster/Sub';
+/* ---------- drawing kit ---------- */
+const C = {
+  stage: '#090D16', panel: '#101927', text: '#E7EEF9', muted: '#96A6BF', dim: '#637591',
+  ice: '#61C5FF', amber: '#FBBF24', rose: '#FB7185', emerald: '#34D399', slate: '#7C8DA6',
+};
+const TAU = Math.PI * 2;
+const FONT = {
+  sans: "'Segoe UI', system-ui, -apple-system, sans-serif",
+  mono: "'Iosevka Charon Mono', 'Cascadia Mono', Consolas, monospace",
+};
+const AGENTS = ['agy', 'agm', 'opc', 'vec', 'gem'];
+const canvas = document.getElementById('art');
+const ctx = canvas.getContext('2d');
+let ALPHA = 1;                       /* alpha of the layer being drawn */
+
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const mix = (a, b, k) => a + (b - a) * k;
+const smooth = (a, b, v) => { const k = clamp((v - a) / (b - a)); return k * k * (3 - 2 * k); };
+const settle = (a, b, v) => 1 - (1 - clamp((v - a) / (b - a))) ** 3;
+const rad = deg => deg * Math.PI / 180;
+function random(seed) {
+  return () => {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const sprites = {};
+function glow(x, y, r, color, a = 1) {
+  if (!sprites[color]) {
+    const s = sprites[color] = document.createElement('canvas');
+    s.width = s.height = 128;
+    const g = s.getContext('2d');
+    const fill = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    fill.addColorStop(0, color);
+    fill.addColorStop(.25, color + '77');
+    fill.addColorStop(.6, color + '1C');
+    fill.addColorStop(1, color + '00');
+    g.fillStyle = fill;
+    g.fillRect(0, 0, 128, 128);
+  }
+  ctx.globalAlpha = ALPHA * clamp(a);
+  ctx.drawImage(sprites[color], x - r, y - r, r * 2, r * 2);
+}
+function dot(x, y, r, color, a = 1) {
+  ctx.globalAlpha = ALPHA * clamp(a);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, TAU);
+  ctx.fill();
+}
+function ring(x, y, r, color, width = 1, a = 1, from = 0, to = TAU, dash = []) {
+  ctx.globalAlpha = ALPHA * clamp(a);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.setLineDash(dash);
+  ctx.beginPath();
+  ctx.arc(x, y, Math.max(0, r), from, to);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+function line(points, color, width = 1, a = 1, dash = []) {
+  ctx.globalAlpha = ALPHA * clamp(a);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.setLineDash(dash);
+  ctx.beginPath();
+  points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+function shape(points, fill, a = 1) {
+  ctx.globalAlpha = ALPHA * clamp(a);
+  ctx.fillStyle = fill;
+  ctx.beginPath();
+  points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.closePath();
+  ctx.fill();
+}
+function box(x, y, w, h, o = {}) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, Math.max(0, w), Math.max(0, h), o.r ?? 8);
+  ctx.globalAlpha = ALPHA * clamp((o.a ?? 1) * (o.fa ?? 1));
+  if (o.fill !== null) { ctx.fillStyle = o.fill || C.panel; ctx.fill(); }
+  ctx.globalAlpha = ALPHA * clamp((o.a ?? 1) * (o.sa ?? 1));
+  if (o.stroke !== null) { ctx.strokeStyle = o.stroke || 'rgba(231,238,249,.16)'; ctx.lineWidth = o.lw || 1; ctx.stroke(); }
+}
+function text(value, x, y, o = {}) {
+  ctx.font = `${o.w || 400} ${o.px || 13}px ${FONT[o.f || 'mono']}`;
+  ctx.textAlign = o.al || 'left';
+  ctx.textBaseline = o.base || 'middle';
+  if (o.halo) {
+    ctx.globalAlpha = ALPHA * clamp(o.a ?? 1);
+    ctx.strokeStyle = C.stage;
+    ctx.lineWidth = 5;
+    ctx.lineJoin = 'round';
+    ctx.strokeText(value, x, y);
+  }
+  ctx.globalAlpha = ALPHA * clamp(o.a ?? 1);
+  ctx.fillStyle = o.c || C.text;
+  ctx.fillText(value, x, y);
+}
+function width(value, px, f = 'mono', w = 400) {
+  ctx.font = `${w} ${px}px ${FONT[f]}`;
+  return ctx.measureText(value).width;
+}
+const bezier = (p, q, r, s) => u => {
+  const v = 1 - u;
+  const at = i => v * v * v * p[i] + 3 * v * v * u * q[i] + 3 * v * u * u * r[i] + u * u * u * s[i];
+  return [at(0), at(1)];
+};
+function curve(fn, color, w = 1, a = 1, from = 0, to = 1, dash = []) {
+  const points = [];
+  for (let i = 0; i <= 40; i++) points.push(fn(mix(from, to, i / 40)));
+  line(points, color, w, a, dash);
+}
+/* A light packet with a tapering tail along any path function. */
+function pulse(fn, u, color, o = {}) {
+  const a = o.a ?? 1, tail = o.tail ?? .16, r = o.r ?? 3.2;
+  let last = fn(clamp(u));
+  for (let i = 1; i <= 12; i++) {
+    const next = fn(clamp(u - tail * i / 12));
+    line([last, next], color, r * 1.1 * (1 - i / 13), a * (1 - i / 13) * .75);
+    last = next;
+  }
+  const [x, y] = fn(clamp(u));
+  glow(x, y, r * 6, color, a * .7);
+  dot(x, y, r, '#F4F9FF', a);
+}
+function leader(points, color, a = 1) {
+  line(points, C.stage, 5, a);
+  line(points, color, 1.2, a);
+}
+/* A wire line with dim delimiters, fitted to a width. */
+function pipeText(value, x, y, px, color, a, room) {
+  const unit = width('0', px);
+  const limit = room ? Math.floor(room / unit) : value.length;
+  const shown = value.length > limit ? value.slice(0, limit - 1) + '…' : value;
+  text(shown.replace(/\|/g, ' '), x, y, { px, c: color, a });
+  for (let i = 0; i < shown.length; i++) if (shown[i] === '|') text('|', x + i * unit, y, { px, c: C.ice, a, w: 600 });
+}
+function tag(value, x, y, color, a = 1, px = 12.5) {
+  const w = width(value, px, 'mono', 600) + 20;
+  box(x - w / 2, y - 13, w, 26, { r: 7, fill: C.stage, stroke: color, a, lw: 1.3 });
+  text(value, x, y + .5, { px, c: color, a, al: 'center', w: 600 });
+}
+
+/* ---------- one agent node ---------- */
+function drawNode(id, x, y, s, a, lock, time) {
+  if (a < .01) return;
+  const r = 25 * s;
+  if (lock > .01) {
+    glow(x, y, r * 2.7, C.amber, a * lock * .5);
+    ring(x, y, r + 6 * s, C.amber, 2, a * lock);
+  } else {
+    glow(x, y, r * 2.4, C.ice, a * .2);
+  }
+  dot(x, y, r, C.panel, a);
+  ring(x, y, r, C.text, 1.3, a * .62);
+  if (id === 'gem') ring(x, y, r + (lock > .01 ? 11 : 6) * s, C.text, 1, a * .5, time * .12, time * .12 + TAU, [4, 5]);
+  text(id, x, y + .5, { px: Math.max(11, 15 * s), al: 'center', w: 600, a });
+}
+
+/* ---------- 01 · the human clipboard courier ---------- */
+const HOPS = [0, 2, 1, 4, 3, 0, 4, 1, 2, 3, 1, 0, 3];
+const BREAK = 6.3;
+const POPUPS = [
+  { s: 'Sign in again', x: -.5, y: -.33, at: 1.0 },
+  { s: 'Sync failed · Retry', x: .47, y: -.4, at: 1.9 },
+  { s: '3 unread', x: .55, y: .06, at: 2.6 },
+  { s: 'Allow access?', x: -.52, y: .16, at: 3.3 },
+  { s: 'Update required', x: .47, y: .56, at: 4.1 },
+  { s: 'Session expired', x: -.4, y: .47, at: 4.8 },
+];
+const SHARDS = (() => {
+  const next = random(11), points = [], out = [];
+  for (let j = 0; j <= 4; j++) for (let i = 0; i <= 6; i++) {
+    const inner = i > 0 && i < 6, middle = j > 0 && j < 4;
+    points.push([i / 6 - .5 + (inner ? (next() - .5) * .13 : 0), j / 4 - .5 + (middle ? (next() - .5) * .19 : 0)]);
+  }
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 6; i++) {
+    const a = j * 7 + i;
+    const pair = next() > .5 ? [[a, a + 1, a + 8], [a, a + 8, a + 7]] : [[a, a + 1, a + 7], [a + 1, a + 8, a + 7]];
+    for (const tri of pair) {
+      const v = tri.map(k => points[k]);
+      const c = [(v[0][0] + v[1][0] + v[2][0]) / 3, (v[0][1] + v[1][1] + v[2][1]) / 3];
+      out.push({ v: v.map(p => [p[0] - c[0], p[1] - c[1]]), c, spin: (next() - .5) * 2.4, speed: .55 + next() * .8 });
+    }
+  }
+  return out;
+})();
+function courier(R, t) {
+  const cx = R.x + R.w / 2, cy = R.y + R.h * .55;
+  const bw = Math.min(R.w * .44, 350, R.h * .74), bh = bw * .68;
+  const rx = Math.min(R.w * .4, 500), ry = R.h * .39;
+  const spots = [-155, 155, -25, 25, -90].map((deg, i) => [
+    cx + Math.cos(rad(deg)) * rx + Math.sin(t * .7 + i * 1.9) * 6,
+    cy + Math.sin(rad(deg)) * (i === 4 ? R.h * .43 : ry * 1.35) + Math.cos(t * .6 + i * 2.3) * 6,
+  ]);
+  return { cx, cy, bw, bh, spots, k: clamp(bw / 330, .52, 1.06) };
+}
+function drawCourier(R, t) {
+  const { cx, cy, bw, bh, spots, k } = courier(R, t);
+  const broken = t - BREAK;
+  if (broken < .25) {
+    const a = smooth(.2, .9, t) * (1 - smooth(-.02, .25, broken));
+    const swell = 1 + .1 * smooth(1, BREAK, t) + .012 * Math.sin(t * 9) * smooth(3.5, BREAK, t);
+    const w = bw * swell, h = bh * swell, x = cx - w / 2, y = cy - h / 2;
+    glow(cx, cy, w * 1.05, C.rose, a * mix(.1, .34, smooth(1, BREAK, t)));
+    box(x, y, w, h, { r: 11 * k, a, stroke: 'rgba(231,238,249,.4)' });
+    line([[x, y + 30 * k], [x + w, y + 30 * k]], C.text, 1, a * .2);
+    for (let i = 0; i < 3; i++) dot(x + (15 + i * 14) * k, y + 15 * k, 3.6 * k, C.slate, a);
+    text('Middleware App', x + 62 * k, y + 15.5 * k, { px: Math.max(11, 13 * k), f: 'sans', w: 600, a });
+    for (let row = 0; row < 3; row++) {
+      const ry = y + (52 + row * 35) * k;
+      box(x + 16 * k, ry, w - 32 * k, 25 * k, { r: 5, fill: '#17233A', stroke: null, a });
+      box(x + 24 * k, ry + 9.5 * k, w * (.34 + .1 * ((row * 7) % 3)), 6 * k, { r: 3, fill: C.dim, stroke: null, a: a * .7 });
+      const sx = x + w - 32 * k, sy = ry + 12.5 * k, spin = t * (3 + row);
+      ring(sx, sy, 6.5 * k, C.dim, 1.8, a * .5);
+      ring(sx, sy, 6.5 * k, C.ice, 1.8, a, spin, spin + 1.7);
+    }
+    const trips = clamp(Math.floor((t - .7) / .5) + 1, 0, 99);
+    text(`clipboard trips  ${trips}`, cx, y + h - 21 * k, { px: Math.max(11, 13.5 * k), al: 'center', w: 600, a });
+    for (const p of POPUPS) {
+      const pa = a * settle(p.at, p.at + .35, t);
+      if (pa <= 0) continue;
+      const px = Math.max(10.5, 12.5 * k), pw = width(p.s, px, 'sans', 600) + 30 * k, ph = 29 * k;
+      const spread = k < .7 && Math.abs(p.y) > .3 ? 1.8 : 1;   /* small window: keep its title and counter readable */
+      const bx = cx + p.x * (spread > 1 ? .66 : 1) * w - pw / 2, by = cy + p.y * spread * h - ph / 2 - 8 * (1 - settle(p.at, p.at + .4, t));
+      box(bx, by, pw, ph, { r: 7 * k, fill: '#1B2940', stroke: 'rgba(251,113,133,.75)', a: pa });
+      dot(bx + 12 * k, by + ph / 2, 3 * k, C.rose, pa);
+      text(p.s, bx + 21 * k, by + ph / 2 + .5, { px, f: 'sans', w: 600, a: pa });
+    }
+  }
+  if (t > .7 && broken < 0) {
+    const hop = Math.floor((t - .7) / .5), u = ((t - .7) / .5) % 1;
+    const from = HOPS[hop % HOPS.length], to = HOPS[(hop + 1) % HOPS.length];
+    const p = spots[from], q = spots[to];
+    const mid = [2 * cx - (p[0] + q[0]) / 2, 2 * cy - (p[1] + q[1]) / 2];
+    const path = v => [0, 1].map(i => (1 - v) ** 2 * p[i] + 2 * v * (1 - v) * mid[i] + v * v * q[i]);
+    pulse(path, smooth(0, 1, u), C.ice, { r: 4.2, tail: .3 });
+    const up = 40 * Math.max(.8, k), key = { px: Math.max(11, 13 * k), al: 'center', w: 600, c: C.ice, halo: true };
+    text('Ctrl+C', p[0], p[1] - up, { ...key, a: 1 - smooth(.35, .8, u) });
+    text('Ctrl+V', q[0], q[1] - up, { ...key, a: smooth(.55, .85, u) });
+  }
+  if (broken > 0) {
+    ring(cx, cy, bw * (.4 + settle(0, 1.4, broken) * .9), C.text, 1.2, .5 * (1 - smooth(.1, 1.3, broken)));
+    const go = settle(0, 4.5, broken);
+    for (const s of SHARDS) {
+      const d = 1 + go * s.speed * 1.15, angle = s.spin * go, cos = Math.cos(angle), sin = Math.sin(angle);
+      const ox = cx + s.c[0] * bw * 1.1 * d, oy = cy + s.c[1] * bh * 1.1 * d;
+      const v = s.v.map(([x, y]) => {
+        const px = x * bw * 1.1, py = y * bh * 1.1;
+        return [ox + px * cos - py * sin, oy + px * sin + py * cos];
+      });
+      const floor = R.y + R.h;
+      const a = mix(.95, .16, smooth(.3, 4.2, broken)) * (1 - smooth(floor - 50, floor + 6, oy));
+      shape(v, C.panel, a * .6);
+      line([...v, v[0]], C.ice, 1, a);
+    }
+  }
+}
+
+/* ---------- 02 · optical compression ---------- */
+const PROSE = [
+  '## Update from the simulation agent, late evening', '', 'Hi everyone, just a quick note to let you all know that',
+  'I have now finished working on the freeze of the kinematics', 'web build. Everything looks good so far, and all three of',
+  'the gates that we discussed yesterday have passed.', '', '**Please note:** I am still holding the release folder,',
+  'so it would be great if nobody else could edit it until I', 'am done. I will write another update here once it is free.', '',
+  '### Status of the chassis assembly', '', '- The bracket study for version 43 is complete', '- Version 44 is planned to start later tonight',
+  '- The CAD agent will probably need the shared folder', '', '### Open questions', '', 'Could somebody take care of porting the player UI to',
+  'mobile? The desktop version is frozen at 1.1.0, as was', 'mentioned in the entry further above in this document.', '',
+  '## Update from the desktop agent, a little later', '', 'Thanks for the update! I have read through the whole log', 'and I will now begin with the large archive transfer. This',
+  'is going to take quite a while, roughly 680 GiB per day,', 'so please do not touch the archive pool in the meantime.', '',
+];
+const JSONL = [
+  '{"type":"lock","path":"Drive/ArchivePool","agent":"agy","time":"2026-12-22T22:06:00Z"}',
+  '{"type":"lock","path":"Drive/CAD/ChassisMaster","agent":"vec","time":"2026-12-23T05:19:00Z"}',
+  '{"type":"project","name":"ARCHIVE-SYNC","version":"running","agent":"agy","head":"680Gi/d"}',
+  '{"type":"project","name":"CHASSIS-CAD","version":"v43","agent":"vec","head":"Bracket study done"}',
+  '{"type":"project","name":"KINEMATICS-WEB","version":"0.19.0","agent":"opc","head":"3/3 gates pass"}',
+  '{"type":"message","id":"a01","from":"agy","to":"agm","kind":"DO","project":"AUDIO-APP"}',
+  '{"type":"message","id":"g03","from":"gem","to":"opc","kind":"DO","project":"KINEMATICS-WEB"}',
+  '{"type":"message","id":"v03","from":"vec","to":"agy","kind":"FYI","project":"CHASSIS-CAD"}',
+];
+const STRIP = (() => {
+  const body = [
+    '#L', 'Drive/ArchivePool|agy|2612222206|680Gi/d transfer', 'Drive/CAD/ChassisMaster|vec|2612230519|v44 redesign',
+    '#P', 'ARCHIVE-SYNC|running|agy|2612222206|680Gi/d to cloud|-', 'CHASSIS-CAD|v43|vec|2612221040|Bracket study done|-', 'KINEMATICS-WEB|0.19.0|opc|2612212133|3/3 gates pass|-',
+    '#M', 'a01|2612220215|agy>agm|DO|AUDIO-APP|Port player UI|-', 'g03|2612222141|gem>opc|DO|KINEMATICS-WEB|Phase 1 build|-', 'v03|2612230519|vec>agy|FYI|CHASSIS-CAD|v44 started|-',
+  ];
+  return [`#HIVE/1|gen=2612230519|rev=30|sha=${HIVE.sha256(body.join('\n') + '\n').slice(0, 8)}`, ...body];
+})();
+const plain = s => s.replace(/^#+ |\*\*/g, '');
+let proseWidth = 0;                  /* widest prose line at 12 px, measured once */
+const sectionColor = { '#L': C.amber, '#P': C.ice, '#M': C.emerald };
+function drawCompression(R, t) {
+  const tall = R.w < 700;
+  const inA = settle(.5, 1.3, t), inB = settle(1.9, 2.8, t), inC = settle(3.4, 4.3, t);
+  let A, B, S;
+  if (tall) {
+    const free = R.h - 90, sh = 12 * 13.5 + 14;
+    A = { x: R.x, y: R.y + 24, w: R.w, h: (free - sh) * .58 };
+    B = { x: R.x, y: A.y + A.h + 38, w: R.w, h: (free - sh) * .42 };
+    S = { x: R.x, y: B.y + B.h + 38, w: R.w, h: sh };
+  } else {
+    const H = R.h - 96, my = R.y + H / 2, sh = Math.min(H, clamp(H * .52, 12 * 15 + 22, 12 * 18 + 22));
+    A = { x: R.x, y: R.y, w: R.w * .24, h: H };
+    B = { x: R.x + R.w * .31, y: my - H * .33, w: R.w * .27, h: H * .66 };
+    S = { x: R.x + R.w * .65, y: my - sh / 2, w: R.w * .35, h: sh };
+  }
+  const beam = (p, q, a, phase) => {
+    const from = tall ? [[p.x, p.y + p.h], [p.x + p.w, p.y + p.h]] : [[p.x + p.w, p.y], [p.x + p.w, p.y + p.h]];
+    const to = tall ? [[q.x, q.y], [q.x + q.w, q.y]] : [[q.x, q.y], [q.x, q.y + q.h]];
+    if (tall) return;
+    shape([from[0], to[0], to[1], from[1]], C.ice, a * .05);
+    for (let i = 0; i <= 8; i++) {
+      const f = [mix(from[0][0], from[1][0], i / 8), mix(from[0][1], from[1][1], i / 8)];
+      const g = [mix(to[0][0], to[1][0], i / 8), mix(to[0][1], to[1][1], i / 8)];
+      line([f, g], C.ice, 1, a * .22);
+      const u = (t * .42 + i * .37 + phase) % 1.25;
+      if (u < 1) pulse(v => [mix(f[0], g[0], v), mix(f[1], g[1], v)], u, C.ice, { r: 1.5, tail: .3, a: a * .8 });
+    }
+  };
+  beam(A, B, inB, 0);
+  beam(B, S, inC, .5);
+  const page = (p, a, lines, px, lead, scroll, paint) => {
+    box(p.x, p.y, p.w, p.h, { a, r: 9 });
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(p.x + 1, p.y + 7, p.w - 2, p.h - 14);
+    ctx.clip();
+    const total = lines.length * lead, off = scroll % total;
+    for (let i = 0; i * lead < p.h + lead * 2; i++) {
+      const index = (i + Math.floor(off / lead)) % lines.length;
+      const y = p.y + 18 + i * lead - (off % lead);
+      if (y < p.y - lead || y > p.y + p.h + lead) continue;
+      paint(lines[index], p.x + 14, y, px, a);
+    }
+    ctx.restore();
+  };
+  proseWidth = proseWidth || Math.max(...PROSE.map(s => width(plain(s), 12, 'sans', s[0] === '#' ? 600 : 400)));
+  page(A, inA, PROSE, tall ? 10.5 : Math.min(13, 12 * (A.w - 30) / proseWidth), tall ? 15 : 18.5, t * 17, (s, x, y, px, a) => text(plain(s), x, y, { px, f: 'sans', c: C.muted, w: s[0] === '#' ? 600 : 400, a }));
+  page(B, inB, JSONL, tall ? 10 : 11.5, tall ? 15 : 22, t * 7, (s, x, y, px, a) => {
+    const unit = width('0', px);
+    for (const m of s.matchAll(/"\w+":/g)) box(x + m.index * unit - 1, y - 8, m[0].length * unit + 1, 16, { r: 3, fill: C.rose, stroke: null, a: a * .17 });
+    text(s, x, y, { px, c: C.muted, a });
+  });
+  glow(S.x + S.w / 2, S.y + S.h / 2, S.w * .62, C.ice, inC * .2);
+  box(S.x, S.y, S.w, S.h, { a: inC, r: 9, stroke: 'rgba(97,197,255,.7)' });
+  const lead = (S.h - (tall ? 14 : 22)) / 12;
+  let color = C.text;
+  STRIP.forEach((s, i) => {
+    color = sectionColor[s] || color;
+    const a = inC * settle(3.6 + i * .07, 4.1 + i * .07, t);
+    pipeText(s, S.x + (tall ? 8 : 14), S.y + (tall ? 7 : 11) + (i + .5) * lead, tall ? 9.4 : Math.min(13, S.w / 36.5, lead * .84), i ? color : C.text, a, S.w - 20);
+  });
+  const caption = (p, a, n, what, tokens, c) => {
+    if (tall) {
+      text(n, p.x, p.y - 11, { px: 15, w: 600, c, a });
+      text(what, p.x + p.w, p.y - 11, { px: 12.5, f: 'sans', al: 'right', c: C.muted, a });
+      return;
+    }
+    const y = R.y + R.h - 62;
+    text(n, p.x, y, { px: 28, w: 600, c, a });
+    text(what, p.x, y + 28, { px: 14, f: 'sans', c: C.muted, a });
+    const full = A.w;
+    box(p.x, y + 48, full, 5, { r: 1, fill: C.dim, stroke: null, a: a * .25 });
+    box(p.x, y + 48, full * tokens / 5000 * settle(0, 1, a), 5, { r: 1, fill: c, stroke: null, a });
+  };
+  caption(A, inA, '5,000+ tokens', 'Prose Markdown log', 5000, C.text);
+  caption(B, inB, '1,600 tokens', 'JSONL, repeated keys and quotes', 1600, C.text);
+  caption(S, inC, '~250 tokens', 'state.pipe, 12 lines', 250, C.ice);
+}
+
+/* ---------- 03 · the single-writer law ---------- */
+const OP = { P: ['P', C.ice], M: ['M', C.emerald], 'L+': ['L+', C.amber], 'L-': ['L-', C.amber], X: ['X', C.slate] };
+/* what each writer plausibly appends: the cloud agent only posts board items */
+const OPS = ['L+ P M L-', 'M X P', 'L+ M P L- X', 'P L+ M L-', 'M'].map(s => s.split(' ').map(k => OP[k]));
+function conduits(R) {
+  const small = R.w < 560, cy = R.y + R.h * (small ? .44 : .48), span = R.h * (small ? .72 : .78);
+  return {
+    small, cy, nodeX: R.x + (small ? 20 : 30), x0: R.x + (small ? 46 : 70), x1: R.x + R.w * (small ? .36 : .4),
+    px: R.x + R.w * (small ? .52 : .56), gx: R.x + R.w * (small ? .675 : .705), sx: R.x + R.w * (small ? .76 : .785),
+    rows: AGENTS.map((_, i) => cy + (i / 4 - .5) * span),
+  };
+}
+const HASH_A = HIVE.sha256(STRIP.slice(1).join('\n')).slice(0, 8);
+const HASH_B = HIVE.sha256(STRIP.slice(0, 11).join('\n')).slice(0, 8);
+function drawSpools(R, t) {
+  const g = conduits(R), { cy, px, gx, sx, small } = g;
+  const tube = small ? 7 : 10;
+  g.rows.forEach((y, i) => {
+    const a = settle(.4 + i * .12, 1.2 + i * .12, t);
+    const end = [px - (small ? 15 : 26), cy + (i - 2) * (small ? 6 : 11)];
+    const bend = bezier([g.x1, y], [mix(g.x1, px, .55), y], [mix(g.x1, px, .35), end[1]], end);
+    box(g.x0, y - tube, g.x1 - g.x0, tube * 2, { r: tube, fill: C.ice, fa: .05, stroke: C.ice, sa: .38, a });
+    curve(bend, C.ice, 1.2, a * .4);
+    text(`${small ? '' : 'spools/'}${AGENTS[i]}.pipe`, g.x0 + 6, y - tube - 11, { px: small ? 11 : 13.5, c: C.text, a });
+    for (let k = 0; k < 3; k++) {
+      const run = t * .13 + k / 3 + i * .117, u = run % 1, list = OPS[i];
+      const [op, color] = list[(3 * Math.floor(run) + 2 - k) % list.length];
+      const pa = a * smooth(0, .06, u) * (1 - smooth(.93, 1, u));
+      if (u < .62) {
+        const x = mix(g.x0 + 17, g.x1 - 8, u / .62);
+        box(x - (small ? 9 : 13), y - (small ? 5 : 7), small ? 18 : 26, small ? 10 : 14, { r: 4, fill: C.stage, stroke: color, a: pa });
+        text(op, x, y + .5, { px: small ? 9 : 11, al: 'center', w: 600, c: color, a: pa });
+      } else {
+        pulse(bend, (u - .62) / .38, color, { r: small ? 2 : 2.8, tail: .3, a: pa });
+      }
+    }
+  });
+  const a = settle(1.1, 1.9, t), cycle = Math.max(0, t - 2) / 4, turn = Math.floor(cycle) % 2, u = cycle % 1;
+  const changed = turn === 0, live = t > 2 ? 1 : 0;
+  const s = small ? .56 : 1;
+  const prism = [[px - 28 * s, cy - 58 * s], [px - 28 * s, cy + 58 * s], [px + 50 * s, cy]];
+  glow(px, cy, 100 * s, C.ice, a * mix(.24, .5, live * (1 - smooth(0, .3, u))));
+  shape(prism, '#14233A', a * .95);
+  line([...prism, prism[0]], C.ice, 1.6, a);
+  line([[px - 28 * s, cy - 58 * s], [px - 5 * s, cy], [px - 28 * s, cy + 58 * s]], C.ice, 1, a * .35);
+  line([[px - 5 * s, cy], prism[2]], C.ice, 1, a * .35);
+  text('hive.py', px + 2 * s, cy + (small ? 50 : 84), { px: small ? 12 : 17, w: 600, al: 'center', a });
+  text('pure stdlib', px + 2 * s, cy + (small ? 65 : 107), { px: small ? 10.5 : 13, al: 'center', c: C.muted, a });
+  text('~5 ms', px + 2 * s, cy + (small ? 79 : 126), { px: small ? 10.5 : 13, al: 'center', c: C.muted, a });
+  const gate = changed ? smooth(.2, .28, u) * (1 - smooth(.7, .85, u)) * live : 0;
+  const tone = changed ? C.ice : C.slate, gh = 44 * s;
+  line([[px + 50 * s, cy], [sx, cy]], C.text, 1, a * .22, [3, 5]);
+  for (const side of [-1, 1]) {
+    const open = gate * 13 * s;
+    line([[gx, cy + side * (2 + open)], [gx, cy + side * gh]], live ? tone : C.slate, 3, a);
+  }
+  text('SHA-256', gx, cy - gh - 14, { px: small ? 10.5 : 13, w: 600, al: 'center', c: C.text, a });
+  if (live) {
+    const stop = changed ? 1 : (gx - 7 - px - 50 * s) / (sx - px - 50 * s);
+    const run = smooth(.05, changed ? .5 : .28, u) * stop;
+    const fade = changed ? 1 - smooth(.5, .58, u) : 1 - smooth(.55, .8, u);
+    if (u > .05) pulse(v => [mix(px + 50 * s, sx, v), cy], run, changed ? C.ice : C.slate, { r: 3.6 * Math.max(.7, s), tail: .22, a: fade });
+  }
+  const sw = R.x + R.w - sx, sh = small ? 120 : 190, sy = cy - sh / 2;
+  const flash = live && changed ? smooth(.48, .54, u) * (1 - smooth(.6, .95, u)) : 0;
+  glow(sx + sw / 2, cy, sw * .9, C.ice, a * (.13 + flash * .5));
+  box(sx, sy, sw, sh, { r: 9, stroke: 'rgba(97,197,255,.6)', a });
+  text('state.pipe', sx + sw / 2, sy - 14, { px: small ? 12 : 15, w: 600, al: 'center', a });
+  const rows = ['L', 'L', 'L', 'P', 'P', 'P', 'P', 'M', 'M', 'M'];
+  rows.forEach((k, i) => {
+    const color = { L: C.amber, P: C.ice, M: C.emerald }[k], y = sy + sh * (.08 + .093 * i);
+    text(k, sx + (small ? 6 : 13), y, { px: small ? 9 : 11, c: color, w: 600, a });
+    box(sx + (small ? 17 : 30), y - 1.5, (sw - (small ? 24 : 46)) * (.62 + .38 * Math.abs(Math.sin(i * 2.4))), 3, { r: 1, fill: color, stroke: null, a: a * mix(.5, 1, flash) });
+  });
+  if (live) {
+    const y = small ? R.y + R.h - 14 : cy + 168, x = R.x + R.w;
+    const ta = smooth(.24, .34, u) * (1 - smooth(.92, 1, u));
+    text(changed ? 'hash changed → 1 atomic write' : 'hash unchanged → 0 disk writes', x, y, { px: small ? 13 : 16, w: 600, al: 'right', c: changed ? C.ice : C.text, a: ta });
+    if (!small) text(changed ? `${HASH_A} → ${HASH_B}` : `${HASH_B} = ${HASH_B}`, x, y + 25, { px: 13, al: 'right', c: C.muted, a: ta });
+  }
+}
+
+/* ---------- 04 · grammar: only the leaders live on the canvas ---------- */
+const FIELDS = [
+  { s: 'M', name: 'Opcode', note: 'post a board item', up: true },
+  { s: 'g03', name: 'ID', note: 'writer prefix + sequence' },
+  { s: '2612222141', name: 'Timestamp', note: 'YYMMDDhhmm', up: true },
+  { s: 'gem>opc', name: 'Route', note: 'from > to' },
+  { s: 'DO', name: 'Type', note: 'what kind of item', up: true },
+  { s: 'KINEMATICS-WEB', name: 'Project', note: 'key in the #P section' },
+  { s: 'Build 5-link suspension Phase 1', name: 'Text', note: 'one line, no pipes', up: true },
+  { s: '-', name: 'Reference', note: 'path, link or -' },
+];
+const grammar = { hot: -1, at: [] };
+function drawGrammar(R, t) {
+  grammar.at.forEach((f, i) => {
+    const a = settle(1 + i * .16, 1.7 + i * .16, t);
+    if (a <= 0) return;
+    const hot = grammar.hot === i || (grammar.hot < 0 && t > 6 && Math.floor((t - 6) / 1.1) % 8 === i);
+    const x = R.x + f.x, y0 = R.y + f.y0, y1 = R.y + f.y1, lx = R.x + f.lx;
+    const kink = mix(y0, y1, .5);
+    const full = [[x, y0], [x, kink], [lx, y1]];
+    const reach = a * 2;
+    const points = reach < 1 ? [full[0], [x, mix(y0, kink, reach)]] : [full[0], full[1], [mix(x, lx, reach - 1), mix(kink, y1, reach - 1)]];
+    leader(points, hot ? C.ice : C.muted, hot ? 1 : .75);
+    dot(x, y0, 2.6, hot ? C.ice : C.muted);
+  });
+}
+
+/* ---------- 05 · the serverless cloud bridge ---------- */
+function orbit(R) {
+  const small = R.w < 560;
+  return { small, cx: R.x + R.w / 2, cy: R.y + R.h * .5, rx: R.w * (small ? .235 : .25), ry: R.h * (small ? .36 : .355) };
+}
+function drawBridge(R, t) {
+  const { small, cx, cy, rx, ry } = orbit(R);
+  const on = deg => [cx + Math.cos(rad(deg)) * rx, cy + Math.sin(rad(deg)) * ry];
+  const down = u => on(mix(112, 248, u));         /* left half: spools up to the cloud reader */
+  const up = u => on(mix(-68, 68, u));            /* right half: tasks back into the spool */
+  const a1 = settle(.5, 1.5, t), a2 = settle(1.5, 2.5, t), a0 = settle(.3, 1, t);
+  curve(down, C.ice, 1.5, .55, 0, a1);
+  curve(up, C.emerald, 1.5, .55, 0, a2);
+  for (let k = 0; k < 4; k++) {
+    if (a1 >= 1) pulse(down, (t * .12 + k / 4) % 1, C.ice, { r: 3, tail: .1, a: Math.sin(((t * .12 + k / 4) % 1) * Math.PI) ** .5 });
+    if (a2 >= 1 && k < 2) pulse(up, (t * .12 + k / 2) % 1, C.emerald, { r: 3, tail: .1, a: Math.sin(((t * .12 + k / 2) % 1) * Math.PI) ** .5 });
+  }
+  const big = small ? 12 : 15, fine = small ? 10.5 : 13, gap = small ? 13 : 22;
+  text(small ? 'DOWNSTREAM' : 'DOWNSTREAM · READ', cx - rx - gap, cy - ry - (small ? 6 : 0), { px: fine, w: 600, c: C.ice, al: 'right', a: a1 });
+  text('0 clicks', cx - rx - gap, cy - ry + (small ? 9 : 19), { px: fine, c: C.muted, al: 'right', a: a1 });
+  text(small ? 'UPSTREAM' : 'UPSTREAM · WRITE', cx + rx + gap, cy - ry - (small ? 6 : 0), { px: fine, w: 600, c: C.emerald, a: a2 });
+  text('0 copy-paste', cx + rx + gap, cy - ry + (small ? 9 : 19), { px: fine, c: C.muted, a: a2 });
+  const station = (deg, side, head, note, color, a) => {
+    const [x, y] = on(deg);
+    dot(x, y, small ? 5 : 7, C.stage, a);
+    ring(x, y, small ? 5 : 7, color, 2, a);
+    const tx = x + side * (small ? 11 : 18), al = side < 0 ? 'right' : 'left';
+    text(head, tx, y - (small ? 6 : 8), { px: big, w: 600, al, a });
+    text(note, tx, y + (small ? 8 : 12), { px: fine, f: 'sans', c: C.muted, al, a });
+  };
+  station(148, -1, small ? '*.pipe' : 'spools/*.pipe', 'append-only', C.ice, settle(.8, 1.4, t));
+  station(180, -1, 'JS reducer', small ? 'deterministic' : 'same deterministic rules', C.ice, settle(1.1, 1.7, t));
+  station(212, -1, 'HIVE_STATE', small ? 'Living Doc' : 'native Living Google Doc', C.ice, settle(1.4, 2, t));
+  station(-32, 1, small ? '@Tasks' : '@Google Tasks', small ? 'from any phone' : 'typed on any phone', C.emerald, settle(1.8, 2.4, t));
+  station(0, 1, 'strict regex', small ? 'gate' : 'pipe lines only', C.emerald, settle(2.1, 2.7, t));
+  station(32, 1, small ? 'gem.pipe' : 'spools/gem.pipe', small ? 'auto-done' : 'task auto-completed', C.emerald, settle(2.4, 3, t));
+  /* personal to-dos pass straight by the gate */
+  ['Buy coffee', 'Tax receipt'].forEach((name, i) => {
+    const local = t - 3.4 - i * 2.4;
+    if (local < 0) return;
+    const u = settle(0, 2.6, local), [sx, sy] = on(-32), px = small ? 11 : 13;
+    const w = width(name, px, 'sans') + 24;
+    const tx = R.x + R.w - w / 2 - 2, ty = cy + ry * (small ? .84 : .8) + (small ? 30 : 38) * i + (small ? 12 : 18);
+    const x = mix(sx + (small ? 40 : 70), tx, smooth(0, .6, u)), y = mix(sy + 32, ty, u);
+    box(x - w / 2, y - 13, w, 26, { r: 13, fill: C.stage, stroke: C.slate, a: smooth(0, .4, local) });
+    text(name, x, y + .5, { px, f: 'sans', al: 'center', c: C.muted, a: smooth(0, .4, local) });
+    if (i === 1) text('stays untouched', R.x + R.w - 2, ty + 28, { px: small ? 11 : 13, f: 'sans', al: 'right', c: C.muted, a: smooth(2, 2.8, local) });
+  });
+  /* relay */
+  const rr = Math.min(rx * (small ? .74 : .6), 104);
+  glow(cx, cy, rr * 1.7, C.ice, a0 * .16);
+  dot(cx, cy, rr, C.panel, a0);
+  ring(cx, cy, rr, C.text, 1, a0 * .4);
+  for (let i = 0; i < 60; i++) {
+    const q = rad(i * 6 - 90), lit = ((t * 12) % 60) > i;
+    line([[cx + Math.cos(q) * (rr - 8), cy + Math.sin(q) * (rr - 8)], [cx + Math.cos(q) * (rr - (i % 5 ? 4 : 2)), cy + Math.sin(q) * (rr - (i % 5 ? 4 : 2))]], lit ? C.ice : C.dim, 1.4, a0 * (lit ? 1 : .5));
+  }
+  text('Apps Script', cx, cy - (small ? 17 : 27), { px: small ? 11.5 : 16, f: 'sans', w: 600, al: 'center', a: a0 });
+  text('Relay', cx, cy - (small ? 3 : 7), { px: small ? 11.5 : 16, f: 'sans', w: 600, al: 'center', a: a0 });
+  text('every 1 min', cx, cy + (small ? 12 : 17), { px: small ? 10 : 13, al: 'center', c: C.muted, a: a0 });
+  text(small ? '$0' : '~350 ms · $0', cx, cy + (small ? 25 : 37), { px: small ? 10 : 13, al: 'center', c: C.muted, a: a0 });
+}
+
+/* ---------- 06 · guardrails ---------- */
+const FAKE = ['AI' + 'za' + 'SyDemoBlockedKey', 's' + 'k-' + 'demo-blocked-key', 'gh' + 'p_' + 'DemoBlockedToken', '-----BEGIN ' + 'PRIVATE KEY-----'];
+function drawGuards(R, t) {
+  const stacked = R.w < 700;
+  const L = stacked ? { x: R.x, y: R.y, w: R.w, h: R.h * .5 - 14 } : { x: R.x, y: R.y, w: R.w * .47, h: R.h };
+  const Q = stacked ? { x: R.x, y: R.y + R.h * .5 + 14, w: R.w, h: R.h * .5 - 14 } : { x: R.x + R.w * .53, y: R.y, w: R.w * .47, h: R.h };
+  if (stacked) line([[R.x, R.y + R.h / 2], [R.x + R.w, R.y + R.h / 2]], C.text, 1, .14);
+  else line([[R.x + R.w / 2, R.y + 8], [R.x + R.w / 2, R.y + R.h - 8]], C.text, 1, .14);
+  const head = stacked ? 15 : 18, small = stacked ? 11 : 13.5;
+  /* left bench */
+  const y = k => L.y + L.h * k, a = settle(.4, 1, t);
+  text('Cross-OS lock normalization', L.x, y(.04), { px: head, f: 'sans', w: 600, a });
+  const parts = ['drive:', 'cad/', 'chassismaster', '/sub'];
+  const ck = Math.min(21, (L.w - 42) / (28 * .6)), unit = width('0', ck, 'mono', 600), pad = stacked ? 5 : 9;
+  const rows = [
+    { who: 'vec on Windows holds', path: 'G:\\My Drive\\CAD\\ChassisMaster', py: y(.15), pz: y(.215), cy: y(.325), n: 3, at: .8 },
+    { who: 'agm on macOS asks', path: '~/CloudStorage/.../My Drive/CAD/ChassisMaster/Sub', py: y(.77), pz: y(.705), cy: y(.595), n: 4, at: 2.4 },
+  ];
+  let match = 0;
+  rows.forEach((row, k) => {
+    const ra = settle(row.at, row.at + .6, t);
+    text(row.who, L.x, row.py, { px: small, f: 'sans', c: C.muted, a: ra });
+    text(row.path, L.x, row.pz, { px: Math.min(small + 2, L.w / 30.5), a: ra });
+    let x = L.x;
+    for (let i = 0; i < row.n; i++) {
+      const w = parts[i].length * unit + pad * 2, ca = settle(row.at + .7 + i * .14, row.at + 1.2 + i * .14, t);
+      const hit = k ? settle(4.2, 4.7, t) : settle(4.2, 4.7, t);
+      box(x, row.cy - 17, w, 34, { r: 6, fill: '#17243A', stroke: i < 3 && hit > .5 ? C.amber : 'rgba(231,238,249,.3)', a: ca });
+      text(parts[i], x + pad, row.cy + .5, { px: ck, w: 600, c: i < 3 && hit > .5 ? C.amber : C.text, a: ca });
+      x += w + 4;
+      if (i === 2) match = x - 4;
+    }
+  });
+  const hit = settle(4.2, 4.9, t), top = rows[0].cy + 17, low = rows[1].cy - 17;
+  shape([[L.x, top + 4], [match, top + 4], [match, low - 4], [L.x, low - 4]], C.amber, hit * .1);
+  for (const x of [L.x + .5, match]) line([[x, top + 4], [x, mix(top + 4, low - 4, hit)]], C.amber, 1.4, hit * .9);
+  text('prefix overlap', (L.x + match) / 2, (top + low) / 2, { px: small, w: 600, al: 'center', c: C.amber, a: hit });
+  const shield = (x, yy, s, color, k) => {
+    ctx.save();
+    ctx.translate(x, yy);
+    ctx.scale(s, s);
+    ctx.globalAlpha = ALPHA * k;
+    ctx.beginPath();
+    ctx.moveTo(0, -13);
+    ctx.lineTo(11, -9);
+    ctx.bezierCurveTo(12, 3, 7, 10, 0, 14);
+    ctx.bezierCurveTo(-7, 10, -12, 3, -11, -9);
+    ctx.closePath();
+    ctx.fillStyle = C.stage;
+    ctx.fill();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-4, -4);
+    ctx.lineTo(4, 4);
+    ctx.moveTo(4, -4);
+    ctx.lineTo(-4, 4);
+    ctx.stroke();
+    ctx.restore();
+  };
+  const verdict = settle(5, 5.6, t), vy = y(.93), vp = stacked ? 17 : 23;
+  glow(L.x + 70, vy, 130, C.rose, verdict * .3);
+  shield(L.x + 14, vy, stacked ? .9 : 1.15, C.rose, verdict);
+  text('LOCKED · exit 2', L.x + 38, vy + 1, { px: vp, w: 600, c: C.rose, a: verdict });
+  /* right bench */
+  const qy = k => Q.y + Q.h * k, gate = Q.x + Q.w * (stacked ? .69 : .66), qa = settle(.8, 1.4, t);
+  text('Secret scrubber', Q.x, qy(.04), { px: head, f: 'sans', w: 600, a: qa });
+  const top2 = qy(.13), end2 = qy(.84);
+  const lastHit = Math.max(0, ...FAKE.map((_, i) => { const h = t - (2.4 + i * .85); return h > 0 ? 1 - smooth(0, .5, h) : 0; }));
+  line([[gate, top2], [gate, end2]], C.rose, 8, qa * (.1 + lastHit * .25));
+  line([[gate, top2], [gate, end2]], C.rose, 1.6, qa);
+  dot(gate, top2, 4, C.rose, qa);
+  dot(gate, end2, 4, C.rose, qa);
+  FAKE.forEach((s, i) => {
+    const ly = qy(.21 + i * .13), start = 1.4 + i * .85, u = settle(start, start + 1, t);
+    if (t < start) return;
+    const px = stacked ? 11 : 14, w = width(s, px), x = mix(Q.x - 20, gate - 10 - w, u), stopped = smooth(start + .9, start + 1.15, t);
+    const la = smooth(start, start + .3, t);
+    text(s, x, ly, { px, c: stopped > .5 ? C.rose : C.text, a: la });
+    if (stopped) {
+      line([[x, ly], [mix(x, x + w, stopped), ly]], C.rose, 1.2, .5);
+      glow(gate, ly, 34, C.rose, (1 - smooth(start + 1, start + 1.8, t)) * .9);
+      text('blocked', gate + 14, ly, { px: stacked ? 11 : 13.5, c: C.rose, a: stopped, w: 600 });
+    }
+  });
+  const cs = 5.6, cu = settle(cs, cs + 1.8, t), cy = qy(.76), cp = stacked ? 11 : 14, clean = 'P|CHASSIS-CAD|v44', cw = width(clean, cp);
+  if (t > cs) {
+    const x = mix(Q.x - 10, stacked ? gate + 12 : gate + 14, cu);
+    text('clean line', Q.x, cy, { px: small, f: 'sans', c: C.muted, a: smooth(cs + 1, cs + 1.6, t) });
+    if (x + cw > Q.x + Q.w) text('P|v44', mix(Q.x, gate + 12, cu), cy, { px: cp, c: C.emerald });
+    else text(clean, x, cy, { px: cp, c: C.emerald });
+  }
+  const v2 = settle(5.2, 5.8, t);
+  glow(Q.x + 70, qy(.93), 130, C.rose, v2 * .3);
+  shield(Q.x + 14, qy(.93), stacked ? .9 : 1.15, C.rose, v2);
+  text('BLOCKED · exit 3', Q.x + 38, qy(.93) + 1, { px: vp, w: 600, c: C.rose, a: v2 });
+}
+
+/* ---------- 07 · the overnight proof ---------- */
+const BEATS = [
+  { at: 1, clock: '21:41', deg: -120, ts: '2612222141' },
+  { at: 2.6, clock: '21:42', deg: -60, ts: '2612222142' },
+  { at: 4.2, clock: '22:06', deg: 0, ts: '2612222206', lock: 0, path: 'ArchivePool', by: 'agy' },
+  { at: 5.8, clock: '05:16', deg: 60, ts: '2612230516', lock: 2, path: 'Kinematics-0.20', by: 'opc' },
+  { at: 7.4, clock: '05:19', deg: 120, ts: '2612230519', lock: 3, path: 'ChassisMaster', by: 'vec' },
+];
+const NIGHT = (() => {
+  const board = new HIVE.Board(SEED, SEED_CLOCK);
+  const times = Object.values(board.spools).flat().map(s => { const p = s.split('|'); return p[0] === 'M' ? p[2] : p[1]; });
+  const revs = BEATS.map(b => times.filter(ts => ts <= b.ts).length);
+  board.lock('vec', CHASSIS, 'v44 bracket redesign');
+  revs[4] = board.rev;
+  return { revs, locks: [0, 0, 1, 2, board.state.locks.length] };
+})();
+const PENTA = [-162, 162, -18, 18, -90];
+function dial(R) {
+  const wide = R.w > 620;
+  const r = Math.min(R.h * .44, R.w * (wide ? .345 : .42));
+  return { wide, r, cx: wide ? R.x + r + 34 : R.x + R.w / 2, cy: R.y + R.h / 2 };
+}
+const pentagon = (cx, cy, rx, ry) => [-162, 126, -18, 54, -90].map(d => [cx + Math.cos(rad(d)) * rx, cy + Math.sin(rad(d)) * ry]);
+function drawNight(R, t) {
+  const { wide, r, cx, cy } = dial(R);
+  const a = settle(.2, 1, t), at = (deg, k) => [cx + Math.sin(rad(deg)) * r * k, cy - Math.cos(rad(deg)) * r * k];
+  const now = t < 1 ? mix(-150, -120, clamp(t)) : t < 7.4 ? mix(-120, 120, (t - 1) / 6.4) : mix(120, 166, settle(7.4, 9.4, t));
+  glow(cx, cy, r * 1.25, C.ice, a * .09);
+  ring(cx, cy, r, C.text, 1, a * .34);
+  ring(cx, cy, r * .62, C.text, 1, a * .1);
+  for (let i = 0; i < 72; i++) {
+    const deg = i * 5 - 180;
+    line([at(deg, i % 12 ? .985 : .965), at(deg, 1)], C.text, 1, a * .3);
+  }
+  /* sweep with a soft wake */
+  for (let i = 0; i < 26; i++) {
+    ctx.globalAlpha = ALPHA * a * .085 * (1 - i / 26);
+    ctx.fillStyle = C.ice;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, rad(now - 90 - (i + 1) * 1.6), rad(now - 90 - i * 1.6));
+    ctx.fill();
+  }
+  line([at(now, .3), at(now, 1)], C.ice, 1.6, a);
+  const px = wide ? 15 : 12;
+  BEATS.forEach((b, i) => {
+    const on = settle(b.at, b.at + .4, t), [x, y] = at(b.deg, 1), [lx, ly] = at(b.deg, wide ? 1.1 : 1.14);
+    dot(x, y, 4, on > 0 ? C.text : C.dim, a);
+    if (on > 0) { glow(x, y, 26, b.lock === undefined ? C.emerald : C.amber, on * .6); ring(x, y, 4 + 18 * on, C.text, 1, .7 * (1 - on)); }
+    const al = Math.abs(b.deg) < 10 ? 'center' : b.deg < 0 ? 'right' : 'left';
+    text(b.clock, lx, ly, { px, w: 600, al, c: on > 0 ? C.text : C.muted, a });
+    if (b.lock === undefined || !on) return;
+    const k = [.72, .81, .9][b.lock === 0 ? 0 : b.lock - 1];
+    ring(cx, cy, r * k, C.amber, wide ? 5 : 4, .92, rad(b.deg - 90), rad(Math.max(b.deg, now) - 90));
+    if (wide) {
+      const deg = b.deg + [34, 32, 26][b.lock === 0 ? 0 : b.lock - 1], show = settle(b.at + .9, b.at + 1.5, t);
+      if (now < deg) return;
+      const p = at(deg, k), out = at(deg, 1.05), ex = cx + r * 1.17, ey = out[1] + (b.lock === 0 ? -14 : b.lock === 2 ? 26 : 14);
+      leader([p, out, [ex, ey]], C.amber, show);
+      dot(p[0], p[1], 3, C.stage, show);
+      text(b.path, ex + 9, ey - 8, { px: 14, w: 600, c: C.amber, a: show, halo: true });
+      text(`#L held by ${b.by}`, ex + 9, ey + 11, { px: 12.5, c: C.muted, a: show, halo: true });
+    }
+  });
+  let beat = -1;
+  BEATS.forEach((b, i) => { if (t >= b.at) beat = i; });
+  text(beat < 0 ? '21:30' : BEATS[beat].clock, cx, cy, { px: wide ? 27 : 17, w: 600, al: 'center', a });
+  const spots = pentagon(cx, cy, r * .43, r * .43);
+  const hop = (from, to, start, color) => {
+    const local = (t - start) % 7.6;
+    if (t < start || local > 1.5) return;
+    const p = spots[from], q = spots[to], side = [(p[0] + q[0]) / 2 + (cx - (p[0] + q[0]) / 2) * .5, (p[1] + q[1]) / 2 + (cy - (p[1] + q[1]) / 2) * .5];
+    pulse(u => [0, 1].map(i => (1 - u) ** 2 * p[i] + 2 * u * (1 - u) * side[i] + u * u * q[i]), smooth(0, 1.4, local), color, { r: 3.4, tail: .3, a: 1 - smooth(1.2, 1.5, local) });
+  };
+  hop(4, 2, 1.2, C.emerald);
+  hop(4, 0, 2.7, C.emerald);
+  hop(3, 0, 7.6, C.emerald);
+}
+
+/* ---------- 09 · sandbox graph ---------- */
+const sandbox = { board: new HIVE.Board(SEED, SEED_CLOCK), fx: [] };
+function graph(R) {
+  const small = R.w < 480;
+  return { small, cx: R.x + R.w / 2, cy: R.y + R.h * .53, rx: Math.min(R.w * .38, 300), ry: R.h * .37 };
+}
+function drawGraph(R, t, clock) {
+  const { cx, cy, rx, ry, small } = graph(R), spots = pentagon(cx, cy, rx, ry);
+  const a = settle(.3, 1, t);
+  spots.forEach(p => line([[cx, cy], p], C.text, 1, a * .2));
+  const fresh = sandbox.fx.some(f => f.hub && clock - f.at < f.hub + .5 && clock - f.at > f.hub);
+  glow(cx, cy, 66, C.ice, a * (fresh ? .8 : .28));
+  const s = small ? .72 : .9;
+  shape([[cx - 17 * s, cy - 25 * s], [cx - 17 * s, cy + 25 * s], [cx + 25 * s, cy]], '#14233A', a);
+  line([[cx - 17 * s, cy - 25 * s], [cx - 17 * s, cy + 25 * s], [cx + 25 * s, cy], [cx - 17 * s, cy - 25 * s]], C.ice, 1.5, a);
+  text('hive.py', cx, cy + 38 * s, { px: small ? 11 : 13, w: 600, al: 'center', a, halo: true });
+}
+function drawGraphTags(R, t, clock, still) {
+  const { cx, cy, rx, ry, small } = graph(R), spots = pentagon(cx, cy, rx, ry);
+  const a = settle(.5, 1.2, t), drop = small ? 34 : 41;
+  sandbox.board.state.locks.forEach(l => {
+    const p = spots[AGENTS.indexOf(l.actor)], name = l.path.split('/').pop();
+    text(small ? name : `#L ${name}`, clamp(p[0], R.x + 58, R.x + R.w - 58), p[1] + drop, { px: small ? 11 : 13, w: 600, al: 'center', c: C.amber, a, halo: true });
+  });
+  for (const f of sandbox.fx) {
+    const k = clock - f.at;
+    if (k < 0) continue;
+    if (!still && f.path && k < f.path.length * .55) {
+      const leg = Math.floor(k / .55), from = f.path[leg], to = f.path[leg + 1];
+      if (to !== undefined) {
+        const p = from < 0 ? [cx, cy] : spots[from], q = to < 0 ? [cx, cy] : spots[to];
+        pulse(u => [mix(p[0], q[0], u), mix(p[1], q[1], u)], smooth(0, .55, k - leg * .55), f.color, { r: 4, tail: .4 });
+      }
+    }
+    if (f.tag) {
+      const show = still ? 1 : settle(.45, .7, k) * (1 - smooth(3.6, 4.1, k));
+      const p = spots[f.on];
+      if (!still) ring(p[0], p[1], 27 + 26 * settle(.45, 1.1, k), f.color, 2, k > .45 ? 1 - settle(.45, 1.1, k) : 0);
+      tag(f.tag, clamp(p[0], R.x + 82, R.x + R.w - 82), p[1] - (small ? 35 : 44), f.color, show, small ? 11.5 : 13);
+    }
+  }
+}
+
+/* ---------- scene table ---------- */
+const hidden = (R, s = .4) => AGENTS.map((_, i) => [R.x + R.w * (.1 + .2 * i), R.y - 60, s, 0, 0]);
+const SCENES = [
+  { dur: 11, still: 4.9, nodes: (R, t) => { const g = courier(R, t); return g.spots.map(p => [p[0], p[1], clamp(g.k, .72, 1), 1, 0]); }, draw: drawCourier },
+  { dur: 9.5, still: 6.2, nodes: R => hidden(R), draw: drawCompression },
+  { dur: 11, still: 4.1, nodes: R => { const g = conduits(R); return g.rows.map(y => [g.nodeX, y, g.small ? .68 : .9, 1, 0]); }, draw: drawSpools },
+  { dur: 10.5, still: 5.5, nodes: R => hidden(R), draw: drawGrammar },
+  {
+    dur: 11, still: 9.2, draw: drawBridge,
+    nodes: R => {
+      const g = orbit(R), y = g.cy + g.ry + (g.small ? 6 : 10), gap = g.small ? 42 : 62;
+      return [[-1.5, 0], [-.5, 0], [.5, 0], [1.5, 0]].map(([k]) => [g.cx + k * gap, y, g.small ? .66 : .86, 1, 0]).concat([[g.cx, g.cy - g.ry - (g.small ? 4 : 6), g.small ? .85 : 1.15, 1, 0]]);
+    },
+  },
+  { dur: 10, still: 8.4, nodes: R => hidden(R), draw: drawGuards },
+  {
+    dur: 12, still: 10, draw: drawNight,
+    nodes: (R, t) => {
+      const g = dial(R);
+      return pentagon(g.cx, g.cy, g.r * .43, g.r * .43).map((p, i) => {
+        const b = BEATS.find(v => v.lock === i);
+        return [p[0], p[1], g.wide ? .9 : .68, 1, b ? settle(b.at, b.at + .5, t) : 0];
+      });
+    },
+  },
+  { dur: 10, still: 9, nodes: R => hidden(R), draw: () => {} },
+  {
+    dur: 0, still: 5, draw: drawGraph, over: drawGraphTags,
+    nodes: R => {
+      const g = graph(R), locked = new Set(sandbox.board.state.locks.map(l => l.actor));
+      return pentagon(g.cx, g.cy, g.rx, g.ry).map((p, i) => [p[0], p[1], g.small ? .82 : .98, 1, locked.has(AGENTS[i]) ? 1 : 0]);
+    },
+  },
+];
+
+/* ---------- the shared space behind every scene ---------- */
+const SPACE = (() => {
+  const next = random(7), points = [], edges = [], seen = new Set();
+  for (let i = 0; i < 340; i++) points.push([(next() - .5) * 30, (next() - .5) * 19, next() * 72]);
+  points.forEach((p, i) => {
+    points.map((q, j) => [j, (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2])
+      .filter(([j, d]) => j !== i && d < 34).sort((a, b) => a[1] - b[1]).slice(0, 3)
+      .forEach(([j]) => {
+        const key = Math.min(i, j) * 1000 + Math.max(i, j);
+        if (!seen.has(key)) { seen.add(key); edges.push([i, j]); }
+      });
+  });
+  const signals = Array.from({ length: 26 }, () => ({ e: Math.floor(next() * edges.length), p: next(), v: .16 + next() * .2 }));
+  return { points, edges, signals };
+})();
+const waypoint = i => ({ x: Math.sin(i * 1.7) * 3.2, y: Math.cos(i * 1.3) * 2, z: i * 4.6 - 5, yaw: Math.sin(i * 1.15) * .24, roll: Math.sin(i * 2.1) * .2 });
+function drawSpace(cam, w, h, time) {
+  const f = Math.max(w, h) * .72, cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cr = Math.cos(cam.roll), sr = Math.sin(cam.roll);
+  const screen = SPACE.points.map(([px, py, pz]) => {
+    const x = px - cam.x, y = py - cam.y, z = pz - cam.z;
+    const rz = z * cy + x * sy, rx = x * cy - z * sy;
+    if (rz < .6 || rz > 38) return null;
+    const k = f / rz, light = (1 - rz / 38) ** 1.3 * smooth(.6, 4, rz);
+    return [w / 2 + (rx * cr - y * sr) * k, h / 2 + (rx * sr + y * cr) * k, light, rz];
+  });
+  const bins = [[], [], [], []];
+  for (const [i, j] of SPACE.edges) {
+    const p = screen[i], q = screen[j];
+    if (p && q) bins[Math.min(3, Math.floor(Math.min(p[2], q[2]) * 4.4))].push(p, q);
+  }
+  bins.forEach((bin, b) => {
+    ctx.globalAlpha = ALPHA * (.035 + b * .042);
+    ctx.strokeStyle = C.slate;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 0; i < bin.length; i += 2) { ctx.moveTo(bin[i][0], bin[i][1]); ctx.lineTo(bin[i + 1][0], bin[i + 1][1]); }
+    ctx.stroke();
+  });
+  for (const p of screen) if (p) dot(p[0], p[1], clamp(9 / p[3], .7, 2.4), C.muted, p[2] * .55);
+  for (const s of SPACE.signals) {
+    const [i, j] = SPACE.edges[s.e], p = screen[i], q = screen[j];
+    if (!p || !q) continue;
+    const u = (s.p + time * s.v) % 1, a = Math.sin(u * Math.PI) * Math.min(p[2], q[2]);
+    glow(mix(p[0], q[0], u), mix(p[1], q[1], u), clamp(80 / p[3], 5, 16), C.ice, a);
+  }
+}
+/* ---------- player ---------- */
+const $ = (q, root = document) => root.querySelector(q);
+const $$ = (q, root = document) => [...root.querySelectorAll(q)];
+const sections = $$('.scene');
+const stage = $('#stage');
+const LAST = SCENES.length - 1;
+const quiet = matchMedia('(prefers-reduced-motion: reduce)');
+const film = { on: false, t: 0 };
+const view = {
+  idx: 0, t: 0, time: 0, clock: 0, calm: quiet.matches, frame: 0, last: 0, frames: 0, dirty: true,
+  w: 0, h: 0, rects: [], shown: SCENES.map(() => 0),
+  nodes: null, nodesFrom: null, cam: waypoint(0), camFrom: waypoint(0), move: 1,
+};
+
+/* headline words rise one after another */
+for (const h of $$('h2')) {
+  h.innerHTML = h.textContent.split(' ').map((w, i) => `<span class="w" style="--i:${i}">${w}</span>`).join(' ');
+}
+$$('.cuts').forEach(row => $$('span', row).forEach((s, i) => s.style.setProperty('--i', i)));
+const cues = sections.map(s => $$('[data-at]', s).map(el => ({ el, at: +el.dataset.at, cut: +el.dataset.cut || Infinity })));
+
+/* scene 04: the wire line and its labels */
+$('#wire').innerHTML = FIELDS.map((f, i) => `<span data-f="${i}">${f.s.replace('>', '&gt;')}</span>`).join('<i>|</i>');
+$('#fields').innerHTML = FIELDS.map((f, i) => `<li data-f="${i}" data-at="${(1.4 + i * .16).toFixed(2)}"><b>${f.name}</b>${f.note.replace('>', '&gt;')}</li>`).join('');
+cues[3].push(...$$('#fields li').map(el => ({ el, at: +el.dataset.at, cut: Infinity })));
+$$('#s4 [data-f]').forEach(el => {
+  const set = on => {
+    grammar.hot = on ? +el.dataset.f : -1;
+    $$('#wire span').forEach((s, i) => s.classList.toggle('hot', i === grammar.hot));
+    wake(true);
+  };
+  el.addEventListener('pointerenter', () => set(true));
+  el.addEventListener('pointerleave', () => set(false));
+});
+function layoutGrammar() {
+  const viz = $('#s4 .viz').getBoundingClientRect(), labels = $$('#fields li');
+  grammar.at = [];
+  if (innerWidth <= 860) { labels.forEach(l => l.removeAttribute('style')); return; }
+  const spans = $$('#wire span').map(s => s.getBoundingClientRect());
+  const wire = $('#wire').getBoundingClientRect(), reach = clamp((viz.height - wire.height) / 2 - 46, 34, 74);
+  FIELDS.forEach((f, i) => {
+    const mid = spans[i].left + spans[i].width / 2 - viz.left, w = labels[i].offsetWidth;
+    const lx = Math.min(mid + 16, viz.width - w - 2), end = lx < mid;
+    const y0 = (f.up ? wire.top + 2 : wire.bottom - 2) - viz.top, y1 = y0 + (f.up ? -reach : reach);
+    labels[i].style.left = `${lx + 8}px`;
+    labels[i].style.top = `${f.up ? y1 - labels[i].offsetHeight / 2 : y1 - 12}px`;
+    if (end) labels[i].style.left = `${mid - 24 - w}px`;
+    grammar.at.push({ x: mid, y0, y1, lx: end ? mid - 18 : lx });
+  });
+}
+
+/* chrome */
+const dots = $('#dots');
+sections.forEach((s, i) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.setAttribute('aria-label', `Scene ${i + 1}: ${s.dataset.name}`);
+  b.title = s.dataset.name;
+  b.innerHTML = '<i></i>';
+  b.addEventListener('click', () => { stopFilm(); goTo(i); });
+  dots.append(b);
+});
+const playButton = $('#play');
+function paintPlay() {
+  $('span', playButton).textContent = film.on ? 'Pause' : view.idx === LAST ? 'Replay Film' : 'Play Film';
+  $('path', playButton).setAttribute('d', film.on ? 'M1 1h3v10H1zM7 1h3v10H7z' : 'M1 .5 10.5 6 1 11.5z');
+}
+function startFilm() {
+  if (view.idx === LAST) goTo(0);
+  film.on = true;
+  film.t = Math.min(view.t, SCENES[view.idx].dur - 2);
+  paintPlay();
+  wake();
+}
+function stopFilm() {
+  film.on = false;
+  paintPlay();
+}
+const toggleFilm = () => (film.on ? stopFilm() : startFilm());
+
+function goTo(i) {
+  i = clamp(i, 0, LAST);
+  const s = sections[i];
+  view.idx = i;
+  view.t = 0;
+  film.t = 0;
+  sections.forEach((el, k) => { el.inert = k !== i; if (k !== i) el.classList.remove('on'); });
+  cues[i].forEach(c => c.el.classList.remove('now', 'cut'));
+  s.classList.remove('on');
+  s.scrollTop = 0;
+  void s.offsetWidth;
+  s.classList.add('on');
+  view.nodesFrom = view.nodes && view.nodes.map(n => [...n]);
+  view.camFrom = { ...view.cam };
+  view.move = 0;
+  if (i === LAST) stopFilm();
+  $('#where').innerHTML = `<strong>0${i + 1}</strong> / 0${LAST + 1}<span>&emsp;&ensp;${s.dataset.name}</span>`;
+  $$('button', dots).forEach((b, k) => (k === i ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
+  paintPlay();
+  measure();
+  wake(true);
+}
+const step = d => { stopFilm(); if (view.idx + d >= 0 && view.idx + d <= LAST) goTo(view.idx + d); };
+const replay = () => { stopFilm(); goTo(view.idx); };
+function setCalm(on) {
+  view.calm = on;
+  document.documentElement.classList.toggle('calm', on);
+  $('[data-key=calm]').setAttribute('aria-pressed', on);
+  wake(true);
+}
+
+/* geometry: the canvas draws into the box that the layout gives each scene */
+function measure() {
+  const box = stage.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+  const pw = Math.round(box.width * dpr), ph = Math.round(box.height * dpr);
+  if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
+  view.w = box.width;
+  view.h = box.height;
+  view.dpr = dpr;
+  view.rects = sections.map(s => {
+    const r = $('.viz', s)?.getBoundingClientRect();
+    return r ? { x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height } : { x: 0, y: 0, w: box.width, h: box.height };
+  });
+  layoutGrammar();
+  view.dirty = true;
+}
+addEventListener('resize', () => { measure(); wake(true); });
+sections.forEach(s => s.addEventListener('scroll', () => { measure(); wake(true); }, { passive: true }));
+
+function runCues() {
+  const t = view.calm ? Infinity : view.t;
+  for (const c of cues[view.idx]) {
+    if (t >= c.at) c.el.classList.add('now');
+    if (t >= c.cut) c.el.classList.add('cut');
+  }
+  if (view.idx === 6) {
+    let beat = -1;
+    BEATS.forEach((b, i) => { if (t >= b.at) beat = i; });
+    $('#rd-rev b').textContent = beat < 0 ? NIGHT.revs[0] - 1 : NIGHT.revs[beat];
+    $('#rd-locks b').textContent = beat < 0 ? 0 : NIGHT.locks[beat];
+  }
+}
+
+function render() {
+  view.frames++;
+  view.dirty = false;
+  const { w, h, calm, idx } = view;
+  ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.clearRect(0, 0, w, h);
+  const still = calm ? SCENES[idx].still : view.t, time = calm ? 0 : view.time;
+  const k = calm ? 1 : smooth(0, 1, view.move) ** 1.0, target = waypoint(idx);
+  const drift = calm ? 0 : 1;
+  target.x += Math.sin(time * .11) * .8 * drift;
+  target.y += Math.cos(time * .09) * .5 * drift;
+  target.z += Math.min(view.t, 30) * .045 * drift;
+  for (const key of Object.keys(target)) view.cam[key] = mix(view.camFrom[key], target[key], k);
+  ALPHA = 1;
+  drawSpace(view.cam, w, h, time);
+  const layer = (i, fn) => {
+    const a = view.shown[i];
+    if (a <= 0) return;
+    const R = view.rects[i], s = calm ? 1 : i === idx ? mix(.95, 1, a) : mix(1.09, 1, a);
+    ctx.save();
+    ctx.translate(R.x + R.w / 2, R.y + R.h / 2);
+    ctx.scale(s, s);
+    ctx.translate(-R.x - R.w / 2, -R.y - R.h / 2);
+    ALPHA = a;
+    fn(R, i === idx ? still : (calm ? SCENES[i].still : view.leftAt[i] || SCENES[i].still));
+    ctx.restore();
+    ALPHA = 1;
+  };
+  SCENES.forEach((s, i) => layer(i, (R, t) => s.draw(R, t, view.clock, calm)));
+  const goal = SCENES[idx].nodes(view.rects[idx], still);
+  const nk = calm ? 1 : smooth(.05, .95, view.move);
+  view.nodes = goal.map((n, i) => (view.nodesFrom ? n.map((v, c) => mix(view.nodesFrom[i][c], v, nk)) : n));
+  if (!view.nodesFrom && !calm) view.nodes.forEach(n => { n[3] *= settle(.1, 1.2, view.t); });
+  AGENTS.forEach((id, i) => drawNode(id, ...view.nodes[i], time));
+  SCENES.forEach((s, i) => { if (s.over) layer(i, (R, t) => s.over(R, t, view.clock, calm)); });
+  const total = (idx + clamp((film.on ? film.t : view.t) / (SCENES[idx].dur || 1))) / SCENES.length;
+  $('#progress i').style.transform = `scaleX(${idx === LAST ? 1 : film.on ? total : idx / SCENES.length})`;
+}
+view.leftAt = SCENES.map(() => 0);
+
+function tick(now) {
+  view.frame = 0;
+  const dt = Math.min(.05, Math.max(0, (now - (view.last || now)) / 1000));
+  view.last = now;
+  view.t += dt;
+  view.time += dt;
+  view.clock += dt;
+  view.leftAt[view.idx] = view.t;
+  view.move = Math.min(1, view.move + dt / 1.7);
+  let fading = false;
+  SCENES.forEach((_, i) => {
+    const on = i === view.idx, before = view.shown[i];
+    if (on && (view.calm || view.t > .3)) view.shown[i] = Math.min(1, before + dt / (view.calm ? .22 : .7));
+    if (!on) view.shown[i] = Math.max(0, before - dt / (view.calm ? .22 : .5));
+    if (view.shown[i] !== before || (on && view.shown[i] < 1)) fading = true;
+  });
+  sandbox.fx = sandbox.fx.filter(f => { const keep = view.clock - f.at < 4.2; if (!keep) view.dirty = true; return keep; });
+  runCues();
+  if (film.on) {
+    film.t += dt;
+    if (film.t >= SCENES[view.idx].dur) goTo(view.idx + 1);
+  }
+  if (!view.calm || fading || view.dirty || film.on) render();
+  if (!view.calm || fading || film.on || sandbox.fx.length) schedule();
+}
+function schedule() {
+  if (!view.frame && !document.hidden) view.frame = requestAnimationFrame(tick);
+}
+function wake(dirty) {
+  if (dirty) view.dirty = true;
+  if (!view.frame) view.last = 0;
+  schedule();
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    cancelAnimationFrame(view.frame);
+    view.frame = 0;
+  } else {
+    wake(true);
+  }
+});
+
+/* ---------- input ---------- */
+const keys = {
+  prev: () => step(-1), next: () => step(1), film: toggleFilm, replay, calm: () => setCalm(!view.calm),
+};
+$$('#legend [data-key]').forEach(b => b.addEventListener('click', () => keys[b.dataset.key]()));
+playButton.addEventListener('click', toggleFilm);
+/* a clicked chrome button must not swallow the next Space */
+addEventListener('click', e => {
+  const b = e.target.closest?.('#chrome button, #legend button');
+  if (b && e.detail) b.blur();
+});
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const inButton = document.activeElement?.tagName === 'BUTTON';
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') step(1);
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') step(-1);
+  else if (e.code === 'Space') { if (inButton) return; if (!e.repeat) toggleFilm(); }
+  else if (/^(Digit|Numpad)[1-9]$/.test(e.code)) { stopFilm(); goTo(+e.code.slice(-1) - 1); }
+  else if (e.code === 'KeyR') replay();
+  else if (e.code === 'KeyM') setCalm(!view.calm);
+  else return;
+  e.preventDefault();
+});
+let touch = null;
+stage.addEventListener('touchstart', e => { touch = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+stage.addEventListener('touchend', e => {
+  if (!touch) return;
+  const dx = e.changedTouches[0].clientX - touch[0], dy = e.changedTouches[0].clientY - touch[1];
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.8) step(dx < 0 ? 1 : -1);
+  touch = null;
+}, { passive: true });
+let wheelAt = 0;
+stage.addEventListener('wheel', e => {
+  const s = sections[view.idx], pipe = e.target.closest('#pipe');
+  if (pipe && pipe.scrollHeight > pipe.clientHeight + 1) return;
+  if (s.scrollHeight > s.clientHeight + 4 || Math.abs(e.deltaY) < 20 || performance.now() - wheelAt < 900) return;
+  wheelAt = performance.now();
+  step(e.deltaY > 0 ? 1 : -1);
+}, { passive: true });
+quiet.addEventListener('change', e => setCalm(e.matches));
+
+/* ---------- scene 09: live sandbox ---------- */
+const pipe = $('#pipe'), statusLine = $('#status');
+const LABELS = { L: 'active locks', P: 'project heads', M: 'open messages' };
+const escape = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+let shownLines = null, pruning = 0;
+function paintBoard() {
+  clearTimeout(pruning);
+  const { board } = sandbox, lines = board.text.trimEnd().split('\n');
+  let section = '';
+  const html = lines.map((s, i) => {
+    const fresh = i && shownLines && !shownLines.includes(s) ? ' fresh' : '';
+    if (!i) return `<div class="h">${escape(s).replace(/(rev|sha)=(\w+)/g, '$1=<b>$2</b>').replace(/\|/g, '<i>|</i>')}</div>`;
+    if (/^#[LPM]$/.test(s)) { section = s[1]; return `<div class="sec ${section}" data-label="${LABELS[section]}">${s}</div>`; }
+    return `<div class="${section}${fresh}">${escape(s).replace(/\|/g, '<i>|</i><wbr>')}</div>`;
+  });
+  pipe.innerHTML = html.join('');
+  shownLines = lines;
+  $('#n-bytes').textContent = board.bytes;
+  $('#n-tokens').textContent = `~${board.tokens}`;
+  $('#n-writes').textContent = board.writes;
+  $('#n-writes').nextSibling.data = board.writes === 1 ? ' atomic write' : ' atomic writes';
+  $('[data-act=lock] span').textContent = heldByVec() ? 'Release vec Lock' : 'Acquire vec Lock';
+}
+const heldByVec = () => sandbox.board.state.locks.some(l => l.actor === 'vec');
+function report(code, html) {
+  statusLine.className = `status e${code}`;
+  statusLine.innerHTML = html;
+}
+const receipt = (actor, line) => `<b>exit 0</b> · appended to ${actor}.pipe<br>${escape(line)}`;
+const effect = f => sandbox.fx.push({ at: view.clock, ...f });
+const ACTIONS = {
+  dispatch() {
+    const r = sandbox.board.msg('gem', 'opc', 'DO', 'KINEMATICS-WEB', 'Run validation matrix', '-');
+    effect({ path: [4, -1, 2], color: C.emerald, hub: .55 });
+    report(0, receipt('gem', r.line));
+    return r;
+  },
+  lock() {
+    const { board } = sandbox;
+    let r;
+    if (heldByVec()) {
+      board.proj('vec', 'CHASSIS-CAD', 'v44', 'Bracket redesign frozen', '-');
+      r = board.unlock('vec', CHASSIS);
+    } else {
+      r = board.lock('vec', CHASSIS, 'v44 bracket redesign');
+    }
+    effect({ path: [3, -1], color: C.amber, hub: .55 });
+    report(r.exit, receipt('vec', r.line));
+    return r;
+  },
+  conflict() {
+    const { board } = sandbox;
+    if (!heldByVec()) board.lock('vec', CHASSIS, 'v44 bracket redesign');
+    const r = board.lock('agm', CHASSIS_MAC, 'mobile edit');
+    effect({ path: [1, -1, 1], color: C.rose, on: 1, tag: 'CONFLICT · exit 2' });
+    report(2, `<b>CONFLICT · exit 2</b> · held by ${r.held.actor}, nothing written<br>${escape(HIVE.lockKey(CHASSIS_MAC))}<br>overlaps ${escape(HIVE.lockKey(r.held.path))}`);
+    return r;
+  },
+  secret() {
+    const key = FAKE[0] + '0'.repeat(39 - FAKE[0].length);
+    const r = sandbox.board.msg('opc', 'agy', 'FYI', 'KINEMATICS-WEB', `api key ${key}`, '-');
+    effect({ path: [2, -1, 2], color: C.rose, on: 2, tag: 'SCRUBBED · exit 3' });
+    report(3, `<b>SCRUBBED · exit 3</b> · credential pattern found, nothing written<br>opc tried to post: api key ${FAKE[0]}…`);
+    return r;
+  },
+  resolve() {
+    const { board } = sandbox, top = board.state.msgs[0];
+    if (!top) { report(0, '<b>exit 0</b> · no open messages left. Dispatch one from gem.'); return { exit: 0, noop: true }; }
+    const actor = top.route.split('>')[1], r = board.done(actor, top.id, 'ok');
+    effect({ path: [AGENTS.indexOf(actor), -1], color: C.slate, hub: .55 });
+    report(0, receipt(actor, r.line));
+    return { ...r, id: top.id };
+  },
+  reset() {
+    sandbox.board = new HIVE.Board(SEED, SEED_CLOCK);
+    sandbox.fx = [];
+    shownLines = null;
+    idle();
+    return { exit: 0 };
+  },
+};
+const idle = () => report(0, `<b>ready</b> · ${sandbox.board.rev} events in five spools, identical bytes to the command-line reducer`);
+function run(name) {
+  stopFilm();
+  const before = shownLines, result = ACTIONS[name]();
+  const text = sandbox.board.text, gone = name === 'resolve' && before && !view.calm ? before.findIndex((s, i) => i && !text.includes(s + '\n')) : -1;
+  if (gone > 0) {
+    pipe.children[gone].classList.add('gone');
+    clearTimeout(pruning);
+    pruning = setTimeout(paintBoard, 420);
+  } else {
+    paintBoard();
+  }
+  wake(true);
+  return result;
+}
+$('#acts').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (b) run(b.dataset.act);
+});
+
+window.HIVE1 = {
+  goTo, run, startFilm, stopFilm, setCalm,
+  state: () => ({
+    scene: view.idx + 1, t: view.t, playing: film.on, calm: view.calm, frames: view.frames, scheduled: !!view.frame,
+    rev: sandbox.board.rev, sha: sandbox.board.sha, text: sandbox.board.text, bytes: sandbox.board.bytes, tokens: sandbox.board.tokens, writes: sandbox.board.writes, locks: sandbox.board.state.locks,
+  }),
+};
+
+idle();
+paintBoard();
+document.documentElement.classList.toggle('calm', view.calm);
+$('[data-key=calm]').setAttribute('aria-pressed', view.calm);
+goTo(clamp((parseInt(location.hash.slice(1), 10) || 1) - 1, 0, LAST));
+document.fonts?.ready.then(() => { measure(); wake(true); });
+</script>
+<script src="/fonts/xallace-type.js" defer></script>
+</body>
+</html>
