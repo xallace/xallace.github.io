@@ -23,6 +23,13 @@ window.XALLACE_CARDS = /* XALLACE_CARDS_JSON_START */ {
       "title": "More Projects",
       "subtitle": "Visualisation · Presentations, tools & experiments",
       "gridClass": "projects-grid tab-deck"
+    },
+    {
+      "id": "drone-propulsion",
+      "panelId": "drone-propulsion-panel",
+      "title": "Drone & Propulsion",
+      "subtitle": "UAV rotors · BEMT aerodynamics, acoustics & STL",
+      "gridClass": "projects-grid tab-deck"
     }
   ],
   "cards": [
@@ -1180,6 +1187,50 @@ window.XALLACE_CARDS = /* XALLACE_CARDS_JSON_START */ {
       "media": {
         "src": "assets/cards/app-08.svg",
         "alt": "HIVE/1 · Zero-Server Multi-Agent Nervous System preview",
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "uav-01",
+      "category": "drone-propulsion",
+      "featured": false,
+      "serial": "UAV-01 · BLOOD · WASM · BEMT",
+      "badge": "New · 229 KB WASM · Offline PWA",
+      "tabTitle": "Blood Prop Studio",
+      "title": "Blood Prop Studio · Quadcopter Propeller Lab",
+      "description": "Design and auto-optimize quadcopter propellers for quietness, lift, top speed or endurance, and export watertight 3D STL files—powered by a zero-import Blood WebAssembly core.",
+      "kicker": "24-Station BEMT · Aeroacoustic SPL (dBA) · Goal Auto-Optimizer · Watertight Binary .STL · Offline PWA",
+      "notes": "Offline-first quadcopter propeller design and multi-objective optimization suite written in <b>Blood (<code>v0.0.23</code>)</b> and compiled directly to freestanding <code>wasm32-unknown-unknown</code> (<code>229 KB</code>, <code>0</code> host imports). Adjust 18 geometric, flight, and material parameters (diameter, <code>2–6</code> blades, pitch, CW/CCW, hub &amp; shaft bore, chord &amp; elliptical-to-bullnose taper, tip washout, scimitar sweep, axial rake, NACA 4-digit camber/thickness, RPM, airspeed, altitude, PC / PA12-CF / Carbon / GF-Nylon) across a 24-station coupled BEMT solver with Prandtl tip/hub loss, IEC 61672 A-weighted Gutin + BPM acoustic SPL (<code>dBA @ 1 m</code>), and principal-axis root stress. Pick a target goal (<b>Whisper Quiet</b>, <b>Max Lift</b>, <b>Top Speed</b>, <b>Max Endurance</b>, or custom weights under Diameter/Blade/RPM locks and thrust/Mach/SF constraints) to run the Hooke-Jeeves + blade-sweep Blood optimizer in ~120 ms with Before/After 3D ghost comparison and 1-click watertight millimeter Binary <code>.stl</code> export.",
+      "tags": [
+        "Blood / WebAssembly",
+        "24-Station BEMT",
+        "Goal Auto-Optimizer",
+        "3D STL & Offline PWA"
+      ],
+      "metrics": [
+        "229 KB WASM",
+        "18 PARAMS",
+        "OFFLINE PWA"
+      ],
+      "links": [
+        {
+          "label": "Open Prop Studio",
+          "href": "https://xallace.github.io/blood-prop-studio/",
+          "primary": true,
+          "external": true,
+          "icon": "external"
+        },
+        {
+          "label": "Source Code",
+          "href": "https://github.com/xallace/blood-prop-studio",
+          "primary": false,
+          "external": true,
+          "icon": "none"
+        }
+      ],
+      "media": {
+        "src": "assets/cards/uav-01.svg",
+        "alt": "Blood Prop Studio · Quadcopter Propeller Lab preview",
         "fit": "contain"
       }
     }

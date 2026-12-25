@@ -582,8 +582,8 @@ body.exhibiting { overflow:hidden; }
 @media(max-width:565px){
   .thread-stages { grid-template-columns:1fr; }
   .thread-stage + .thread-stage { border:0; border-top:1px solid var(--border); }
-  .collection-tabs { gap:5px; }
-  .group-tab { padding:8px 1px; display:grid; grid-template-columns:auto auto; gap:4px 7px; min-height:64px; }
+  .collection-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+  .group-tab { padding:8px 6px; display:grid; grid-template-columns:auto auto; gap:4px 7px; min-height:60px; }
   .group-tab .ico { justify-self:end; }
   .group-tab span { grid-column:1 / -1; grid-row:2; text-align:center; font-size:.75rem; }
   .group-tab b { justify-self:start; }
@@ -664,6 +664,7 @@ html:not(.js) .stage-actions button,html:not(.js) .gesture { display:none; }
     <symbol id="pl-blueprint" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="1.7"/><path d="M11 5v14m6-14v14M6.5 8.5v7m-3-3.5h6"/><circle cx="6.5" cy="12" r="2.2"/></symbol>
     <symbol id="pl-simulation" viewBox="0 0 24 24"><path d="M2 13h4l3-9 5 16 3-9h5"/></symbol>
     <symbol id="pl-apps" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="pl-propeller" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.4"/><path d="M12 9.6C12 5.4 13.7 2.5 16 2.8c1.9.3 1.7 3.7-1.9 7.8M14.1 13.2c3.6 2.1 5.4 4.9 4.1 6.7-1.2 1.6-4.1-.2-5.9-5.3M9.9 13.2c-3.6 2.1-6.9 2.3-7.7.2-.8-1.9 2.2-3.6 7.5-2.6"/></symbol>
     <symbol id="pl-code" viewBox="0 0 24 24"><path d="M7 6 1 12l6 6M17 6l6 6-6 6M14 3l-4 18"/></symbol>
     <symbol id="pl-cube" viewBox="0 0 24 24"><path d="m3 7 9-5 9 5v10l-9 5-9-5zm0 0 9 5 9-5m-9 5v10"/></symbol>
     <symbol id="pl-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2c0-6 16-6 16 0v2"/></symbol>
@@ -690,6 +691,7 @@ html:not(.js) .stage-actions button,html:not(.js) .gesture { display:none; }
             <a href="#technical-design" class="nav-link"><svg width="18" height="18" class="ico i-blueprint" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-blueprint"/></svg> Technical Design</a>
             <a href="#simulations" class="nav-link"><svg width="18" height="18" class="ico i-simulation" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-simulation"/></svg> Simulations</a>
             <a href="#more-projects" class="nav-link"><svg width="18" height="18" class="ico i-apps" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-apps"/></svg> More Projects</a>
+            <a href="#drone-propulsion" class="nav-link"><svg width="18" height="18" class="ico i-propeller" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-propeller"/></svg> Drone &amp; Propulsion</a>
           </div>
         </div>
         <a href="#digital-thread" class="nav-link">Digital Thread</a>
@@ -790,10 +792,11 @@ html:not(.js) .stage-actions button,html:not(.js) .gesture { display:none; }
           <a id="technical-design" class="group-tab" href="#technical-design" aria-controls="technical-design-panel"><svg width="21" height="21" class="ico i-blueprint" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-blueprint"/></svg><span>Technical Design</span><b>08</b></a>
           <a id="simulations" class="group-tab" href="#simulations" aria-controls="simulations-panel"><svg width="21" height="21" class="ico i-simulation" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-simulation"/></svg><span>Simulations</span><b>09</b></a>
           <a id="more-projects" class="group-tab" href="#more-projects" aria-controls="more-projects-panel"><svg width="21" height="21" class="ico i-apps" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-apps"/></svg><span>More Projects</span><b>09</b></a>
+          <a id="drone-propulsion" class="group-tab" href="#drone-propulsion" aria-controls="drone-propulsion-panel"><svg width="21" height="21" class="ico i-propeller" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-propeller"/></svg><span>Drone &amp; Propulsion</span><b>01</b></a>
         </div>
         <div class="find" hidden>
           <label for="find-project" class="sr-only">Search across all projects</label>
-          <svg width="17" height="17" class="ico i-search" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-search"/></svg><input id="find-project" type="search" autocomplete="off" placeholder="Search 26 projects" aria-describedby="match-count"><kbd>/</kbd>
+          <svg width="17" height="17" class="ico i-search" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-search"/></svg><input id="find-project" type="search" autocomplete="off" placeholder="Search 27 projects" aria-describedby="match-count"><kbd>/</kbd>
           <button type="button" id="clear-search" class="icon-button" aria-label="Clear search" hidden><svg width="15" height="15" class="ico i-close" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-close"/></svg></button>
         </div>
       </div>
@@ -815,6 +818,12 @@ html:not(.js) .stage-actions button,html:not(.js) .gesture { display:none; }
         <details class="tech-folder" open>
           <summary class="collection-caption"><h2>More Projects</h2><span>Visualisation · Presentations, tools &amp; experiments</span><span class="collapse-label"><svg width="15" height="15" class="ico i-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-chevron"/></svg></span></summary>
           <div class="projects-grid tab-deck" role="region" aria-label="More Projects" data-category="more-projects"></div>
+        </details>
+      </div>
+      <div class="collection" id="drone-propulsion-panel">
+        <details class="tech-folder" open>
+          <summary class="collection-caption"><h2>Drone &amp; Propulsion</h2><span>UAV rotors · BEMT aerodynamics, acoustics &amp; STL</span><span class="collapse-label"><svg width="15" height="15" class="ico i-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#pl-chevron"/></svg></span></summary>
+          <div class="projects-grid tab-deck" role="region" aria-label="Drone &amp; Propulsion" data-category="drone-propulsion"></div>
         </details>
       </div>
     </section>

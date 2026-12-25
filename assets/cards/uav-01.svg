@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" role="img" aria-labelledby="uav01_title uav01_desc" class="uav01_frame" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<title id="uav01_title">Blood Prop Studio · Quadcopter Propeller BEMT &amp; Optimizer</title>
+<desc id="uav01_desc">Five-blade swept quadcopter rotor with aerodynamic radial load heatmap and dashed three-blade before-optimization ghost overlay, paired with a 24-station BEMT thrust distribution plot, twisted NACA airfoil section, and Blood WebAssembly telemetry bar.</desc>
+<defs>
+<style>
+@keyframes uav01_pulse{0%,100%{opacity:.55}50%{opacity:1}}
+.uav01_pulse{animation:uav01_pulse 4.4s ease-in-out infinite;}
+@keyframes uav01_ring{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
+.uav01_ring{transform-origin:304px 344px;animation:uav01_ring 48s linear infinite;}
+@media (prefers-reduced-motion: reduce){.uav01_frame *{animation:none!important}}
+</style>
+<clipPath id="uav01_clip"><rect width="800" height="800" rx="32"/></clipPath>
+<radialGradient id="uav01_bg" cx=".42" cy=".42" r=".78">
+  <stop offset="0" stop-color="#172A49"/>
+  <stop offset="0.40" stop-color="#0E192D"/>
+  <stop offset="0.74" stop-color="#090D16"/>
+  <stop offset="1" stop-color="#050810"/>
+</radialGradient>
+<radialGradient id="uav01_iceGlow" cx=".5" cy=".5" r=".5">
+  <stop offset="0" stop-color="#61C5FF" stop-opacity="0.34"/>
+  <stop offset="0.52" stop-color="#61C5FF" stop-opacity="0.09"/>
+  <stop offset="1" stop-color="#61C5FF" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="uav01_coralGlow" cx=".5" cy=".5" r=".5">
+  <stop offset="0" stop-color="#FF846A" stop-opacity="0.30"/>
+  <stop offset="0.55" stop-color="#FF846A" stop-opacity="0.07"/>
+  <stop offset="1" stop-color="#FF846A" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="uav01_bladeLoad" x1="0" y1="0.5" x2="1" y2="0.5">
+  <stop offset="0" stop-color="#3A7BB8"/>
+  <stop offset="0.28" stop-color="#61C5FF"/>
+  <stop offset="0.62" stop-color="#F4AC63"/>
+  <stop offset="0.86" stop-color="#FF846A"/>
+  <stop offset="1" stop-color="#E86655"/>
+</linearGradient>
+<linearGradient id="uav01_dtFill" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#61C5FF" stop-opacity="0.38"/>
+  <stop offset="1" stop-color="#61C5FF" stop-opacity="0.02"/>
+</linearGradient>
+<linearGradient id="uav01_hdr" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0" stop-color="#61C5FF" stop-opacity="0.18"/>
+  <stop offset="1" stop-color="#7FE7B6" stop-opacity="0.14"/>
+</linearGradient>
+<g id="uav01_blade">
+  <path d="M 26 -11 C 74 -25, 134 -31, 184 -16 C 194 -12, 198 -4, 194 4 C 185 16, 150 22, 108 18 C 72 14, 44 13, 26 9 Z" fill="url(#uav01_bladeLoad)" stroke="#EDF4FF" stroke-opacity="0.34" stroke-width="1.35"/>
+  <path d="M 26 -11 C 74 -25, 134 -31, 184 -16" stroke="#61C5FF" stroke-width="2.1"/>
+  <path d="M 56 -17 L 54 14 M 96 -23 L 92 17 M 138 -23 L 132 19 M 172 -18 L 166 14" stroke="#090D16" stroke-opacity="0.35" stroke-width="1.2"/>
+</g>
+<g id="uav01_ghostBlade">
+  <path d="M 28 -14 C 82 -20, 142 -21, 194 -13 C 202 -9, 203 7, 193 13 C 146 19, 86 18, 28 12 Z" stroke="#61C5FF" stroke-opacity="0.42" stroke-width="1.5" stroke-dasharray="6 5" fill="#61C5FF" fill-opacity="0.04"/>
+</g>
+</defs>
+
+<g clip-path="url(#uav01_clip)">
+<rect width="800" height="800" rx="32" fill="url(#uav01_bg)"/>
+<rect x="16" y="16" width="768" height="768" rx="17" fill="#E7EEF9" fill-opacity=".035" stroke="#61C5FF" stroke-opacity=".18" stroke-width="1.3"/>
+<rect x="19" y="19" width="762" height="762" rx="14" stroke="#050810" stroke-width="1" opacity="0.6"/>
+
+<!-- Blueprint precision grid -->
+<g stroke="#61C5FF" stroke-opacity="0.06" stroke-width="1">
+  <path d="M80 120H720M80 200H720M80 280H720M80 360H720M80 440H720M80 520H720M80 600H720M80 680H720"/>
+  <path d="M120 80V720M200 80V720M280 80V720M360 80V720M440 80V720M520 80V720M600 80V720M680 80V720"/>
+</g>
+
+<!-- Ambient glows -->
+<circle cx="304" cy="344" r="236" fill="url(#uav01_iceGlow)" class="uav01_pulse"/>
+<circle cx="304" cy="344" r="168" fill="url(#uav01_coralGlow)"/>
+
+<!-- Top header strip inside visual -->
+<g font-family="ui-monospace, Consolas, monospace">
+  <rect x="68" y="64" width="236" height="34" rx="10" fill="#101927" stroke="#2B394A" stroke-width="1.3"/>
+  <circle cx="86" cy="81" r="4.5" fill="#7FE7B6"/>
+  <text x="100" y="86" font-size="13.5" font-weight="600" fill="#EDF4FF">5.1 × 3.6 · 5B CCW</text>
+  <rect x="316" y="64" width="180" height="34" rx="10" fill="#101927" stroke="#FF846A" stroke-opacity="0.45" stroke-width="1.3"/>
+  <text x="406" y="86" text-anchor="middle" font-size="12.5" font-weight="600" fill="#FF846A">WHISPER QUIET OPT</text>
+</g>
+
+<!-- Swept rotor reference rings & crosshairs -->
+<g transform="translate(304 344)">
+  <circle r="218" stroke="#61C5FF" stroke-opacity="0.16" stroke-width="1.2"/>
+  <circle r="154" stroke="#61C5FF" stroke-opacity="0.10" stroke-width="1" stroke-dasharray="4 6"/>
+  <path d="M-230 0 H-42 M42 0 H230 M0 -230 V-42 M0 42 V230" stroke="#8496B1" stroke-opacity="0.22" stroke-width="1"/>
+</g>
+
+<!-- Rotating outer dashed BEMT tip track + CCW sense arrow -->
+<g class="uav01_ring">
+  <circle cx="304" cy="344" r="204" stroke="#61C5FF" stroke-opacity="0.52" stroke-width="1.8" stroke-dasharray="14 11"/>
+</g>
+<path d="M 196 156 A 216 216 0 0 0 116 238" stroke="#61C5FF" stroke-width="2.4"/>
+<polygon points="110,246 111,229 124,237" fill="#61C5FF"/>
+<text x="128" y="168" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="600" fill="#61C5FF">CCW ↺</text>
+
+<!-- Before-optimization 3-blade ghost outline -->
+<g transform="translate(304 344)">
+  <use href="#uav01_ghostBlade" transform="rotate(-18)"/>
+  <use href="#uav01_ghostBlade" transform="rotate(102)"/>
+  <use href="#uav01_ghostBlade" transform="rotate(222)"/>
+</g>
+
+<!-- Optimized 5-blade swept quiet propeller with radial load heatmap -->
+<g transform="translate(304 344)">
+  <use href="#uav01_blade" transform="rotate(-38)"/>
+  <use href="#uav01_blade" transform="rotate(34)"/>
+  <use href="#uav01_blade" transform="rotate(106)"/>
+  <use href="#uav01_blade" transform="rotate(178)"/>
+  <use href="#uav01_blade" transform="rotate(250)"/>
+  <!-- Hub + M5 Bore -->
+  <circle r="33" fill="#101927" stroke="#61C5FF" stroke-width="2.2"/>
+  <circle r="24" fill="#142236" stroke="#2B394A" stroke-width="1.4"/>
+  <circle r="11" fill="#090D16" stroke="#8DA2BC" stroke-width="1.6"/>
+  <path d="M-6 0 H6 M0 -6 V6" stroke="#7FE7B6" stroke-width="1.4"/>
+</g>
+
+<!-- Callout legend under rotor -->
+<g font-family="ui-monospace, Consolas, monospace" font-size="12">
+  <rect x="68" y="582" width="12" height="12" rx="3" fill="#FF846A"/>
+  <text x="88" y="592" fill="#E7EEF9">5B Quiet Load Map</text>
+  <line x1="234" y1="588" x2="256" y2="588" stroke="#61C5FF" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text x="264" y="592" fill="#A4B5CC">3B Baseline Ghost</text>
+</g>
+
+<!-- Right Side Panel: BEMT Radial Loading + NACA Airfoil Section -->
+<g transform="translate(534 116)">
+  <rect width="202" height="482" rx="14" fill="#101927" fill-opacity="0.94" stroke="#2B394A" stroke-width="1.5"/>
+  <rect width="202" height="36" rx="14" fill="url(#uav01_hdr)"/>
+  <line x1="0" y1="36" x2="202" y2="36" stroke="#223043" stroke-width="1.2"/>
+  <text x="16" y="23" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="700" fill="#EDF4FF">24-ST BEMT</text>
+  <text x="186" y="23" text-anchor="end" font-family="ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700" fill="#7FE7B6">−2.8 dBA</text>
+
+  <!-- Mini Radial dT/dr + Pitch + AoA Plot -->
+  <text x="16" y="60" font-family="ui-monospace, Consolas, monospace" font-size="11.5" fill="#8DA2BC">RADIAL dT/dr · β · α</text>
+  <g transform="translate(16 72)">
+    <rect width="170" height="128" rx="8" fill="#0A111D" stroke="#223043" stroke-width="1.1"/>
+    <path d="M0 32 H170 M0 64 H170 M0 96 H170" stroke="#61C5FF" stroke-opacity="0.08" stroke-width="1"/>
+    <!-- Stall dashed threshold -->
+    <line x1="6" y1="78" x2="164" y2="78" stroke="#FF7B82" stroke-opacity="0.5" stroke-width="1.1" stroke-dasharray="4 4"/>
+    <!-- dT/dr filled area & line -->
+    <path d="M 8 118 C 36 106, 72 60, 108 32 C 128 18, 146 24, 162 84 L 162 122 L 8 122 Z" fill="url(#uav01_dtFill)"/>
+    <path d="M 8 118 C 36 106, 72 60, 108 32 C 128 18, 146 24, 162 84" stroke="#61C5FF" stroke-width="2.2"/>
+    <!-- Pitch beta(r) -->
+    <path d="M 8 24 C 46 56, 98 78, 162 94" stroke="#F4AC63" stroke-width="1.8"/>
+    <!-- Local AoA alpha(r) -->
+    <path d="M 8 66 C 48 84, 106 96, 162 104" stroke="#FF846A" stroke-width="1.8"/>
+  </g>
+
+  <!-- NACA 4-Digit Airfoil Cross-Section -->
+  <text x="16" y="226" font-family="ui-monospace, Consolas, monospace" font-size="11.5" fill="#8DA2BC">NACA 4-DIGIT · 58% R</text>
+  <g transform="translate(16 238)">
+    <rect width="170" height="92" rx="8" fill="#0A111D" stroke="#223043" stroke-width="1.1"/>
+    <line x1="14" y1="46" x2="156" y2="46" stroke="#8496B1" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="4 4"/>
+    <g transform="translate(85 48) rotate(22)">
+      <path d="M -56 0 C -54 -13, -18 -18, 56 0 C 12 4, -36 10, -56 0 Z" fill="#61C5FF" fill-opacity="0.22" stroke="#61C5FF" stroke-width="1.8"/>
+      <path d="M -56 0 Q -8 -7, 56 0" stroke="#7FE7B6" stroke-width="1.2" stroke-dasharray="3 3"/>
+    </g>
+    <text x="10" y="82" font-family="ui-monospace, Consolas, monospace" font-size="10.5" fill="#A4B5CC">c=11.1mm · β=25.1°</text>
+  </g>
+
+  <!-- Live Telemetry Key-Values -->
+  <g font-family="ui-monospace, Consolas, monospace" font-size="12.5">
+    <line x1="16" y1="350" x2="186" y2="350" stroke="#223043" stroke-width="1.1"/>
+    <text x="16" y="374" fill="#8DA2BC">THRUST</text>
+    <text x="186" y="374" text-anchor="end" font-weight="700" fill="#EDF4FF">603 g</text>
+    <text x="16" y="400" fill="#8DA2BC">SPL @ 1m</text>
+    <text x="186" y="400" text-anchor="end" font-weight="700" fill="#7FE7B6">71.1 dBA</text>
+    <text x="16" y="426" fill="#8DA2BC">EFFICIENCY</text>
+    <text x="186" y="426" text-anchor="end" font-weight="700" fill="#61C5FF">6.00 g/W</text>
+    <text x="16" y="452" fill="#8DA2BC">SAFETY F.</text>
+    <text x="186" y="452" text-anchor="end" font-weight="700" fill="#F4AC63">3.4× PC</text>
+  </g>
+</g>
+
+<!-- Bottom 3-column Precision Telemetry Bar -->
+<g transform="translate(68 646)">
+  <rect width="664" height="86" rx="14" fill="#101927" fill-opacity="0.90" stroke="#2B394A" stroke-width="1.3"/>
+  <line x1="221" y1="16" x2="221" y2="70" stroke="#223043" stroke-width="1.2"/>
+  <line x1="442" y1="16" x2="442" y2="70" stroke="#223043" stroke-width="1.2"/>
+
+  <text x="26" y="38" font-family="ui-monospace, Consolas, monospace" font-size="12" fill="#8DA2BC">BLOOD v0.0.23 CORE</text>
+  <text x="26" y="65" font-family="ui-monospace, Consolas, monospace" font-size="21" font-weight="700" fill="#61C5FF">229 KB WASM</text>
+
+  <text x="247" y="38" font-family="ui-monospace, Consolas, monospace" font-size="12" fill="#8DA2BC">AUTO-OPTIMIZER</text>
+  <text x="247" y="65" font-family="ui-monospace, Consolas, monospace" font-size="21" font-weight="700" fill="#7FE7B6">120 ms · 379 EV</text>
+
+  <text x="468" y="38" font-family="ui-monospace, Consolas, monospace" font-size="12" fill="#8DA2BC">CAD &amp; MOBILE</text>
+  <text x="468" y="65" font-family="ui-monospace, Consolas, monospace" font-size="21" font-weight="700" fill="#FF846A">3D STL · PWA</text>
+</g>
+</g>
+</svg>
